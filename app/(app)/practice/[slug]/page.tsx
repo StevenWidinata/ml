@@ -3,27 +3,27 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LineChart } from "@/components/charts/line-chart";
 import { CopyCode } from "@/components/lesson/parts";
-import { scale } from "@/components/lesson/results";
 import { Explorer } from "@/components/practice/explorer";
 import { Submit } from "@/components/practice/submit";
 import { findLesson } from "@/content/lessons";
-import { findCase, recorded, scriptScores } from "@/content/practice/cases";
+import { dataFiles, findCase, recorded, scriptScores } from "@/content/practice/cases";
 import { profiles } from "@/content/practice/profiles";
 import winners from "@/content/winners/data.json";
 import { requireSession } from "@/lib/auth/require-session";
 import { getLang } from "@/lib/i18n/server";
 import { practiceFile } from "@/lib/practice";
+import { scale } from "@/lib/scale";
 import { metrics } from "@/lib/score";
 
 type Props = { params: Promise<{ slug: string }> };
 const copy = {
   en: {
     metric: "Scored by", split: "How to split", files: "Files", rows: "First rows", look: "Look before you model", charts: "Explore the data", starter: "A first submission", starterText: "Save it next to the files and run it. It prints a local score and writes submission.csv.", scored: (a: string, b: string) => `This file scores ${a} on the public rows and ${b} on the private ones.`,
-    solution: "Worked solution", spoiler: "Open it after your own attempt. Every step was run and scored, and nothing was left out because it failed.", open: "Show the worked solution", step: "Step", local: "Local", public: "Public", private: "Private", none: "none", chart: "Local score against the hidden private score", full: "The complete script", next: "If your next competition looks like this", similar: "Past competitions like this one", first: "First-place solution", lessons: "Lessons to read first",
+    solution: "Worked solution", spoiler: "Open it after your own attempt. Every step was run and scored, and nothing was left out because it failed.", open: "Show the worked solution", step: "Step", local: "Local score", public: "Public", private: "Private", none: "none", chart: (name: string) => `${name} against the hidden private score`, full: "The complete script", next: "If your next competition looks like this", similar: "Past competitions like this one", first: "First-place solution", lessons: "Lessons to read first",
   },
   id: {
     metric: "Dinilai dengan", split: "Cara membagi", files: "File", rows: "Baris pertama", look: "Lihat dulu sebelum membuat model", charts: "Jelajahi datanya", starter: "Submission pertama", starterText: "Simpan di samping file data lalu jalankan. Ia mencetak skor lokal dan menulis submission.csv.", scored: (a: string, b: string) => `File ini mendapat ${a} di baris publik dan ${b} di baris privat.`,
-    solution: "Solusi lengkap", spoiler: "Buka setelah kamu mencoba sendiri. Tiap langkah dijalankan dan dinilai, dan langkah yang gagal tetap ditampilkan.", open: "Tampilkan solusi lengkap", step: "Langkah", local: "Lokal", public: "Publik", private: "Privat", none: "tidak ada", chart: "Skor lokal dibanding skor privat yang tersembunyi", full: "Skrip lengkapnya", next: "Kalau kompetisi berikutnya mirip ini", similar: "Kompetisi lama yang mirip", first: "Solusi juara 1", lessons: "Materi untuk dibaca dulu",
+    solution: "Solusi lengkap", spoiler: "Buka setelah kamu mencoba sendiri. Tiap langkah dijalankan dan dinilai, dan langkah yang gagal tetap ditampilkan.", open: "Tampilkan solusi lengkap", step: "Langkah", local: "Skor lokal", public: "Publik", private: "Privat", none: "tidak ada", chart: (name: string) => `${name} dibanding skor privat yang tersembunyi`, full: "Skrip lengkapnya", next: "Kalau kompetisi berikutnya mirip ini", similar: "Kompetisi lama yang mirip", first: "Solusi juara 1", lessons: "Materi untuk dibaca dulu",
   },
 };
 
@@ -41,8 +41,9 @@ export default async function CasePage({ params }: Props) {
   const { rows, target, columns, correlation, header, sample } = profiles[c.slug];
   const [baseline, solution] = await Promise.all([practiceFile(c.slug, "baseline.py"), practiceFile(c.slug, "solution.py")]);
   const steps = recorded[c.slug];
-  const local = steps.filter((s) => s.cv !== null);
-  const axis = scale(local.flatMap((s) => [s.cv!, s.private]));
+  const measured = steps.filter((s) => s.cv !== null);
+  const axis = scale(measured.flatMap((s) => [s.cv!, s.private]));
+  const local = c.local?.[lang] ?? t.local;
   const h2 = "text-3xl font-medium";
   const link = "underline decoration-1 underline-offset-4 hover:text-paper";
   const Code = (code: string) => <pre tabIndex={0} className="mt-4 max-h-[36rem] overflow-auto rounded-2xl bg-field p-5 text-sm leading-6 text-soft md:p-6"><code translate="no">{code}</code></pre>;
@@ -66,7 +67,7 @@ export default async function CasePage({ params }: Props) {
       <section>
         <h2 className={h2}>{t.files}</h2>
         <p className="mt-5 flex flex-wrap gap-3">
-          {["train.csv", "test.csv", "sample_submission.csv"].map((f) => <a key={f} href={`/api/practice/${c.slug}/files/${f}`} download className="flex min-h-11 items-center rounded-lg bg-surface px-4 text-sm font-medium text-lamp transition-colors hover:bg-[#2c241c]">{f}</a>)}
+          {dataFiles(c).map((f) => <a key={f} href={`/api/practice/${c.slug}/files/${f}`} download className="flex min-h-11 items-center rounded-lg bg-surface px-4 text-sm font-medium text-lamp transition-colors hover:bg-[#2c241c]">{f}</a>)}
         </p>
         <p className="mt-8 text-sm text-muted">{t.rows}</p>
         <div className="mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label={t.rows}>
@@ -79,7 +80,7 @@ export default async function CasePage({ params }: Props) {
 
       <section>
         <h2 className={h2}>{t.charts}</h2>
-        <div className="mt-8"><Explorer profile={{ rows, target, columns, correlation }} notes={c.columns} lang={lang} split /></div>
+        <div className="mt-8"><Explorer profile={{ rows, target, columns, correlation }} notes={c.columns} lang={lang} split={rows.length > 1} /></div>
       </section>
 
       <section>
@@ -99,7 +100,7 @@ export default async function CasePage({ params }: Props) {
           <div className="flex flex-wrap items-end justify-between gap-2"><h2 className={h2}>{t.starter}</h2><CopyCode code={baseline!} lang={lang} /></div>
           <p className="mt-3 leading-7 text-soft">{t.starterText}</p>
           {Code(baseline!)}
-          <p className="mt-3 text-sm tabular-nums text-muted">{scored("baseline")}</p>
+          <p className="mt-3 text-sm text-muted">{scored("baseline")}</p>
         </div>
         <Submit slug={c.slug} metric={metric.label} higher={metric.higher} lang={lang} />
       </section>
@@ -119,7 +120,7 @@ export default async function CasePage({ params }: Props) {
                       <p className="font-medium">{s.title[lang]}</p>
                       <p className="mt-1 max-w-[58ch] text-soft">{s.text[lang]}</p>
                       <p className="mt-2 flex flex-wrap gap-x-6 text-sm tabular-nums text-muted">
-                        {([[t.local, steps[i].cv], [t.public, steps[i].public], [t.private, steps[i].private]] as const).map(([n, v]) => <span key={n}>{n} <span className="text-paper">{v === null ? t.none : v.toFixed(4)}</span></span>)}
+                        {([[local, steps[i].cv], [t.public, steps[i].public], [t.private, steps[i].private]] as const).map(([n, v]) => <span key={n}>{n} <span className="text-paper">{v === null ? t.none : v.toFixed(4)}</span></span>)}
                       </p>
                     </div>
                   </div>
@@ -127,13 +128,13 @@ export default async function CasePage({ params }: Props) {
               ))}
             </ol>
             <div className="self-start rounded-2xl bg-panel p-5 md:p-6 lg:sticky lg:top-24">
-              <p className="mb-4 text-sm text-muted">{t.chart}</p>
-              <LineChart x={local.map((_, i) => i + 1)} even percent={false} range={axis.range} ticks={axis.ticks} xLabel={t.step} yLabel={metric.label} series={[{ name: t.local, color: "#c98a2b", values: local.map((s) => s.cv!) }, { name: t.private, color: "#4f93d8", values: local.map((s) => s.private), dashed: true }]} />
+              <p className="mb-4 text-sm text-muted">{t.chart(local)}</p>
+              <LineChart x={measured.map((_, i) => i + 1)} even percent={false} range={axis.range} ticks={axis.ticks} xLabel={t.step} yLabel={metric.label} series={[{ name: local, color: "#c98a2b", values: measured.map((s) => s.cv!) }, { name: t.private, color: "#4f93d8", values: measured.map((s) => s.private), dashed: true }]} />
             </div>
           </div>
           <div className="mt-10 flex flex-wrap items-end justify-between gap-2"><h3 className="text-xl font-medium">{t.full}</h3><CopyCode code={solution!} lang={lang} /></div>
           {Code(solution!)}
-          <p className="mt-3 text-sm tabular-nums text-muted">{scored("solution")}</p>
+          <p className="mt-3 text-sm text-muted">{scored("solution")}</p>
         </details>
       </section>
 
@@ -148,7 +149,7 @@ export default async function CasePage({ params }: Props) {
           <ul className="mt-5 space-y-5 leading-7">
             {c.similar.map((id) => {
               const w = winners.winners.find((x) => x.id === id)!;
-              return <li key={id}><span className="font-medium">{w.title}</span> <span className="text-muted">{w.year}</span>{w.note && <p className="text-soft">{w.note[lang]}</p>}<a href={w.url} target="_blank" rel="noreferrer" className={`text-sm text-soft ${link}`}>{t.first}</a></li>;
+              return <li key={id}><span className="font-medium">{w.title}</span> <span className="text-muted">{w.year}</span>{w.note && <p className="text-soft">{w.note[lang]}</p>}<a href={w.url} target="_blank" rel="noreferrer" className={`block w-fit text-sm text-soft ${link}`}>{t.first}</a></li>;
             })}
           </ul>
         </div>

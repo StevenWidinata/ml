@@ -22,6 +22,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     ...steps.map((s) => ({ title: s.title[lang], detail: s.learn[lang], href: `/roadmap#${s.slug}` })),
     ...habits.map((h) => ({ title: h.title[lang], detail: h.next[lang], href: `/winners#${h.slug}` })),
   ];
+  items.push({ title: t.lab, detail: t.labDetail, href: "/lab" });
   const account = (
     <>
       <LanguageSwitch lang={lang} />
@@ -40,7 +41,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <Link href="/" className="flex h-11 items-center rounded-lg px-2 text-xl font-semibold">
             ml
           </Link>
-          <Menu label={t.menu} items={[["/roadmap", t.roadmap], ["/learn", t.lessons], ["/practice", t.practice], ["/winners", t.winners]].map(([href, label]) => ({ href, label }))} />
+          <Menu label={t.menu} items={[["/roadmap", t.roadmap], ["/learn", t.lessons], ["/practice", t.practice], ["/lab", t.lab], ["/winners", t.winners]].map(([href, label]) => ({ href, label }))} />
           <Search items={items} labels={{ search: t.search, hint: t.searchHint, none: t.noResults, close: t.close }} />
           <div className="ml-2 hidden items-center md:flex">{account}</div>
         </div>

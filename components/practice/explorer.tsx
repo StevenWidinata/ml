@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { advice, type Column } from "@/lib/advice";
+import { advice, spreadAdvice, type Column } from "@/lib/advice";
 import type { Lang, Localized } from "@/lib/i18n";
 
 export type Profile = {
@@ -11,14 +11,15 @@ export type Profile = {
   correlation: { names: string[]; values: number[][] };
 };
 const copy = {
-  en: { target: "The target", columns: "The columns", pick: "Choose a column", train: "Train", test: "Test", share: "Share of rows", average: "Average target in each range", rate: "Share of positives in each range", overall: "average", raw: "As it is", log: "After a log", rows: "rows", from: "from", to: "to", do: "What this tells you to do next", together: "Which columns move together", togetherText: "Rank correlation. Amber moves in the same direction, blue in the opposite one. A pair near 1 carries the same information twice.", missing: "empty", balance: "Share of each class", half: "The two files here are one random split, made for this chart." },
-  id: { target: "Target", columns: "Kolom", pick: "Pilih kolom", train: "Train", test: "Test", share: "Porsi baris", average: "Rata-rata target di tiap rentang", rate: "Porsi kelas positif di tiap rentang", overall: "rata-rata", raw: "Apa adanya", log: "Setelah log", rows: "baris", from: "dari", to: "sampai", do: "Langkah berikutnya menurut grafik ini", together: "Kolom yang bergerak bersama", togetherText: "Korelasi peringkat. Kuning berarti searah, biru berarti berlawanan. Pasangan mendekati 1 membawa informasi yang sama dua kali.", missing: "kosong", balance: "Porsi tiap kelas", half: "Kedua file di sini adalah satu pembagian acak, dibuat untuk grafik ini." },
+  en: { target: "The target", columns: "The columns", pick: "Choose a column", train: "Train", test: "Test", share: "Share of rows", average: "Average target in each range", rate: "Share of positives in each range", overall: "average", raw: "As it is", log: "After a log", rows: "rows", from: "from", to: "to", do: "What this tells you to do next", together: "Which columns move together", togetherText: "Rank correlation. Amber moves in the same direction, blue in the opposite one. A pair near 1 carries the same information twice.", missing: "empty", balance: "Share of each class", half: "The two files here are one random split, made for this chart.", none: "There is none. Nobody labelled these rows, so the charts only show how each column is spread.", all: "All rows" },
+  id: { target: "Target", columns: "Kolom", pick: "Pilih kolom", train: "Train", test: "Test", share: "Porsi baris", average: "Rata-rata target di tiap rentang", rate: "Porsi kelas positif di tiap rentang", overall: "rata-rata", raw: "Apa adanya", log: "Setelah log", rows: "baris", from: "dari", to: "sampai", do: "Langkah berikutnya menurut grafik ini", together: "Kolom yang bergerak bersama", togetherText: "Korelasi peringkat. Kuning berarti searah, biru berarti berlawanan. Pasangan mendekati 1 membawa informasi yang sama dua kali.", missing: "kosong", balance: "Porsi tiap kelas", half: "Kedua file di sini adalah satu pembagian acak, dibuat untuk grafik ini.", none: "Tidak ada. Tidak ada yang memberi label pada baris ini, jadi grafik hanya menunjukkan sebaran tiap kolom.", all: "Semua baris" },
 };
 const button = "min-h-11 cursor-pointer rounded-lg px-3 text-sm transition-colors";
 const short = (v: number) => (Math.abs(v) >= 1000 ? `${Math.round(v / 1000)}k` : Math.abs(v) >= 10 ? v.toFixed(0) : v.toFixed(Math.abs(v) < 0.1 ? 3 : 2));
 
 export function Explorer({ profile, notes, lang, split }: { profile: Profile; notes: Record<string, Localized>; lang: Lang; split: boolean }) {
   const t = copy[lang];
+  const none = profile.target.kind === "none";
   const [name, setName] = useState(profile.columns[0].name);
   const [log, setLog] = useState(false);
   const [bin, setBin] = useState<number | null>(null);
@@ -39,9 +40,9 @@ export function Explorer({ profile, notes, lang, split }: { profile: Profile; no
       <section className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-14">
         <div>
           <h3 className="text-xl font-medium">{t.target}</h3>
-          <p className="mt-2 leading-7 tabular-nums text-soft">{t.train}: {profile.rows[0].toLocaleString(lang)} {t.rows}. {t.test}: {profile.rows[1].toLocaleString(lang)} {t.rows}. {!split && t.half}</p>
+          <p className="mt-2 leading-7 text-soft">{none ? `${profile.rows[0].toLocaleString(lang)} ${t.rows}. ${t.none}` : `${t.train}: ${profile.rows[0].toLocaleString(lang)} ${t.rows}. ${t.test}: ${profile.rows[1].toLocaleString(lang)} ${t.rows}. ${split ? "" : t.half}`}</p>
         </div>
-        <div className="rounded-2xl bg-panel p-5 md:p-6">
+        {!none && <div className="rounded-2xl bg-panel p-5 md:p-6">
           {histogram ? (
             <>
               <div className="flex gap-1" role="group">
@@ -64,7 +65,7 @@ export function Explorer({ profile, notes, lang, split }: { profile: Profile; no
               ))}
             </>
           )}
-        </div>
+        </div>}
       </section>
 
       <section>
@@ -91,7 +92,7 @@ export function Explorer({ profile, notes, lang, split }: { profile: Profile; no
             {notes[c.name] && <p className="mt-1 text-sm leading-6 text-soft">{notes[c.name][lang]}</p>}
             <div className="mt-5 flex min-h-6 flex-wrap gap-x-5 gap-y-1 text-sm text-soft">
               <span className="text-muted">{t.share}</span>
-              {([[t.train, c.train, "bg-one"], [t.test, c.test, "bg-zero"]] as const).map(([n, v, color]) => (
+              {(none ? [[t.all, c.train, "bg-one"] as const] : ([[t.train, c.train, "bg-one"], [t.test, c.test, "bg-zero"]] as const)).map(([n, v, color]) => (
                 <span key={n} className="flex items-center gap-2"><span className={`size-3 rounded-[3px] ${color}`} />{n}{bin !== null && <span className="tabular-nums text-paper">{(v[bin] * 100).toFixed(1)}%</span>}</span>
               ))}
               {bin !== null && <span className="tabular-nums text-muted">{c.name}: {c.bins[bin]}</span>}
@@ -101,11 +102,11 @@ export function Explorer({ profile, notes, lang, split }: { profile: Profile; no
                 {c.bins.map((b, i) => (
                   <span key={b} onPointerEnter={() => setBin(i)} className={`flex h-full items-end gap-px ${bin === i ? "bg-white/5" : ""}`}>
                     <span className="flex-1 rounded-t-[2px] bg-one" style={{ height: `${(c.train[i] / top) * 100}%` }} />
-                    <span className="flex-1 rounded-t-[2px] bg-zero" style={{ height: `${(c.test[i] / top) * 100}%` }} />
+                    {!none && <span className="flex-1 rounded-t-[2px] bg-zero" style={{ height: `${(c.test[i] / top) * 100}%` }} />}
                   </span>
                 ))}
               </div>
-              <p className="mt-6 flex min-h-6 flex-wrap gap-x-5 text-sm text-muted">
+              {!none && <><p className="mt-6 flex min-h-6 flex-wrap gap-x-5 text-sm text-muted">
                 {binary ? t.rate : t.average}
                 <span className="tabular-nums">{t.overall} {short(average)}</span>
                 {bin !== null && c.target[bin] !== null && <span className="tabular-nums text-paper">{short(c.target[bin]!)}</span>}
@@ -117,19 +118,19 @@ export function Explorer({ profile, notes, lang, split }: { profile: Profile; no
                     {v !== null && <span className="absolute left-1/2 size-2.5 -translate-x-1/2 translate-y-1/2 rounded-full bg-lamp ring-2 ring-panel" style={{ bottom: `${((v - least) / (most - least)) * 100}%` }} />}
                   </span>
                 ))}
-              </div>
+              </div></>}
               <div className="mt-2 grid gap-0.5 text-xs tabular-nums text-muted" style={columns} aria-hidden="true">
                 {c.bins.map((b, i) => <span key={b} className="overflow-visible whitespace-nowrap text-center">{i % every === 0 && b}</span>)}
               </div>
             </div>
             <div className="sr-only"><table>
               <caption>{c.name}</caption>
-              <thead><tr><th>{c.name}</th><th>{t.train}</th><th>{t.test}</th><th>{t.average}</th></tr></thead>
-              <tbody>{c.bins.map((b, i) => <tr key={b}><th>{b}</th><td>{c.train[i]}</td><td>{c.test[i]}</td><td>{c.target[i]}</td></tr>)}</tbody>
+              <thead><tr><th>{c.name}</th><th>{none ? t.all : t.train}</th>{!none && <><th>{t.test}</th><th>{t.average}</th></>}</tr></thead>
+              <tbody>{c.bins.map((b, i) => <tr key={b}><th>{b}</th><td>{c.train[i]}</td>{!none && <><td>{c.test[i]}</td><td>{c.target[i]}</td></>}</tr>)}</tbody>
             </table></div>
             <div className="mt-6 border-t border-hair pt-5" aria-live="polite">
               <p className="text-sm text-muted">{t.do}</p>
-              <ul className="mt-2 space-y-2 leading-7 text-soft">{advice(c, average, split).map((a) => <li key={a.en} className="max-w-[68ch]">{a[lang]}</li>)}</ul>
+              <ul className="mt-2 space-y-2 leading-7 text-soft">{(none ? spreadAdvice(c) : advice(c, average, split)).map((a) => <li key={a.en} className="max-w-[68ch]">{a[lang]}</li>)}</ul>
             </div>
           </div>
         </div>

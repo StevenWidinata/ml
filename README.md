@@ -2,12 +2,13 @@
 
 A private study site for data science competitions, in English and Indonesian. Every page is behind one login.
 
-Phases 1 to 4 of 9 are done: the login, the 3D home page, the roadmap with saved progress, search, the winners page, 24 lessons on classic models, trees and ensembles, and four practice competitions with charts and a scored submission box.
+Phases 1 to 5 of 9 are done: the login, the 3D home page, the roadmap with saved progress, search, the winners page, 44 lessons (classic models, trees and ensembles, methods without labels, neural networks for tables), five practice competitions with charts and a scored submission box, and an experiment lab for seeds, epochs and repeated runs.
 
 ## Where things come from
 
 - `research/winners`: the study of winning write-ups (match_links, stream_messages, compare, build, usage)
 - `research/lessons`: the recorded experiments in every lesson (bench, sweeps) and the scikit-learn answers the browser models are tested against (reference)
+- `research/lab`: the 50 recorded training setups behind the experiment lab
 - `research/cases`: the made-up practice data (make), its charts (profile) and the worked solutions (solve)
 - `data/cases`: the practice files. `answers.json` holds the hidden test labels. The site never serves them, but this repo is public, so do not open them before you play
 

@@ -5,7 +5,8 @@ import diabetes from "../cases/diabetes.json";
 import fraud from "../cases/fraud.json";
 import loan from "../cases/loan.json";
 import prices from "../cases/prices.json";
+import segments from "../cases/segments.json";
 import wine from "../cases/wine.json";
 
 /** Chart data written by research/cases/profile.py. */
-export const profiles = { cancer, churn, diabetes, fraud, loan, prices, wine } as unknown as Record<string, Profile & { header: string[]; sample: (string | number | null)[][] }>;
+export const profiles = { cancer, churn, diabetes, fraud, loan, prices, segments, wine } as unknown as Record<string, Profile & { header: string[]; sample: (string | number | null)[][] }>;

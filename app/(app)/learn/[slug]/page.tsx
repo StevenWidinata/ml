@@ -4,9 +4,11 @@ import { notFound } from "next/navigation";
 import { KnnExperiments } from "@/components/lesson/knn-experiments";
 import { CopyCode, MarkDone, Quiz } from "@/components/lesson/parts";
 import { Results } from "@/components/lesson/results";
+import { ClusterLab } from "@/components/sim/cluster-lab";
 import { CurveLab } from "@/components/sim/curve-lab";
 import { KnnLab } from "@/components/sim/knn-lab";
 import { MapLab } from "@/components/sim/map-lab";
+import { PictureLab } from "@/components/sim/picture-lab";
 import { findLesson } from "@/content/lessons";
 import { labs } from "@/content/lessons/labs";
 import usage from "@/content/winners/usage.json";
@@ -62,6 +64,8 @@ export default async function LessonPage({ params }: Props) {
 
       {lesson.slug === "knn" && <KnnLab lang={lang} />}
       {lab?.type === "map" && <MapLab lab={lab} lang={lang} />}
+      {lab?.type === "cluster" && <ClusterLab lab={lab} lang={lang} />}
+      {lab?.type === "picture" && <PictureLab lab={lab} lang={lang} />}
       {lab?.type === "curve" && <CurveLab lab={lab} lang={lang} />}
 
       <section className="grid gap-10 md:grid-cols-2 md:gap-16">
@@ -113,7 +117,7 @@ export default async function LessonPage({ params }: Props) {
           <CopyCode code={lesson.code.text} lang={lang} />
         </div>
         <pre tabIndex={0} aria-label={t.code} className="mt-4 overflow-x-auto rounded-2xl bg-field p-5 text-sm leading-6 text-soft md:p-6"><code translate="no">{lesson.code.text}</code></pre>
-        <p className="mt-4 max-w-[70ch] leading-7 text-soft">{lesson.code.result[lang]}</p>
+        <p className="mt-4 max-w-[70ch] leading-7 text-soft">{lesson.code.untested && <span className="text-paper">{t.untested} </span>}{lesson.code.result[lang]}</p>
       </section>
 
       <section>

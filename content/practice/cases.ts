@@ -12,6 +12,10 @@ export type Case = {
   metricNote: Localized;
   id: string;
   target: string;
+  /** When there is no train and test file. */
+  files?: string[];
+  /** What the local score is, when it is not a score on held-out rows. */
+  local?: Localized;
   /** How to split, and why. */
   split: Localized;
   columns: Record<string, Localized>;
@@ -23,6 +27,7 @@ export type Case = {
   lessons: string[];
 };
 
+export const dataFiles = (c: Case) => [...(c.files ?? ["train.csv", "test.csv"]), "sample_submission.csv"];
 type Step = { key: string; cv: number | null; public: number; private: number };
 export const recorded = solutions as Record<string, Step[]>;
 export const scriptScores = scripts as Record<string, Record<"baseline" | "solution", { public: number; private: number }>>;
@@ -140,6 +145,33 @@ export const cases: Case[] = [
     ],
     start: [l("Check the share of positives and the metric. With average precision, small groups at the top decide everything.", "Periksa porsi kelas positif dan metriknya. Dengan average precision, kelompok kecil di puncak menentukan segalanya."), l("Find the thing that repeats, a card, a user or a device, and build its history.", "Cari sesuatu yang berulang, kartu, pengguna, atau perangkat, lalu buat riwayatnya."), l("Use only the past in every feature, or your local score will lie.", "Pakai hanya masa lalu di tiap fitur, atau skor lokalmu akan berbohong.")],
     similar: ["343", "267"], lessons: ["lightgbm", "gradient-boosting", "bagging"],
+  },
+  {
+    slug: "segments",
+    name: l("Customer segments", "Segmen pelanggan"),
+    story: l("A supermarket chain wants to group 3,000 customers so it can talk to each group differently. Nobody has labelled them. The site knows the true groups and will score yours.", "Sebuah jaringan supermarket ingin mengelompokkan 3.000 pelanggan agar bisa menyapa tiap kelompok dengan cara berbeda. Tidak ada yang memberi label. Situs ini tahu kelompok aslinya dan akan menilai kelompokmu."),
+    task: l("Give every customer a segment number", "Beri tiap pelanggan nomor segmen"),
+    metric: "ari",
+    metricNote: l("Counts pairs of customers you put together or apart correctly. 1 is perfect, 0 is random. The numbers you give the groups do not matter.", "Menghitung pasangan pelanggan yang dengan benar kamu satukan atau pisahkan. 1 berarti sempurna, 0 berarti acak. Nomor kelompoknya tidak berpengaruh."),
+    id: "customer", target: "segment", files: ["customers.csv"], local: l("Stability", "Kestabilan"),
+    split: l("There is nothing to hold out. Fit on two random halves instead and check that both put the customers in the same groups.", "Tidak ada label untuk disisihkan. Sebagai gantinya, latih di dua paruh acak dan periksa apakah keduanya membuat kelompok yang sama."),
+    columns: {
+      visits_per_month: l("Visits per month", "Kunjungan per bulan"), average_basket: l("Average spend per visit", "Rata-rata belanja per kunjungan"), promo_share: l("Share bought on promotion", "Porsi belanja saat promo"), night_share: l("Share of visits after nine in the evening", "Porsi kunjungan setelah jam sembilan malam"),
+      days_since_visit: l("Days since the last visit", "Hari sejak kunjungan terakhir"), fresh_share: l("Share of fresh food", "Porsi makanan segar"), postcode: l("Postcode", "Kode pos"), app_version: l("Version of the app", "Versi aplikasi"),
+    },
+    look: [
+      { title: l("Two columns are codes, not amounts", "Dua kolom adalah kode, bukan jumlah"), text: l("Postcode runs from 1010 to 9997 and every other column stays below 300. Distance would be almost entirely postcode.", "Kode pos berjalan dari 1010 sampai 9997, sedangkan kolom lain di bawah 300. Jaraknya akan hampir seluruhnya ditentukan kode pos."), action: l("Drop codes before you cluster, and scale everything that stays.", "Buang kode sebelum clustering, lalu samakan skala kolom yang tersisa.") },
+      { title: l("Three columns have a long tail", "Tiga kolom punya ekor panjang"), text: l("Half the baskets are below 23 and the largest is 291. One big spender is far from everyone.", "Separuh belanjaan di bawah 23 dan yang terbesar 291. Satu pembelanja besar jadi jauh dari semua orang."), action: l("Take the log of visits, basket and days, so that twice as much counts the same everywhere.", "Ambil log dari kunjungan, belanja, dan hari, supaya dua kali lipat berarti sama di mana pun.") },
+    ],
+    steps: [
+      { key: "raw", title: l("K-means on the raw file", "K-means di file mentah"), text: both((v) => `The two halves agree well, ${v("segments", "raw", "cv")}, and the result is worthless, ${v("segments", "raw", "private")}. It cut the postcodes into five ranges. Stable does not mean meaningful.`, (v) => `Kedua paruh sangat sejalan, ${v("segments", "raw", "cv")}, tapi hasilnya tidak berguna, ${v("segments", "raw", "private")}. Ia hanya memotong kode pos menjadi lima rentang. Stabil belum tentu bermakna.`) },
+      { key: "scaled", title: l("Scale every column", "Samakan skala semua kolom"), text: l("One line, and almost all of the way there.", "Satu baris kode, dan hampir selesai.") },
+      { key: "no-codes", title: l("Drop postcode and app version", "Buang kode pos dan versi aplikasi"), text: l("Nearly no change here, because two noisy columns out of eight are easy to outvote. With twenty of them it would hurt.", "Hampir tidak berubah, karena dua kolom noise dari delapan mudah dikalahkan. Dengan dua puluh kolom seperti itu, hasilnya akan rusak.") },
+      { key: "logs", title: l("Take logs of the long tails", "Ambil log dari kolom berekor panjang"), text: both((v) => `The groups become round, which is the shape k-means looks for. ${v("segments", "no-codes", "private")} becomes ${v("segments", "logs", "private")}.`, (v) => `Kelompoknya menjadi bulat, bentuk yang dicari k-means. ${v("segments", "no-codes", "private")} menjadi ${v("segments", "logs", "private")}.`) },
+      { key: "mixture", title: l("Gaussian mixture", "Gaussian mixture"), text: l("Groups may now differ in size and shape, and every customer gets a probability. A small gain on both parts.", "Sekarang ukuran dan bentuk kelompok boleh berbeda, dan tiap pelanggan mendapat peluang. Kenaikan kecil di kedua bagian.") },
+    ],
+    start: [l("Decide which columns should count as distance. This matters more than the algorithm.", "Tentukan kolom mana yang pantas dihitung sebagai jarak. Ini lebih penting dari algoritmanya."), l("Choose the number of groups with several signs. Here BIC and silhouette pointed at five and four, and stability allowed both.", "Pilih jumlah kelompok dengan beberapa petunjuk. Di sini BIC menunjuk lima, silhouette menunjuk empat, dan kestabilan membolehkan keduanya."), l("Describe every group in one plain sentence. If you cannot, you probably have too many.", "Gambarkan tiap kelompok dalam satu kalimat biasa. Kalau tidak bisa, mungkin kelompoknya terlalu banyak.")],
+    similar: ["503", "149", "611"], lessons: ["k-means", "gmm", "hierarchical"],
   },
 ];
 

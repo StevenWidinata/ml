@@ -43,3 +43,15 @@ export function advice(c: Column, average: number, split: boolean): Localized[] 
   }
   return out;
 }
+
+/** Advice for a table without a target, where the only question is how a column behaves as a distance. */
+export function spreadAdvice(c: Column): Localized[] {
+  const [lo, mid, hi] = c.range!;
+  const flat = Math.max(...c.train) < 2 / c.bins.length && c.unique > 100;
+  if (flat) return [{ en: "Spread evenly with no peak. That is typical of a code or an id. Its distances mean nothing, so leave it out.", id: "Tersebar rata tanpa puncak. Itu ciri kode atau id. Jaraknya tidak berarti, jadi jangan dipakai." }];
+  if (c.unique <= 12) return [{ en: `Only ${c.unique} different values. Ask if the step from one to the next is a real amount. If it is just a name, leave it out.`, id: `Hanya ${c.unique} nilai berbeda. Tanyakan apakah langkah antar nilai memang jumlah nyata. Kalau hanya nama, jangan dipakai.` }];
+  const out: Localized[] = [];
+  if (lo >= 0 && hi > 4 * mid && hi > 1) out.push({ en: `The largest value, ${hi}, is far above the middle, ${mid}. Take the log before scaling.`, id: `Nilai terbesar, ${hi}, jauh di atas nilai tengah, ${mid}. Ambil log sebelum menyamakan skala.` });
+  out.push({ en: "Scale it, so that it counts as much as the other columns.", id: "Samakan skalanya, supaya bobotnya sama dengan kolom lain." });
+  return out;
+}

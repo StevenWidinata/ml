@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { LineChart } from "@/components/charts/line-chart";
 import type { MapLab as Config } from "@/content/lessons/labs";
 import type { Lang } from "@/lib/i18n";
 import { makeRows, type Shape } from "@/lib/sim/knn";
+import { mlpScores } from "@/lib/sim/mlp";
 import { fit, score, type Kind, type Params } from "@/lib/sim/models";
 import { LabFrame, labText, ONE, Pick, Slider, ZERO } from "./lab-ui";
 import { useScores } from "./use-scores";
@@ -30,7 +31,10 @@ export function MapLab({ lab, lang }: { lab: Config; lang: Lang }) {
     const centre = (i: number) => ((i + 0.5) / GRID) * 2 - 1;
     return Float32Array.from({ length: GRID * GRID }, (_, i) => f(centre(i % GRID), -centre(Math.floor(i / GRID))));
   }, [kind, rows, params]);
-  const run = useCallback((value: number) => score(kind, rows, { ...chosen, [lab.key]: value }), [kind, rows, chosen, lab]);
+  const run = useMemo(() => {
+    if (kind === "mlp") return mlpScores(rows, { width: chosen.width, rate: chosen.rate, decay: chosen.decay });
+    return (value: number) => score(kind, rows, { ...chosen, [lab.key]: value });
+  }, [kind, rows, chosen, lab]);
   const { scores, stale } = useScores(lab.values.length ? lab.values : SINGLE, run);
 
   useEffect(() => {

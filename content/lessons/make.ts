@@ -1,11 +1,13 @@
+import neural from "@/research/lessons/neural.json";
 import sweeps from "@/research/lessons/sweeps.json";
+import unsupervised from "@/research/lessons/unsupervised.json";
 import winners from "@/content/winners/data.json";
 import type { Localized } from "@/lib/i18n";
 import type { Lesson, Role, Source } from "./types";
 
 export { l } from "./labs";
 type Sweep = { type: string; x?: number[]; series?: Record<string, number[]>; rows?: Record<string, { mean: number }> };
-const all = sweeps as unknown as Record<string, Sweep>;
+const all = { ...sweeps, ...unsupervised, ...neural } as unknown as Record<string, Sweep>;
 /** One number from the recorded experiments, so the text can never disagree with the chart. */
 export function num(key: string, name: string, x?: number, digits = 3) {
   const s = all[key];
@@ -21,7 +23,7 @@ type Short = {
   /** Winner ids from the research, or a key in `sources`. */
   evidence: [source: string, ...Pair][];
   use: Pair[]; avoid: Pair[]; settings: [name: string, start: string, ...Pair][]; mistakes: [wrong: Pair, fix: Pair][];
-  code: { title: Pair; text: string; result: Pair }; result?: { key: string; title: Pair; text: Pair; action: Pair };
+  code: { title: Pair; text: string; result: Pair; untested?: true }; result?: { key: string; title: Pair; text: Pair; action: Pair };
   quiz: [question: Pair, options: Pair[], answer: number, why: Pair][]; sources: Record<string, Source>;
 };
 const SK = "https://scikit-learn.org/stable/modules/";
@@ -41,7 +43,7 @@ export function make(s: Short): Lesson {
     useWhen: s.use.map(both), avoidWhen: s.avoid.map(both),
     settings: s.settings.map(([name, start, en, id]) => ({ name, start, effect: { en, id } })),
     mistakes: s.mistakes.map(([wrong, fix]) => ({ wrong: both(wrong), fix: both(fix) })),
-    code: { title: both(s.code.title), text: s.code.text, result: both(s.code.result) },
+    code: { title: both(s.code.title), text: s.code.text, result: both(s.code.result), untested: s.code.untested },
     result: s.result && { key: s.result.key, title: both(s.result.title), text: both(s.result.text), action: both(s.result.action) },
     quiz: s.quiz.map(([question, options, answer, why]) => ({ question: both(question), options: options.map(both), answer, why: both(why) })),
     sources,

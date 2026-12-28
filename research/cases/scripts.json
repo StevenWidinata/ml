@@ -38,5 +38,15 @@
    "public": 0.8189,
    "private": 0.7954
   }
+ },
+ "segments": {
+  "baseline": {
+   "public": 0.9468,
+   "private": 0.9301
+  },
+  "solution": {
+   "public": 0.9913,
+   "private": 0.9875
+  }
  }
 }

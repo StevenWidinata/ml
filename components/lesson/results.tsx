@@ -3,12 +3,15 @@ import { LineChart } from "@/components/charts/line-chart";
 import { RangeDots } from "@/components/charts/range-dots";
 import type { Lesson } from "@/content/lessons/types";
 import { text, type Lang, type Localized } from "@/lib/i18n";
+import { scale } from "@/lib/scale";
 import bench from "@/research/lessons/bench.json";
+import neural from "@/research/lessons/neural.json";
 import sweeps from "@/research/lessons/sweeps.json";
+import unsupervised from "@/research/lessons/unsupervised.json";
 
 type Range = { mean: number; min: number; max: number };
 type Sweep = { data: string; metric: string } & ({ type: "lines"; x: number[]; xLabel: string; series: Record<string, number[]> } | { type: "dots"; rows: Record<string, Range> });
-const all = sweeps as unknown as Record<string, Sweep>;
+const all = { ...sweeps, ...unsupervised, ...neural } as unknown as Record<string, Sweep>;
 const COLORS = ["#c98a2b", "#4f93d8", "#cdbfa9"];
 
 const names: Record<string, Localized> = {
@@ -21,34 +24,27 @@ const names: Record<string, Localized> = {
   hard: { en: "Counting votes", id: "Menghitung suara" }, soft: { en: "Average probability", id: "Rata-rata peluang" }, seen: { en: "Rows it climbed on", id: "Baris pendakian" }, new: { en: "New rows", id: "Baris baru" },
   best: { en: "Best single model", id: "Model tunggal terbaik" }, average: { en: "Plain average", id: "Rata-rata biasa" }, stack: { en: "Stack, out-of-fold", id: "Stack, out-of-fold" }, leaky: { en: "Stack, leaked", id: "Stack, bocor" },
   native: { en: "CatBoost's own encoding", id: "Encoding CatBoost sendiri" }, numbers: { en: "Codes as numbers", id: "Kode sebagai angka" }, onehot: { en: "One-hot", id: "One-hot" }, dropped: { en: "City removed", id: "Kota dibuang" },
+  "with-clusters": { en: "Plus distances to the centres", id: "Ditambah jarak ke pusat" }, "k-means": { en: "K-means", id: "K-means" }, "ward-linkage": { en: "Ward linkage", id: "Ward linkage" }, "average-linkage": { en: "Average linkage", id: "Average linkage" }, "complete-linkage": { en: "Complete linkage", id: "Complete linkage" }, "single-linkage": { en: "Single linkage", id: "Single linkage" },
+  dbscan: { en: "DBSCAN", id: "DBSCAN" }, hdbscan: { en: "HDBSCAN", id: "HDBSCAN" }, "gmm-full": { en: "Mixture, any ellipse", id: "Mixture, elips bebas" }, "gmm-round": { en: "Mixture, only circles", id: "Mixture, hanya lingkaran" }, pca: { en: "PCA", id: "PCA" }, svd: { en: "SVD", id: "SVD" }, nmf: { en: "NMF", id: "NMF" }, "t-sne": { en: "t-SNE", id: "t-SNE" }, dae: { en: "Denoising autoencoder", id: "Denoising autoencoder" },
+  "isolation-forest": { en: "Isolation forest", id: "Isolation forest" }, lof: { en: "LOF", id: "LOF" }, "svd-trees": { en: "Trees on SVD columns", id: "Pohon di kolom SVD" }, "words-trees": { en: "Trees on all words", id: "Pohon di semua kata" }, "words-linear": { en: "Linear model on all words", id: "Model linear di semua kata" },
+  standard: { en: "Standardised", id: "Distandardisasi" }, quantile: { en: "Bell shape by rank", id: "Bentuk lonceng menurut peringkat" }, embedding: { en: "Embedding", id: "Embedding" }, "ft-transformer": { en: "FT-Transformer, small", id: "FT-Transformer, kecil" }, tabm: { en: "TabM, small", id: "TabM, kecil" },
   curves: { en: "Separate curves", id: "Kurva terpisah" }, interaction: { en: "Two columns act together", id: "Dua kolom bekerja bersama" },
 };
 const axes: Record<string, Localized> = {
   "training rows": { en: "Training rows", id: "Baris latih" }, "noise columns": { en: "Noise columns added", id: "Kolom noise yang ditambahkan" }, "wrong labels": { en: "Share of wrong labels", id: "Porsi label salah" }, trees: { en: "Trees", id: "Pohon" },
-  weight: { en: "Weight of the partner (the rest is CatBoost)", id: "Bobot pasangan (sisanya CatBoost)" }, "models added": { en: "Models added", id: "Model yang ditambahkan" },
+  weight: { en: "Weight of the partner (the rest is CatBoost)", id: "Bobot pasangan (sisanya CatBoost)" }, clusters: { en: "Centres", id: "Pusat" }, eps: { en: "Reach (eps)", id: "Jangkauan (eps)" }, components: { en: "Components kept", id: "Komponen yang disimpan" }, perplexity: { en: "Perplexity", id: "Perplexity" }, "share of odd rows": { en: "Share of odd rows", id: "Porsi baris aneh" }, members: { en: "Members", id: "Anggota" }, "models added": { en: "Models added", id: "Model yang ditambahkan" },
 };
 const datasets: Record<string, Localized> = {
   cancer: { en: "Breast cancer (real, 569 rows)", id: "Kanker payudara (nyata, 569 baris)" }, churn: { en: "Churn (made up, 3,000 rows)", id: "Churn (buatan, 3.000 baris)" }, loan: { en: "Loan default (made up, 3,000 rows)", id: "Gagal bayar (buatan, 3.000 baris)" },
+  digits: { en: "Handwritten digits (real, 1,797 pictures)", id: "Angka tulisan tangan (nyata, 1.797 gambar)" }, "noisy-digits": { en: "Handwritten digits with added blur", id: "Angka tulisan tangan yang dibuat buram" }, wine: { en: "Wine (real, 178 bottles)", id: "Anggur (nyata, 178 botol)" }, documents: { en: "Documents (made up from known topics)", id: "Dokumen (buatan dari topik yang diketahui)" },
+  moons: { en: "Two moons with strays (made up)", id: "Dua bulan sabit dengan titik nyasar (buatan)" }, stretched: { en: "Stretched groups (made up)", id: "Kelompok memanjang (buatan)" }, densities: { en: "Groups of different density (made up)", id: "Kelompok dengan kepadatan berbeda (buatan)" }, "odd-cells": { en: "Benign cells with malignant ones mixed in (real)", id: "Sel jinak yang dicampur sel ganas (nyata)" },
   diabetes: { en: "Diabetes (real, 442 rows)", id: "Diabetes (nyata, 442 baris)" }, prices: { en: "House prices (made up, 3,000 rows)", id: "Harga rumah (buatan, 3.000 baris)" }, friedman: { en: "Friedman test function (made up)", id: "Fungsi uji Friedman (buatan)" },
 };
 const copy = {
-  en: { title: "Measured, not claimed", intro: "Recorded results from 5-fold cross-validation or random splits, repeated with different seeds. They are not live.", do: "What to do:", benchTitle: (n: string) => `${n} against the others`, bench: "Every model on the same folds with one fixed setting each, not tuned. The order would change with tuning and with other data.", higher: "AUC, higher is better", lower: "Error (RMSE), lower is better", lowerLog: "RMSE of the log, lower is better", place: (p: number, n: number) => `Place ${p} of ${n}`, code: "Rerun with research/lessons/sweeps.py and bench.py in the repo.", all: "All models" },
-  id: { title: "Diukur, bukan diklaim", intro: "Hasil rekaman dari cross-validation 5 fold atau pembagian acak, diulang dengan seed berbeda. Ini bukan hasil langsung.", do: "Yang harus dilakukan:", benchTitle: (n: string) => `${n} dibanding yang lain`, bench: "Semua model di fold yang sama dengan satu setelan tetap, tanpa tuning. Urutannya akan berubah dengan tuning dan data lain.", higher: "AUC, makin tinggi makin baik", lower: "Kesalahan (RMSE), makin rendah makin baik", lowerLog: "RMSE dari log, makin rendah makin baik", place: (p: number, n: number) => `Peringkat ${p} dari ${n}`, code: "Jalankan ulang dengan research/lessons/sweeps.py dan bench.py di repo.", all: "Semua model" },
+  en: { title: "Measured, not claimed", intro: "Recorded results from 5-fold cross-validation or random splits, repeated with different seeds. They are not live.", do: "What to do:", benchTitle: (n: string) => `${n} against the others`, bench: "Every model on the same folds with one fixed setting each, not tuned. The order would change with tuning and with other data.", higher: "AUC, higher is better", lower: "Error (RMSE), lower is better", lowerLog: "RMSE of the log, lower is better", place: (p: number, n: number) => `Place ${p} of ${n}`, code: "Rerun with the scripts in research/lessons in the repo.", all: "All models" },
+  id: { title: "Diukur, bukan diklaim", intro: "Hasil rekaman dari cross-validation 5 fold atau pembagian acak, diulang dengan seed berbeda. Ini bukan hasil langsung.", do: "Yang harus dilakukan:", benchTitle: (n: string) => `${n} dibanding yang lain`, bench: "Semua model di fold yang sama dengan satu setelan tetap, tanpa tuning. Urutannya akan berubah dengan tuning dan data lain.", higher: "AUC, makin tinggi makin baik", lower: "Kesalahan (RMSE), makin rendah makin baik", lowerLog: "RMSE dari log, makin rendah makin baik", place: (p: number, n: number) => `Peringkat ${p} dari ${n}`, code: "Jalankan ulang dengan skrip di research/lessons di repo.", all: "Semua model" },
 };
 
-/** Round axis marks that cover the values. */
-export function scale(values: number[], count = 5) {
-  const lo = Math.min(...values), hi = Math.max(...values), rough = (hi - lo || 0.01) / (count - 1);
-  const power = 10 ** Math.floor(Math.log10(rough));
-  const step = [1, 2, 2.5, 5, 10].map((m) => m * power).find((s) => s >= rough)!;
-  const digits = Math.max(0, Math.ceil(-Math.log10(step)) + 1);
-  const ticks: number[] = [];
-  for (let v = Math.floor(lo / step + 1e-9) * step; ; v += step) {
-    ticks.push(+v.toFixed(digits));
-    if (v >= hi - step * 1e-6) break;
-  }
-  return { ticks, range: [ticks[0], ticks[ticks.length - 1]] as [number, number] };
-}
 export function Numbers({ lang, head, rows }: { lang: Lang; head: string[]; rows: string[][] }) {
   return (
     <details className="mt-3 text-sm">
@@ -63,7 +59,10 @@ export function Numbers({ lang, head, rows }: { lang: Lang; head: string[]; rows
   );
 }
 const label = (key: string, lang: Lang) => names[key]?.[lang] ?? key.replace("=", " ");
-const better = (metric: string, lang: Lang) => (metric === "AUC" ? copy[lang].higher : metric.includes("log") ? copy[lang].lowerLog : copy[lang].lower);
+const upward: Record<string, Localized> = {
+  ARI: { en: "ARI, 1 is a perfect match", id: "ARI, 1 berarti cocok sempurna" }, Accuracy: { en: "Accuracy, higher is better", id: "Akurasi, makin tinggi makin baik" }, Trustworthiness: { en: "Trustworthiness, higher is better", id: "Trustworthiness, makin tinggi makin baik" }, Match: { en: "Correlation with the true topics, higher is better", id: "Korelasi dengan topik asli, makin tinggi makin baik" },
+};
+const better = (metric: string, lang: Lang) => (upward[metric] ? upward[metric][lang] : metric === "AUC" ? copy[lang].higher : metric.includes("log") ? copy[lang].lowerLog : copy[lang].lower);
 
 function Chart({ sweep, lang }: { sweep: Sweep; lang: Lang }) {
   const show = (v: number) => (v >= 10 ? v.toFixed(1) : v.toFixed(3));
@@ -73,7 +72,7 @@ function Chart({ sweep, lang }: { sweep: Sweep; lang: Lang }) {
     const series = Object.entries(sweep.series).sort(([a], [b]) => +(a === "train") - +(b === "train"));
     // One exploding model should not hide the others, so very bad errors are cut off at the top of the chart.
     const values = series.flatMap(([, v]) => v), low = Math.min(...values);
-    const cap = sweep.metric === "AUC" ? Infinity : low * 3.2;
+    const cap = sweep.metric === "AUC" || upward[sweep.metric] ? Infinity : low * 3.2;
     const { range, ticks } = scale(values.map((v) => Math.min(v, cap)));
     const axis = axes[sweep.xLabel]?.[lang] ?? sweep.xLabel;
     return (

@@ -15,8 +15,8 @@ export type Lesson = {
   avoidWhen: Localized[];
   settings: { name: string; start: string; effect: Localized }[];
   mistakes: { wrong: Localized; fix: Localized }[];
-  code: { title: Localized; text: string; result: Localized };
-  /** One recorded experiment from research/lessons/sweeps.json, and what to do about it. */
+  code: { title: Localized; text: string; result: Localized; untested?: true };
+  /** One recorded experiment from research/lessons/*.json, and what to do about it. */
   result?: { key: string; title: Localized; text: Localized; action: Localized };
   quiz: { question: Localized; options: Localized[]; answer: number; why: Localized }[];
   sources: Record<string, Source>;

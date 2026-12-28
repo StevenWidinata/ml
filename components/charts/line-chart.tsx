@@ -18,7 +18,7 @@ type Props = {
 };
 
 const H = 260;
-const PAD = { left: 48, right: 16, top: 14, bottom: 44 };
+const EDGE = { right: 16, top: 14, bottom: 44 };
 
 export function LineChart({ x, series, xLabel, yLabel, range, ticks, marker, percent = true, even }: Props) {
   const [hover, setHover] = useState<number | null>(null);
@@ -31,6 +31,9 @@ export function LineChart({ x, series, xLabel, yLabel, range, ticks, marker, per
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
+  const digits = Math.max(...ticks.map((v) => String(v).split(".")[1]?.length ?? 0));
+  const marks = ticks.map((v) => (percent ? `${Math.round(v * 100)}%` : v.toFixed(digits)));
+  const PAD = { ...EDGE, left: Math.max(48, 14 + 8.5 * Math.max(...marks.map((m) => m.length))) };
   const px = (i: number) => {
     const share = even ? i / (x.length - 1) : (Number(x[i]) - Number(x[0])) / (Number(x[x.length - 1]) - Number(x[0]));
     return PAD.left + share * (W - PAD.left - PAD.right);
@@ -70,11 +73,11 @@ export function LineChart({ x, series, xLabel, yLabel, range, ticks, marker, per
         )}
       </figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 w-full touch-pan-y" role="img" aria-label={`${yLabel}, ${xLabel}`} onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
-        {ticks.map((tick) => (
+        {ticks.map((tick, i) => (
           <g key={tick}>
             <line x1={PAD.left} x2={W - PAD.right} y1={py(tick)} y2={py(tick)} stroke="var(--color-hair)" />
             <text x={PAD.left - 8} y={py(tick) + 4} textAnchor="end" fontSize="13" fill="var(--color-muted)" className="tabular-nums">
-              {percent ? `${Math.round(tick * 100)}%` : tick}
+              {marks[i]}
             </text>
           </g>
         ))}

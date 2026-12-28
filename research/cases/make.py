@@ -84,6 +84,18 @@ def fraud():
     save("fraud", d[cut], d[~cut], "is_fraud", seed=4)
 
 
-CASES = {f.__name__: f for f in (churn, prices, loan, fraud)}
+def segments():
+    r = np.random.default_rng(12); n = 3000; k = r.choice(5, n, p=[.34, .26, .18, .14, .08])
+    #            weekly shoppers, bargain hunters, big baskets, night owls, about to leave
+    visits = r.lognormal(np.array([2.3, 1.7, .9, 1.6, .3])[k], .3); basket = r.lognormal(np.array([3.1, 2.6, 4.7, 3.2, 3.4])[k], .3)
+    promo = r.beta(np.array([2, 9, 2, 3, 3])[k], np.array([9, 3, 12, 9, 8])[k]); night = r.beta(np.array([2, 2, 2, 9, 2])[k], np.array([14, 14, 14, 5, 12])[k]); recency = r.gamma(2, np.array([2.5, 5, 9, 5, 34])[k])
+    fresh = np.clip(r.normal(np.array([.45, .3, .25, .15, .3])[k], .1), 0, 1)
+    d = pd.DataFrame({"customer": np.arange(n), "visits_per_month": visits.round(1), "average_basket": basket.round(2), "promo_share": promo.round(3), "night_share": night.round(3), "days_since_visit": recency.round().astype(int), "fresh_share": fresh.round(3), "postcode": r.integers(1000, 9999, n), "app_version": r.choice([71, 72, 73, 80], n), "segment": k})
+    p = OUT / "segments"; p.mkdir(parents=True, exist_ok=True); rng = np.random.default_rng(111); board = rng.random(n) < .3
+    d.drop(columns="segment").to_csv(p / "customers.csv", index=False, lineterminator="\n"); d[["customer"]].assign(segment=0).to_csv(p / "sample_submission.csv", index=False, lineterminator="\n")
+    (p / "answers.json").write_text(json.dumps({"id": d.customer.tolist(), "y": k.tolist(), "p": board.astype(int).tolist()}, separators=(",", ":")), encoding="utf8"); print("segments", d.shape, np.bincount(k))
+
+
+CASES = {f.__name__: f for f in (churn, prices, loan, fraud, segments)}
 if __name__ == "__main__":
     for name in sys.argv[1:] or CASES: CASES[name]()

@@ -40,5 +40,15 @@ def summarise(slug, target, idc="id"):
     else: h, e = np.histogram(y, 24); hl, el = np.histogram(np.log1p(y), 24); t = dict(kind="number", raw=[int(v) for v in h], rawRange=[R(e[0], 0), R(e[-1], 0)], log=[int(v) for v in hl], logRange=[R(el[0], 1), R(el[-1], 1)])
     out = dict(rows=[len(tr), len(te)], target=t, columns=cols, correlation=dict(names=num, values=cor.to_numpy().tolist()), drift=dict(auc=R(roc_auc_score(lab, oof), 3), top=Z.columns[np.argmax(imp)]), sample=tr.head(6).astype(object).where(tr.head(6).notna(), None).values.tolist(), header=tr.columns.tolist())
     p = ROOT / "content/cases"; p.mkdir(exist_ok=True); (p / f"{slug}.json").write_text(json.dumps(out, separators=(",", ":"), default=lambda v: v.item()), encoding="utf8"); print(slug, "drift", out["drift"], "missing", {c["name"]: c["missing"] for c in cols if max(c["missing"]) > 0}, "size", (p / f"{slug}.json").stat().st_size)
+def unlabelled(slug, file, idc):
+    """The same summary for one file without a target. Test and target columns stay empty."""
+    d = pd.read_csv(ROOT / f"data/cases/{slug}/{file}"); cols = []
+    for c in d.columns.drop(idc):
+        a = d[c]
+        if a.nunique() <= 12: keys = sorted(a.unique()); m = [a == k for k in keys]; names = [f"{k:g}" for k in keys]
+        else: e = np.linspace(*np.nanquantile(a, [.005, .995]), 25); mid = (e[:-1] + e[1:]) / 2; e[0], e[-1] = -np.inf, np.inf; m = [(a > e[i]) & (a <= e[i + 1]) for i in range(24)]; names = [f"{v:.3g}" if abs(v) < 1000 else f"{v:.0f}" for v in mid]
+        cols.append(dict(name=c, type="number", missing=[R(a.isna().mean()), 0], unique=int(a.nunique()), empty=None, bins=names, train=[R(v.mean()) for v in m], test=[], target=[], range=[R(a.min(), 2), R(a.median(), 2), R(a.max(), 2)]))
+    num = d.columns.drop(idc).tolist(); out = dict(rows=[len(d)], target=dict(kind="none"), columns=cols, correlation=dict(names=num, values=d[num].corr("spearman").round(2).to_numpy().tolist()), sample=d.head(6).astype(object).values.tolist(), header=d.columns.tolist())
+    (ROOT / f"content/cases/{slug}.json").write_text(json.dumps(out, separators=(",", ":"), default=lambda v: v.item()), encoding="utf8"); print(slug, [(c["name"], c["range"]) for c in cols])
 if __name__ == "__main__":
-    for s in sys.argv[1:] or TARGET: summarise(s, TARGET[s])
+    for s in sys.argv[1:] or [*TARGET, "segments"]: unlabelled(s, "customers.csv", "customer") if s == "segments" else summarise(s, TARGET[s])

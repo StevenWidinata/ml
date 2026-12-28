@@ -138,5 +138,37 @@
    "public": 0.7963,
    "private": 0.7887
   }
+ ],
+ "segments": [
+  {
+   "key": "raw",
+   "cv": 0.9134,
+   "public": -0.0006,
+   "private": 0.0
+  },
+  {
+   "key": "scaled",
+   "cv": 0.9833,
+   "public": 0.9468,
+   "private": 0.9301
+  },
+  {
+   "key": "no-codes",
+   "cv": 0.9861,
+   "public": 0.9457,
+   "private": 0.9303
+  },
+  {
+   "key": "logs",
+   "cv": 0.9956,
+   "public": 0.9826,
+   "private": 0.9785
+  },
+  {
+   "key": "mixture",
+   "cv": 0.9942,
+   "public": 0.9913,
+   "private": 0.9875
+  }
  ]
 }

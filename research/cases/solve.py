@@ -66,7 +66,17 @@ def fraud():
     al["last_hour"] = np.concatenate([[(m[i] - m[:i] < 60).sum() for i in range(len(m))] for _, m in ((c, v.to_numpy()) for c, v in al.sort_values(["card", "minute"], kind="stable").groupby("card").minute)])[np.argsort(al.sort_values(["card", "minute"], kind="stable").index)]
     past = al.drop(columns="gap_next"); A3, B3 = as_cat(base(past[:n]), base(past[n:].reset_index(drop=True))); b = folds(lambda s: lgb.LGBMClassifier(**K, random_state=s), A3, B3, y, split=sp); S.append(("card-history", ev(b[0]), b[1]))
     full = lgb.LGBMClassifier; p = np.mean([full(**K, random_state=s).fit(A3, y).predict_proba(B3)[:, 1] for s in range(5)], 0); S.append(("full-data", None, p)); return board("fraud", "ap", S)
+def segments():
+    from sklearn.cluster import KMeans; from sklearn.metrics import adjusted_rand_score as ari, silhouette_score; from sklearn.mixture import GaussianMixture
+    d = pd.read_csv(D / "segments/customers.csv").drop(columns="customer"); a = json.loads((D / "segments/answers.json").read_text()); yt, pub = np.array(a["y"]), np.array(a["p"]) == 1; out = []; z = lambda Z: StandardScaler().fit_transform(Z); km = lambda Z, k: KMeans(k, n_init=10, random_state=0).fit_predict(Z)
+    # Without labels the only local score is stability: do two halves of the data lead to the same groups?
+    def stable(X, make): return float(np.mean([ari(make(X[i[:1500]]).predict(X), make(X[i[1500:]]).predict(X)) for i in (np.random.default_rng(s).permutation(len(X)) for s in range(6))]))
+    K = lambda k: (lambda Z: KMeans(k, n_init=10, random_state=0).fit(Z)); G = lambda Z: GaussianMixture(5, n_init=5, random_state=0).fit(Z)
+    keep = ["visits_per_month", "average_basket", "promo_share", "night_share", "days_since_visit", "fresh_share"]; logs = d[keep].assign(**{c: np.log1p(d[c]) for c in ("visits_per_month", "average_basket", "days_since_visit")})
+    for key, X, make in [("raw", d.to_numpy(float), K(5)), ("scaled", z(d), K(5)), ("no-codes", z(d[keep]), K(5)), ("logs", z(logs), K(5)), ("mixture", z(logs), G)]:
+        p = make(X).predict(X); out.append(dict(key=key, cv=round(stable(X, make), 4), public=round(ari(yt[pub], p[pub]), 4), private=round(ari(yt[~pub], p[~pub]), 4))); print("segments", out[-1])
+    X = z(logs); print("choose k", {k: (round(silhouette_score(X, km(X, k)), 3), round(stable(X, K(k)), 3), round(GaussianMixture(k, n_init=3, random_state=0).fit(X).bic(X))) for k in range(2, 9)}); return out
 if __name__ == "__main__":
     f = Path(__file__).with_name("solutions.json"); old = json.loads(f.read_text()) if f.exists() else {}
-    for n in sys.argv[1:] or ["churn", "prices", "loan", "fraud"]: old[n] = globals()[n]()
+    for n in sys.argv[1:] or ["churn", "prices", "loan", "fraud", "segments"]: old[n] = globals()[n]()
     f.write_text(json.dumps(old, indent=1))

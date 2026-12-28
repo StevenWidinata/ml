@@ -1,4 +1,5 @@
 import type { Localized } from "@/lib/i18n";
+import type { ClusterKind, Scene } from "@/lib/sim/cluster";
 import type { CurveKind, Truth } from "@/lib/sim/curves";
 import type { Shape } from "@/lib/sim/knn";
 import type { Kind, Params } from "@/lib/sim/models";
@@ -8,7 +9,9 @@ type Choice = { key: string; label: Localized; options: { value: number; label: 
 type Base = { label: Localized; values: number[]; start: number; tries: Localized[] };
 export type MapLab = Base & { type: "map"; kind: Kind; key: string; fixed?: Params; choices?: Choice[]; shape?: Shape; noise?: number };
 export type CurveLab = Base & { type: "curve"; kind: CurveKind; truth?: Truth; noise?: number; mix?: boolean };
-export type Lab = MapLab | CurveLab;
+export type ClusterLab = Base & { type: "cluster"; kind: ClusterKind; scene: Scene };
+export type PictureLab = { type: "picture"; method: "pca" | "svd" | "nmf" | "autoencoder" | "tsne"; tries: Localized[] };
+export type Lab = MapLab | CurveLab | ClusterLab | PictureLab;
 
 const n = (value: number) => ({ value, label: l(String(value), String(value)) });
 const trees = l("Trees", "Pohon"), depth = l("Depth of each tree", "Kedalaman tiap pohon"), rate = l("Learning rate", "Learning rate");
@@ -84,4 +87,35 @@ export const labs: Record<string, Lab> = {
   stacking: { type: "map", kind: "stack", key: "C", label: l("C of the model on top", "C model di atas"), values: [0.001, 0.01, 0.1, 1, 10, 100], start: 0.1, tries: [
     l("Compare C at 0.001 and 100. Which one trusts the models less?", "Bandingkan C 0,001 dan 100. Mana yang kurang percaya pada modelnya?"),
     l("Compare the best score here with the blending lesson. Is the extra work worth it?", "Bandingkan skor terbaik di sini dengan materi blending. Apakah kerja tambahannya sepadan?")] },
+  "k-means": { type: "cluster", kind: "k-means", scene: "blobs", label: l("Number of groups (k)", "Jumlah kelompok (k)"), values: [2, 3, 4, 5, 6, 7, 8], start: 3, tries: [
+    l("Step through the rounds, then try new random starts. Do they all end in the same place?", "Jalankan putaran demi putaran, lalu coba awal acak baru. Apakah semuanya berakhir di tempat yang sama?"),
+    l("Raise k to 8. The total distance falls. Is the answer better?", "Naikkan k ke 8. Total jaraknya turun. Apakah jawabannya lebih baik?"),
+    l("Choose the stretched groups. Why can k-means not follow them?", "Pilih kelompok memanjang. Mengapa k-means tidak bisa mengikutinya?")] },
+  hierarchical: { type: "cluster", kind: "hierarchical", scene: "blobs", label: l("Stop at this many groups", "Berhenti di jumlah kelompok ini"), values: [2, 3, 4, 5, 6, 8, 12], start: 3, tries: [
+    l("Use Nearest pair on the moons with strays. What do the strays do to it?", "Pakai Pasangan terdekat pada bulan sabit dengan titik nyasar. Apa akibat titik nyasar?"),
+    l("Compare all four rules on the stretched groups.", "Bandingkan keempat aturan pada kelompok memanjang.")] },
+  dbscan: { type: "cluster", kind: "dbscan", scene: "moons", label: l("Reach (eps)", "Jangkauan (eps)"), values: [0.04, 0.06, 0.08, 0.1, 0.12, 0.15, 0.2, 0.25, 0.3], start: 0.06, tries: [
+    l("Find the reach where both moons come out whole. What happens just above it?", "Cari jangkauan saat kedua bulan utuh. Apa yang terjadi sedikit di atasnya?"),
+    l("Choose different densities. Can one reach suit the tight and the loose group?", "Pilih kepadatan berbeda. Bisakah satu jangkauan cocok untuk kelompok rapat dan longgar?")] },
+  hdbscan: { type: "cluster", kind: "hdbscan", scene: "densities", label: l("Smallest group", "Kelompok terkecil"), values: [3, 5, 8, 12, 16, 20, 30, 40], start: 12, tries: [
+    l("Lower the smallest group to 3. Where do the extra groups come from?", "Turunkan kelompok terkecil ke 3. Dari mana kelompok tambahannya?"),
+    l("Compare the number of points left out with DBSCAN on the same points.", "Bandingkan jumlah titik yang ditinggalkan dengan DBSCAN di titik yang sama.")] },
+  gmm: { type: "cluster", kind: "gmm", scene: "stretched", label: l("Number of groups", "Jumlah kelompok"), values: [1, 2, 3, 4, 5, 6], start: 3, tries: [
+    l("Switch the shape to only circles. Which rows change group?", "Ganti bentuknya ke lingkaran saja. Baris mana yang pindah kelompok?"),
+    l("Use six groups on three clouds. How many points is it unsure about now?", "Pakai enam kelompok pada tiga awan. Berapa titik yang kini diragukannya?")] },
+  "isolation-forest": { type: "cluster", kind: "isolation-forest", scene: "odd", label: l("Trees", "Pohon"), values: [1, 5, 10, 25, 50, 100, 200], start: 5, tries: [
+    l("The ringed points sit next to a tight group. Does the forest find them odd?", "Titik yang dilingkari ada di dekat kelompok rapat. Apakah forest menganggapnya aneh?"),
+    l("Switch to the moons. Why is it easier there?", "Ganti ke bulan sabit. Mengapa di sana lebih mudah?")] },
+  lof: { type: "cluster", kind: "lof", scene: "odd", label: l("Neighbours", "Tetangga"), values: [3, 5, 8, 12, 20, 35, 60], start: 5, tries: [
+    l("There are eight strays. What happens when the neighbours are fewer than that?", "Ada delapan titik nyasar. Apa yang terjadi kalau tetangganya lebih sedikit dari itu?"),
+    l("Compare its score here with the isolation forest.", "Bandingkan skornya di sini dengan isolation forest.")] },
+  pca: { type: "picture", method: "pca", tries: [l("How many numbers until you can read all four digits?", "Berapa angka sampai keempat digit terbaca?"), l("Look at the first building block. Which digits would use a lot of it?", "Lihat bagian penyusun pertama. Digit mana yang banyak memakainya?")] },
+  svd: { type: "picture", method: "svd", tries: [l("Compare the first building block with PCA. SVD does not remove the average first, so what does it show?", "Bandingkan bagian pertama dengan PCA. SVD tidak membuang rata-rata dulu, jadi apa yang ditunjukkannya?"), l("By 16 numbers both methods have the same error. Why?", "Pada 16 angka, kedua metode punya kesalahan yang sama. Mengapa?")] },
+  nmf: { type: "picture", method: "nmf", tries: [l("Is there any blue in the building blocks? Why not?", "Adakah warna biru di bagian penyusunnya? Mengapa tidak?"), l("Compare the error with PCA at 32 numbers. What did you pay for readable parts?", "Bandingkan kesalahannya dengan PCA pada 32 angka. Apa harga dari bagian yang mudah dibaca?")] },
+  autoencoder: { type: "picture", method: "autoencoder", tries: [l("Compare the error at 2 numbers with PCA. Where does the advantage come from?", "Bandingkan kesalahannya pada 2 angka dengan PCA. Dari mana keunggulannya?"), l("At 32 numbers PCA has caught up. When is the network not worth it?", "Pada 32 angka PCA sudah menyusul. Kapan jaringannya tidak sepadan?")] },
+  tsne: { type: "picture", method: "tsne", tries: [l("Set perplexity to 2. Would you believe those small groups?", "Atur perplexity ke 2. Apakah kamu percaya kelompok kecil itu?"), l("Compare the gaps between groups at 30 and 120. Do the distances mean anything?", "Bandingkan jarak antar kelompok pada 30 dan 120. Apakah jaraknya berarti?")] },
+  mlp: { type: "map", kind: "mlp", key: "epochs", label: l("Epochs", "Epoch"), values: [5, 10, 20, 40, 80, 150, 300, 600], start: 40, fixed: { width: 16, rate: 0.01, decay: 0 }, noise: 0.34, choices: [{ key: "width", label: l("Units per layer", "Unit per lapisan"), options: [4, 16, 32].map(n) }, { key: "rate", label: rate, options: [0.001, 0.01, 0.1].map(n) }, { key: "decay", label: l("Weight decay", "Weight decay"), options: [0, 0.3, 2].map(n) }], tries: [
+    l("Drag the epochs to 600. Where does cross-validation turn down while training keeps rising?", "Geser epoch ke 600. Di mana cross-validation mulai turun saat skor latih terus naik?"),
+    l("Set the learning rate to 0.001. Is the network worse, or only not finished?", "Atur learning rate ke 0,001. Apakah jaringannya lebih buruk, atau hanya belum selesai?"),
+    l("Raise the weight decay. What happens to the border?", "Naikkan weight decay. Apa yang terjadi pada batasnya?")] },
 };

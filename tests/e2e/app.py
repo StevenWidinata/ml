@@ -4,7 +4,8 @@ from playwright.async_api import async_playwright, expect
 
 BASE = os.environ.get("BASE", "http://localhost:3210")
 OUT = "test-output"
-SLUGS = [s for s in re.findall(r'slug: "([^"]+)"', open("content/lessons/linear.ts", encoding="utf8").read() + open("content/lessons/trees.ts", encoding="utf8").read())]
+SLUGS = [s for s in re.findall(r'slug: "([^"]+)"', "".join(open(f"content/lessons/{f}.ts", encoding="utf8").read() for f in ("linear", "trees", "unlabelled", "neural")))]
+UNTESTED = {"umap", "tabnet", "tabpfn", "autogluon"}  # no recorded experiment
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -35,7 +36,7 @@ async def main():
 
         async def story(name, **options):
             page = await tab("/", **options)
-            await expect(page.locator("canvas")).to_be_attached()
+            await expect(page.locator("canvas")).to_be_attached(timeout=30_000)  # the first software-drawn WebGL page takes about 8 s to start
             for i in range(6):
                 await page.evaluate("i => { const t = document.querySelector('canvas').parentElement.parentElement; scrollTo(0, (t.offsetHeight - innerHeight + 64) * i / 5) }", i)
                 await page.wait_for_timeout(1500)
@@ -112,7 +113,7 @@ async def main():
             for i in range(0, len(SLUGS), 4):
                 pages = await asyncio.gather(*(tab(f"/learn/{s}") for s in SLUGS[i:i + 4]))
                 for s, page in zip(SLUGS[i:i + 4], pages):
-                    await expect(page.locator("#experiments")).to_be_visible()
+                    await expect(page.locator("#experiments")).to_have_count(0 if s in UNTESTED else 1)
                     assert not page.problems, (s, page.problems)
                     slider = page.locator("main input[type=range]").first
                     if await slider.count():
@@ -136,12 +137,12 @@ async def main():
             await expect(page.locator("main [role=alert]")).to_contain_text("Wrong number of rows")
             await upload.set_input_files({"name": "constant.csv", "mimeType": "text/csv", "buffer": good.encode()})
             await expect(page.get_by_role("cell", name="0.5000")).to_be_visible()
-            for case in ("churn", "prices", "loan", "fraud"):
+            for case in ("churn", "prices", "loan", "fraud", "segments"):
                 mine = open(f"{OUT}/practice/{case}-solution/submission.csv", encoding="utf8").read()
                 r = await (await page.request.post(f"{BASE}/api/practice/{case}/score", data=mine, headers={"Content-Type": "text/csv"})).json()
                 want = json.load(open("research/cases/scripts.json"))[case]["solution"]
                 assert all(abs(r[k] - want[k]) < 1e-4 for k in want), (case, r, want)
-            for path in ("/api/practice/churn/files/answers.json", "/api/practice/..%2F..%2Fcontent/files/train.csv", "/api/practice/nope/files/train.csv"):
+            for path in ("/api/practice/segments/files/train.csv", "/api/practice/churn/files/answers.json", "/api/practice/..%2F..%2Fcontent/files/train.csv", "/api/practice/nope/files/train.csv"):
                 assert (await page.request.get(BASE + path)).status == 404, path
             assert (await page.request.post(f"{BASE}/api/practice/churn/score", data="x" * 3_100_000, headers={"Content-Type": "text/csv"})).status == 413
             stranger = await b.new_context()
@@ -154,11 +155,31 @@ async def main():
             await page.screenshot(path=f"{OUT}/practice-churn.png", full_page=True)
             expected = {"Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"}
             assert not set(page.problems) - expected, page.problems
-            for path in ("/practice", "/practice/prices", "/practice/loan", "/practice/fraud", "/practice/data/cancer", "/practice/data/wine", "/practice/data/diabetes"):
+            for path in ("/practice", "/practice/prices", "/practice/loan", "/practice/fraud", "/practice/segments", "/practice/data/cancer", "/practice/data/wine", "/practice/data/diabetes"):
                 page = await tab(path)
                 await page.screenshot(path=f"{OUT}/{path[1:].replace('/', '-')}.png", full_page=True)
                 assert not page.problems, (path, page.problems)
                 await page.context.close()
+
+        async def lab():
+            page = await tab("/lab")
+            main = page.locator("main")
+            await page.get_by_role("button", name="Add to the log").click()
+            await page.get_by_label("Leaves per tree").select_option("4")
+            await page.get_by_label("Rows and columns per tree").select_option("0.6")
+            await page.get_by_role("button", name="Jump to the best local score").click()
+            await page.get_by_role("button", name="Add to the log").click()
+            await expect(main.get_by_text("wins on 5 of 5 seeds")).to_be_visible()
+            await expect(main.get_by_role("cell", name="sealed")).to_have_count(2)
+            await page.get_by_role("button", name="Open the 4,000 sealed rows").click()
+            await expect(main.get_by_text("the leader was ahead as well")).to_be_visible()
+            await page.reload(wait_until="networkidle")
+            await expect(main.get_by_text("wins on 5 of 5 seeds")).to_be_visible()
+            await page.screenshot(path=f"{OUT}/lab.png", full_page=True)
+            await page.get_by_role("button", name="Neural network").click()
+            await expect(page.get_by_label("Batch size")).to_be_visible()
+            await page.screenshot(path=f"{OUT}/lab-network.png")
+            assert not page.problems, page.problems
 
         async def menu():
             page = await tab("/learn", viewport={"width": 360, "height": 740}, has_touch=True, is_mobile=True)
@@ -170,7 +191,7 @@ async def main():
             assert not page.problems, page.problems
 
         async def phone():
-            for path in ("/roadmap", "/learn", "/learn/knn", "/learn/random-forest", "/learn/linear-regression", "/practice", "/practice/loan", "/practice/data/cancer"):
+            for path in ("/roadmap", "/learn", "/learn/knn", "/learn/random-forest", "/learn/linear-regression", "/learn/k-means", "/learn/pca", "/lab", "/practice", "/practice/loan", "/practice/segments", "/practice/data/cancer"):
                 page = await tab(path, viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
                 wide = await page.evaluate("[...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('pre, .overflow-x-auto, .sr-only, [class*=sr-only]')).slice(0,3).map(e => e.outerHTML.slice(0,120))")
                 assert not wide, (path, wide)
@@ -194,6 +215,7 @@ async def main():
             "lesson": lesson(),
             "every lesson": labs(),
             "practice": practice(),
+            "experiment lab": lab(),
             "menu": menu(),
             "phone width": phone(),
             "indonesian": indonesian(),

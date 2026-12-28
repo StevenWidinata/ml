@@ -1,7 +1,8 @@
+import { network } from "./mlp";
 import { random, type Row } from "./knn";
 
 /** Small versions of the classic models, written for the simulators and checked against scikit-learn in tests/models.test.ts. */
-export type Kind = "logistic" | "naive-bayes" | "lda" | "qda" | "svm" | "tree" | "bagging" | "random-forest" | "extra-trees" | "adaboost" | "boosting" | "blend" | "stack" | "climb" | "vote";
+export type Kind = "logistic" | "naive-bayes" | "lda" | "qda" | "svm" | "tree" | "bagging" | "random-forest" | "extra-trees" | "adaboost" | "boosting" | "blend" | "stack" | "climb" | "vote" | "mlp";
 export type Params = { [name: string]: number };
 /** Probability of class 1, or for the SVM a squashed distance from the border. */
 export type Fitted = (x: number, y: number) => number;
@@ -236,6 +237,11 @@ export function fit(kind: Kind, rows: Row[], params: Params): Fitted {
   if (kind === "svm") {
     const { decide } = svm(rows, params.C ?? 1, params.gamma ?? 1);
     return (x, y) => sigmoid(2 * decide(x, y));
+  }
+  if (kind === "mlp") {
+    const net = network(params.width ?? 16, 5);
+    net.train(rows, params.epochs ?? 100, params.rate ?? 0.01, params.decay ?? 0);
+    return net.predict;
   }
   if (kind === "boosting") return boost(rows, { trees: params.trees ?? 50, rate: params.rate ?? 0.1, depth: params.leaves ? 30 : (params.depth ?? 2), leaves: params.leaves, minLeaf: params.minLeaf ?? 1 });
   if (kind === "adaboost") {

@@ -5,7 +5,7 @@ import { profiles } from "../content/practice/profiles";
 import { steps } from "../content/roadmap/steps";
 import data from "../content/winners/data.json";
 import { habits, practices } from "../content/winners/habits";
-import { advice } from "../lib/advice";
+import { advice, spreadAdvice } from "../lib/advice";
 import { text } from "../lib/i18n";
 
 /** Walks everything and checks that each English text has an Indonesian one, and no em dashes slipped in. */
@@ -64,7 +64,7 @@ it("has a complete page for every practice case", () => {
     expect(profile.columns.map((x) => x.name).sort()).toEqual(Object.keys(c.columns).sort());
     for (const slug of c.lessons) expect(known.has(slug), slug).toBe(true);
     for (const id of c.similar) expect(data.winners.some((w) => w.id === id), id).toBe(true);
-    for (const x of profile.columns) check(advice(x, 0.5, true), x.name);
+    for (const x of profile.columns) check(profile.target.kind === "none" ? spreadAdvice(x) : advice(x, 0.5, true), x.name);
   }
   for (const d of realData) expect(profiles[d.slug]).toBeDefined();
   for (const step of steps) for (const slug of step.cases ?? []) expect(cases.some((c) => c.slug === slug)).toBe(true);

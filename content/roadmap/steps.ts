@@ -10,6 +10,8 @@ export type RoadmapStep = {
   lessons?: string[];
   /** Slugs of practice competitions. */
   cases?: string[];
+  /** Links to the experiment lab. */
+  lab?: true;
   evidence?: { text: Localized; title: string; url: string };
 };
 
@@ -96,7 +98,7 @@ export const steps: RoadmapStep[] = [
       { en: "Add group averages computed inside each fold", id: "Tambah rata-rata grup yang dihitung di dalam tiap fold" },
       { en: "Keep a feature only if it helps on most folds", id: "Simpan fitur hanya kalau membantu di sebagian besar fold" },
     ],
-    lessons: ["lasso"],
+    lessons: ["lasso", "k-means", "pca", "svd", "lof"],
     cases: ["fraud"],
     evidence: {
       text: { en: "Creating many features, mostly combined categories, is credited for two first places on Kaggle.", id: "Membuat banyak fitur, terutama gabungan kategori, disebut sebagai kunci dua juara pertama di Kaggle." },
@@ -128,6 +130,8 @@ export const steps: RoadmapStep[] = [
       { en: "Plot training and validation loss for every epoch", id: "Gambar loss latih dan validasi untuk tiap epoch" },
       { en: "Find the learning rate before anything else", id: "Cari learning rate sebelum setelan lain" },
     ],
+    lessons: ["mlp", "embeddings", "tabm", "ft-transformer", "tabpfn"],
+    lab: true,
     evidence: {
       text: { en: "44 winning solutions in 2025 used PyTorch and one used TensorFlow, so learn PyTorch.", id: "44 solusi pemenang 2025 memakai PyTorch dan satu memakai TensorFlow, jadi pelajari PyTorch." },
       ...ML_CONTESTS,
@@ -144,6 +148,7 @@ export const steps: RoadmapStep[] = [
       { en: "Count your runs first: combinations × folds × seeds", id: "Hitung dulu jumlah run: kombinasi × fold × seed" },
       { en: "Retrain on all rows with the epochs or trees your folds chose", id: "Latih ulang di semua baris dengan epoch atau jumlah pohon pilihan fold-mu" },
     ],
+    lab: true,
     evidence: {
       text: { en: "Averaging many seeds and retraining on all the data is one of the seven playbook techniques. One cited example averaged 100 XGBoost seeds.", id: "Merata-ratakan banyak seed dan melatih ulang di semua data adalah satu dari tujuh teknik playbook. Salah satu contohnya merata-ratakan 100 seed XGBoost." },
       ...PLAYBOOK,
@@ -159,7 +164,7 @@ export const steps: RoadmapStep[] = [
       { en: "Average your best model with your most different one", id: "Rata-ratakan model terbaikmu dengan yang paling berbeda" },
       { en: "Add models one by one, keeping only those that raise the fold score", id: "Tambah model satu per satu, simpan hanya yang menaikkan skor fold" },
     ],
-    lessons: ["bagging", "blending", "hill-climbing", "stacking", "voting"],
+    lessons: ["bagging", "blending", "hill-climbing", "stacking", "voting", "autogluon"],
     evidence: {
       text: { en: "Hill climbing and stacking are both credited with first places in Kaggle Playground competitions.", id: "Hill climbing dan stacking sama-sama disebut dalam solusi juara pertama kompetisi Playground Kaggle." },
       ...PLAYBOOK,
