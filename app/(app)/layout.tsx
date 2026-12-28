@@ -3,6 +3,7 @@ import { signOut } from "@/app/login/actions";
 import { LanguageSwitch } from "@/components/language-switch";
 import { Search, type SearchItem } from "@/components/search";
 import { lessons } from "@/content/lessons";
+import { habits } from "@/content/winners/habits";
 import { steps } from "@/content/roadmap/steps";
 import { requireSession } from "@/lib/auth/require-session";
 import { text } from "@/lib/i18n";
@@ -15,6 +16,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const items: SearchItem[] = [
     ...lessons.map((l) => ({ title: l.name, detail: l.headline[lang], href: `/learn/${l.slug}` })),
     ...steps.map((s) => ({ title: s.title[lang], detail: s.learn[lang], href: `/roadmap#${s.slug}` })),
+    ...habits.map((h) => ({ title: h.title[lang], detail: h.next[lang], href: `/winners#${h.slug}` })),
   ];
   const account = (
     <>
@@ -24,7 +26,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </form>
     </>
   );
-  const link = "flex h-11 items-center rounded-lg px-3 text-sm text-soft transition-colors hover:text-paper";
+  const link = "flex h-11 items-center rounded-lg px-2 text-sm text-soft transition-colors hover:text-paper sm:px-3";
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#content" className="sr-only z-50 rounded-lg bg-lamp px-4 py-3 text-room focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
@@ -41,6 +43,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </Link>
             <Link href="/learn" className={link}>
               {t.lessons}
+            </Link>
+            <Link href="/winners" className={link}>
+              {t.winners}
             </Link>
           </nav>
           <Search items={items} labels={{ search: t.search, hint: t.searchHint, none: t.noResults, close: t.close }} />

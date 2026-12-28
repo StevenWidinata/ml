@@ -28,6 +28,7 @@ export const text = {
     roadmapIntro:
       "Ten steps from your first notebook to a full competition. Tick a task when you have done it on real data, not when you have read about it.",
     youCan: "Move on when you can",
+    winners: "Winners",
     lessons: "Lessons",
     lessonsIntro: "Each lesson has a live simulator, measured experiments and the competition record. Names in grey are not written yet.",
     search: "Search",
@@ -89,6 +90,7 @@ export const text = {
     roadmapIntro:
       "Sepuluh langkah dari notebook pertama sampai satu kompetisi penuh. Centang tugas setelah kamu mengerjakannya di data nyata, bukan setelah membacanya.",
     youCan: "Lanjut kalau kamu sudah bisa",
+    winners: "Juara",
     lessons: "Materi",
     lessonsIntro: "Tiap materi punya simulator langsung, eksperimen terukur, dan catatan kompetisi. Nama berwarna abu-abu belum ditulis.",
     search: "Cari",

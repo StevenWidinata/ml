@@ -42,6 +42,29 @@ async def main():
             assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             assert not page.problems, page.problems
 
+        async def winners():
+            page = await tab("/winners")
+            await page.screenshot(path=f"{OUT}/winners.png", full_page=True)
+            area = page.locator("#explorer")
+            await area.get_by_role("button", name="Repeated runs with new seeds").click()
+            await expect(area.get_by_text("13 winners")).to_be_visible()
+            await area.get_by_label("Type of data").select_option("text")
+            await expect(area.get_by_role("link", name=re.compile("Math Misunderstandings"))).to_be_visible()
+            await area.get_by_label("Search winners").fill("zzzz")
+            await area.get_by_role("button", name="Clear filters").click()
+            await area.get_by_role("button", name="Show more").click()
+            assert await area.locator("ol > li").count() == 24
+            assert not page.problems, page.problems
+            for lang, width in (("en", 390), ("id", 360)):
+                phone = await tab("/winners", viewport={"width": width, "height": 844})
+                if lang == "id":
+                    await phone.context.add_cookies([{"name": "lang", "value": "id", "url": BASE}])
+                    await phone.reload(wait_until="networkidle")
+                    await expect(phone.get_by_role("heading", level=1)).to_contain_text("Juara")
+                await phone.screenshot(path=f"{OUT}/winners-{lang}.png", full_page=True)
+                assert await phone.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"{lang} overflows"
+                assert not phone.problems, phone.problems
+
         async def roadmap():
             page = await tab("/roadmap")
             boxes = page.locator("#foundations input[type=checkbox]")
@@ -101,6 +124,7 @@ async def main():
             "3d story": story("story"),
             "3d story, phone, reduced motion": story("pstory", viewport={"width": 390, "height": 844}, reduced_motion="reduce"),
             "roadmap, saved progress, search": roadmap(),
+            "winners": winners(),
             "lesson": lesson(),
             "phone width": phone(),
             "indonesian": indonesian(),

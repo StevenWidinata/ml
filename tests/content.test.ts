@@ -1,6 +1,8 @@
 import { expect, it } from "vitest";
 import { lessons, library } from "../content/lessons";
 import { steps } from "../content/roadmap/steps";
+import data from "../content/winners/data.json";
+import { habits, practices } from "../content/winners/habits";
 import { text } from "../lib/i18n";
 
 /** Walks everything and checks that each English text has an Indonesian one, and no em dashes slipped in. */
@@ -19,6 +21,9 @@ it("has both languages everywhere", () => {
   check(lessons, "lessons");
   check(steps, "steps");
   check(library, "library");
+  check(habits, "habits");
+  check(practices, "practices");
+  check(data.winners.map((w) => w.note), "notes");
   expect(Object.keys(text.id)).toEqual(Object.keys(text.en));
 });
 
@@ -35,4 +40,13 @@ it.each(lessons.map((l) => [l.slug, l] as const))("%s is complete and sourced", 
 it("links roadmap steps only to lessons that exist", () => {
   const known = new Set(lessons.map((l) => l.slug));
   for (const step of steps) for (const slug of step.lessons ?? []) expect(known.has(slug)).toBe(true);
+});
+
+it("backs every habit and note with a linked winner", () => {
+  const byId = new Map(data.winners.map((w) => [w.id, w]));
+  expect(byId.size).toBe(data.winners.length);
+  for (const w of data.winners) expect(w.url).toMatch(/^https?:/);
+  for (const habit of habits) for (const id of habit.examples) expect(byId.get(id)?.why?.some((code) => habit.codes.includes(code)), `${habit.slug} ${id}`).toBe(true);
+  expect(data.winners.filter((w) => w.note).length).toBe(data.read);
+  for (const w of data.winners) for (const code of w.why ?? []) expect(practices).toHaveProperty(code);
 });

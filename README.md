@@ -2,7 +2,7 @@
 
 A private study site for data science competitions, in English and Indonesian. Every page is behind one login.
 
-Phases 1 and 2 of 9 are done: the login, the 3D home page, the roadmap with saved progress, search and the KNN lesson.
+Phases 1 to 3 of 9 are done: the login, the 3D home page, the roadmap with saved progress, search, the KNN lesson, and the winners page. Its research can be rerun from `research/winners` (match_links, stream_messages, compare, build).
 
 ## Run it
 

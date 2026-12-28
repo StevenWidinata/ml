@@ -48,3 +48,6 @@ __pycache__/
 
 # local shortcut
 *.url
+
+# downloaded write-ups: read locally, never republished
+/research/winners/cache/

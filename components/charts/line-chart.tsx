@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 
 export type Series = { name: string; color: string; values: number[]; dashed?: boolean };
 type Props = {
-  x: number[];
+  /** Text labels need `even`. */
+  x: (number | string)[];
   series: Series[];
   xLabel: string;
   yLabel: string;
@@ -31,7 +32,7 @@ export function LineChart({ x, series, xLabel, yLabel, range, ticks, marker, per
     return () => observer.disconnect();
   }, []);
   const px = (i: number) => {
-    const share = even ? i / (x.length - 1) : (x[i] - x[0]) / (x[x.length - 1] - x[0]);
+    const share = even ? i / (x.length - 1) : (Number(x[i]) - Number(x[0])) / (Number(x[x.length - 1]) - Number(x[0]));
     return PAD.left + share * (W - PAD.left - PAD.right);
   };
   const py = (v: number) => PAD.top + ((range[1] - v) / (range[1] - range[0])) * (H - PAD.top - PAD.bottom);
@@ -79,7 +80,7 @@ export function LineChart({ x, series, xLabel, yLabel, range, ticks, marker, per
         ))}
         {x.map((value, i) =>
           i % step === 0 || even ? (
-            <text key={value} x={px(i)} y={H - PAD.bottom + 20} textAnchor="middle" fontSize="13" fill="var(--color-muted)" className="tabular-nums">
+            <text key={value} x={px(i) + (typeof value === "string" && i === x.length - 1 ? 14 : 0)} y={H - PAD.bottom + 20} textAnchor={typeof value === "string" && i === x.length - 1 ? "end" : "middle"} fontSize="13" fill="var(--color-muted)" className="tabular-nums">
               {value}
             </text>
           ) : null,
