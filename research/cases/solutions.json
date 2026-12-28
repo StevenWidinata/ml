@@ -1,0 +1,142 @@
+{
+ "churn": [
+  {
+   "key": "constant",
+   "cv": 0.5,
+   "public": 0.5,
+   "private": 0.5
+  },
+  {
+   "key": "linear",
+   "cv": 0.7818,
+   "public": 0.7858,
+   "private": 0.7745
+  },
+  {
+   "key": "lightgbm",
+   "cv": 0.7826,
+   "public": 0.7933,
+   "private": 0.7853
+  },
+  {
+   "key": "features",
+   "cv": 0.7964,
+   "public": 0.7996,
+   "private": 0.7885
+  },
+  {
+   "key": "catboost",
+   "cv": 0.7894,
+   "public": 0.7898,
+   "private": 0.7822
+  },
+  {
+   "key": "blend",
+   "cv": 0.7967,
+   "public": 0.7984,
+   "private": 0.7884
+  }
+ ],
+ "prices": [
+  {
+   "key": "constant",
+   "cv": 0.5298,
+   "public": 0.5474,
+   "private": 0.5338
+  },
+  {
+   "key": "linear",
+   "cv": 1.0902,
+   "public": 0.9486,
+   "private": 0.9949
+  },
+  {
+   "key": "log-target",
+   "cv": 0.2453,
+   "public": 0.2519,
+   "private": 0.2467
+  },
+  {
+   "key": "fix-area",
+   "cv": 0.148,
+   "public": 0.1426,
+   "private": 0.1391
+  },
+  {
+   "key": "lightgbm",
+   "cv": 0.1447,
+   "public": 0.1447,
+   "private": 0.1405
+  },
+  {
+   "key": "blend",
+   "cv": 0.1389,
+   "public": 0.1368,
+   "private": 0.1337
+  }
+ ],
+ "loan": [
+  {
+   "key": "constant",
+   "cv": 0.5,
+   "public": 0.5,
+   "private": 0.5
+  },
+  {
+   "key": "leaky",
+   "cv": 0.9811,
+   "public": 0.7367,
+   "private": 0.7153
+  },
+  {
+   "key": "no-leak",
+   "cv": 0.792,
+   "public": 0.8135,
+   "private": 0.7909
+  },
+  {
+   "key": "features",
+   "cv": 0.7938,
+   "public": 0.8164,
+   "private": 0.7899
+  },
+  {
+   "key": "blend",
+   "cv": 0.7968,
+   "public": 0.8175,
+   "private": 0.792
+  }
+ ],
+ "fraud": [
+  {
+   "key": "constant",
+   "cv": 0.0087,
+   "public": 0.0109,
+   "private": 0.0094
+  },
+  {
+   "key": "linear",
+   "cv": 0.065,
+   "public": 0.0878,
+   "private": 0.0686
+  },
+  {
+   "key": "lightgbm",
+   "cv": 0.0545,
+   "public": 0.104,
+   "private": 0.0637
+  },
+  {
+   "key": "card-history",
+   "cv": 0.7424,
+   "public": 0.7956,
+   "private": 0.7731
+  },
+  {
+   "key": "full-data",
+   "cv": null,
+   "public": 0.7963,
+   "private": 0.7887
+  }
+ ]
+}

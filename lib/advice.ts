@@ -1,0 +1,45 @@
+import type { Localized } from "./i18n";
+
+export type Column = {
+  name: string; type: string; missing: number[]; unique: number; empty: number | null;
+  bins: string[]; train: number[]; test: number[]; target: (number | null)[]; range?: number[]; new?: number;
+};
+
+const pct = (v: number) => `${Math.round(v * 100)}%`;
+
+/** How far apart the two files are: the share of rows that would have to move. */
+export const drift = (c: Column) => c.train.reduce((sum, v, i) => sum + Math.abs(v - c.test[i]), 0) / 2;
+
+/** What a column's charts tell you to do next. `average` is the mean of the target. */
+export function advice(c: Column, average: number, split: boolean): Localized[] {
+  const out: Localized[] = [];
+  const known = c.target.map((v, i) => ({ v, w: c.train[i], i })).filter((p): p is { v: number; w: number; i: number } => p.v !== null);
+  const moved = drift(c);
+  if (split && moved > 0.1) out.push({ en: `Train and test disagree on ${pct(moved)} of the rows. Find out why before you use this column.`, id: `Train dan test berbeda di ${pct(moved)} baris. Cari alasannya sebelum memakai kolom ini.` });
+  if (c.missing[0] > 0) {
+    const tells = c.empty !== null && Math.abs(c.empty / average - 1) > 0.25;
+    out.push(tells
+      ? { en: `${pct(c.missing[0])} is empty, and those rows have a clearly different target. Add a column that says it was empty.`, id: `${pct(c.missing[0])} kosong, dan target baris itu jelas berbeda. Tambah kolom yang menandai kekosongannya.` }
+      : { en: `${pct(c.missing[0])} is empty, with an ordinary target. The median is enough for linear models, and boosted trees accept the gaps as they are.`, id: `${pct(c.missing[0])} kosong, dengan target yang biasa saja. Median cukup untuk model linear, dan boosting menerima sel kosong apa adanya.` });
+  }
+  if (c.type === "category") {
+    if (c.unique > 1000) out.push({ en: `${c.unique} different codes. Do not feed the code itself. Use it to group rows and build a history.`, id: `${c.unique} kode berbeda. Jangan masukkan kodenya langsung. Pakai untuk mengelompokkan baris dan membuat riwayat.` });
+    else if (c.unique > 20) out.push({ en: `${c.unique} values, some of them rare. One-hot with a minimum count, or let CatBoost encode it.`, id: `${c.unique} nilai, sebagian jarang. One-hot dengan jumlah minimum, atau biarkan CatBoost yang meng-encode.` });
+    else out.push({ en: "Few values, so one-hot is fine.", id: "Nilainya sedikit, jadi one-hot sudah cukup." });
+  }
+  if (c.range && c.range[2] > 12 * Math.max(c.range[1], 1e-9) && c.range[1] > 0) out.push({ en: `The largest value, ${c.range[2]}, is far above the middle, ${c.range[1]}. Look at those rows. If they are real, a log helps linear models.`, id: `Nilai terbesar, ${c.range[2]}, jauh di atas nilai tengah, ${c.range[1]}. Periksa baris itu. Kalau memang nyata, log membantu model linear.` });
+  if (known.length > 2) {
+    const total = known.reduce((s, p) => s + p.w, 0), mean = known.reduce((s, p) => s + p.w * p.v, 0) / total;
+    const spread = Math.sqrt(known.reduce((s, p) => s + p.w * (p.v - mean) ** 2, 0) / total) / Math.abs(average);
+    if (spread < 0.08) out.push({ en: "The target hardly changes along this column. It may still help together with another one.", id: "Target hampir tidak berubah sepanjang kolom ini. Ia mungkin tetap membantu bersama kolom lain." });
+    else if (c.type === "number") {
+      // Weighted straight-line fit over the bins: does a line explain the movement?
+      const mi = known.reduce((s, p) => s + p.w * p.i, 0) / total;
+      const cov = known.reduce((s, p) => s + p.w * (p.i - mi) * (p.v - mean), 0), vi = known.reduce((s, p) => s + p.w * (p.i - mi) ** 2, 0), vv = known.reduce((s, p) => s + p.w * (p.v - mean) ** 2, 0);
+      out.push((cov * cov) / (vi * vv) > 0.8
+        ? { en: "The target moves steadily in one direction, so a linear model can use this column as it is.", id: "Target bergerak tetap ke satu arah, jadi model linear bisa memakai kolom ini apa adanya." }
+        : { en: "The target bends or jumps. Trees handle that. For a linear model, cut the column into ranges.", id: "Target melengkung atau melompat. Model pohon bisa menanganinya. Untuk model linear, potong kolom ini menjadi rentang." });
+    } else out.push({ en: "The target differs between the values, so keep this column.", id: "Target berbeda antar nilai, jadi simpan kolom ini." });
+  }
+  return out;
+}

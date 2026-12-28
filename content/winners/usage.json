@@ -1,0 +1,417 @@
+{
+ "posts": 254,
+ "tabular": 75,
+ "recent": 118,
+ "methods": {
+  "knn": {
+   "all": 19,
+   "tabular": 6,
+   "recent": 6
+  },
+  "linear": {
+   "all": 9,
+   "tabular": 5,
+   "recent": 4
+  },
+  "ridge": {
+   "all": 16,
+   "tabular": 11,
+   "recent": 10
+  },
+  "lasso": {
+   "all": 6,
+   "tabular": 5,
+   "recent": 5
+  },
+  "elastic-net": {
+   "all": 3,
+   "tabular": 2,
+   "recent": 0
+  },
+  "logistic": {
+   "all": 13,
+   "tabular": 9,
+   "recent": 9
+  },
+  "naive-bayes": {
+   "all": 2,
+   "tabular": 1,
+   "recent": 0
+  },
+  "svm": {
+   "all": 11,
+   "tabular": 6,
+   "recent": 5
+  },
+  "lda-qda": {
+   "all": 0,
+   "tabular": 0,
+   "recent": 0
+  },
+  "gaussian-process": {
+   "all": 3,
+   "tabular": 0,
+   "recent": 2
+  },
+  "gam": {
+   "all": 2,
+   "tabular": 1,
+   "recent": 1
+  },
+  "tree": {
+   "all": 6,
+   "tabular": 4,
+   "recent": 3
+  },
+  "bagging": {
+   "all": 10,
+   "tabular": 7,
+   "recent": 0
+  },
+  "random-forest": {
+   "all": 18,
+   "tabular": 11,
+   "recent": 7
+  },
+  "extra-trees": {
+   "all": 11,
+   "tabular": 10,
+   "recent": 4
+  },
+  "adaboost": {
+   "all": 1,
+   "tabular": 1,
+   "recent": 0
+  },
+  "gradient-boosting": {
+   "all": 32,
+   "tabular": 20,
+   "recent": 18
+  },
+  "xgboost": {
+   "all": 65,
+   "tabular": 47,
+   "recent": 37
+  },
+  "lightgbm": {
+   "all": 64,
+   "tabular": 40,
+   "recent": 34
+  },
+  "catboost": {
+   "all": 31,
+   "tabular": 23,
+   "recent": 25
+  },
+  "voting": {
+   "all": 11,
+   "tabular": 3,
+   "recent": 6
+  },
+  "blending": {
+   "all": 59,
+   "tabular": 25,
+   "recent": 20
+  },
+  "hill-climbing": {
+   "all": 12,
+   "tabular": 10,
+   "recent": 11
+  },
+  "stacking": {
+   "all": 53,
+   "tabular": 23,
+   "recent": 20
+  },
+  "k-means": {
+   "all": 5,
+   "tabular": 2,
+   "recent": 1
+  },
+  "hierarchical": {
+   "all": 0,
+   "tabular": 0,
+   "recent": 0
+  },
+  "dbscan": {
+   "all": 3,
+   "tabular": 0,
+   "recent": 2
+  },
+  "hdbscan": {
+   "all": 0,
+   "tabular": 0,
+   "recent": 0
+  },
+  "gmm": {
+   "all": 2,
+   "tabular": 1,
+   "recent": 1
+  },
+  "pca": {
+   "all": 13,
+   "tabular": 5,
+   "recent": 6
+  },
+  "svd": {
+   "all": 3,
+   "tabular": 1,
+   "recent": 1
+  },
+  "nmf": {
+   "all": 2,
+   "tabular": 1,
+   "recent": 1
+  },
+  "tsne": {
+   "all": 2,
+   "tabular": 2,
+   "recent": 0
+  },
+  "umap": {
+   "all": 0,
+   "tabular": 0,
+   "recent": 0
+  },
+  "isolation-forest": {
+   "all": 0,
+   "tabular": 0,
+   "recent": 0
+  },
+  "lof": {
+   "all": 1,
+   "tabular": 1,
+   "recent": 1
+  },
+  "autoencoder": {
+   "all": 16,
+   "tabular": 8,
+   "recent": 6
+  },
+  "mlp": {
+   "all": 26,
+   "tabular": 11,
+   "recent": 19
+  },
+  "embeddings": {
+   "all": 8,
+   "tabular": 3,
+   "recent": 3
+  },
+  "tabnet": {
+   "all": 6,
+   "tabular": 4,
+   "recent": 5
+  },
+  "ft-transformer": {
+   "all": 5,
+   "tabular": 4,
+   "recent": 5
+  },
+  "tabm": {
+   "all": 8,
+   "tabular": 7,
+   "recent": 8
+  },
+  "tabpfn": {
+   "all": 4,
+   "tabular": 3,
+   "recent": 4
+  },
+  "autogluon": {
+   "all": 10,
+   "tabular": 9,
+   "recent": 10
+  },
+  "tfidf": {
+   "all": 8,
+   "tabular": 3,
+   "recent": 3
+  },
+  "word-vectors": {
+   "all": 8,
+   "tabular": 1,
+   "recent": 1
+  },
+  "rnn": {
+   "all": 21,
+   "tabular": 4,
+   "recent": 8
+  },
+  "bert": {
+   "all": 6,
+   "tabular": 0,
+   "recent": 2
+  },
+  "roberta": {
+   "all": 7,
+   "tabular": 0,
+   "recent": 2
+  },
+  "deberta": {
+   "all": 9,
+   "tabular": 0,
+   "recent": 7
+  },
+  "modernbert": {
+   "all": 2,
+   "tabular": 1,
+   "recent": 2
+  },
+  "sentence-embeddings": {
+   "all": 5,
+   "tabular": 0,
+   "recent": 3
+  },
+  "llm": {
+   "all": 23,
+   "tabular": 3,
+   "recent": 23
+  },
+  "cnn": {
+   "all": 39,
+   "tabular": 4,
+   "recent": 14
+  },
+  "resnet": {
+   "all": 40,
+   "tabular": 3,
+   "recent": 11
+  },
+  "efficientnet": {
+   "all": 22,
+   "tabular": 0,
+   "recent": 7
+  },
+  "vit": {
+   "all": 9,
+   "tabular": 0,
+   "recent": 7
+  },
+  "swin": {
+   "all": 5,
+   "tabular": 0,
+   "recent": 2
+  },
+  "yolo": {
+   "all": 9,
+   "tabular": 2,
+   "recent": 5
+  },
+  "unet": {
+   "all": 15,
+   "tabular": 0,
+   "recent": 11
+  },
+  "whisper": {
+   "all": 2,
+   "tabular": 0,
+   "recent": 2
+  },
+  "arima": {
+   "all": 1,
+   "tabular": 0,
+   "recent": 1
+  },
+  "exponential-smoothing": {
+   "all": 0,
+   "tabular": 0,
+   "recent": 0
+  },
+  "prophet": {
+   "all": 0,
+   "tabular": 0,
+   "recent": 0
+  },
+  "lag-features": {
+   "all": 12,
+   "tabular": 4,
+   "recent": 3
+  },
+  "matrix-factorisation": {
+   "all": 2,
+   "tabular": 0,
+   "recent": 2
+  },
+  "ranking": {
+   "all": 8,
+   "tabular": 0,
+   "recent": 5
+  },
+  "graph-networks": {
+   "all": 7,
+   "tabular": 1,
+   "recent": 5
+  },
+  "reinforcement-learning": {
+   "all": 12,
+   "tabular": 1,
+   "recent": 8
+  },
+  "target-encoding": {
+   "all": 11,
+   "tabular": 9,
+   "recent": 8
+  },
+  "head-tail": {
+   "all": 1,
+   "tabular": 0,
+   "recent": 1
+  },
+  "sliding-window": {
+   "all": 2,
+   "tabular": 0,
+   "recent": 2
+  },
+  "spelling": {
+   "all": 2,
+   "tabular": 0,
+   "recent": 1
+  },
+  "adversarial": {
+   "all": 4,
+   "tabular": 4,
+   "recent": 1
+  },
+  "group-folds": {
+   "all": 9,
+   "tabular": 5,
+   "recent": 7
+  },
+  "augmentation": {
+   "all": 84,
+   "tabular": 8,
+   "recent": 38
+  },
+  "spectrograms": {
+   "all": 6,
+   "tabular": 0,
+   "recent": 4
+  },
+  "back-translation": {
+   "all": 2,
+   "tabular": 0,
+   "recent": 1
+  },
+  "smote": {
+   "all": 5,
+   "tabular": 2,
+   "recent": 3
+  },
+  "outliers": {
+   "all": 14,
+   "tabular": 4,
+   "recent": 9
+  },
+  "imputation": {
+   "all": 12,
+   "tabular": 8,
+   "recent": 4
+  },
+  "optuna": {
+   "all": 22,
+   "tabular": 13,
+   "recent": 17
+  }
+ }
+}

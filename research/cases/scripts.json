@@ -1,0 +1,42 @@
+{
+ "churn": {
+  "baseline": {
+   "public": 0.7857,
+   "private": 0.7751
+  },
+  "solution": {
+   "public": 0.7985,
+   "private": 0.7887
+  }
+ },
+ "prices": {
+  "baseline": {
+   "public": 0.252,
+   "private": 0.2464
+  },
+  "solution": {
+   "public": 0.1387,
+   "private": 0.1353
+  }
+ },
+ "loan": {
+  "baseline": {
+   "public": 0.7057,
+   "private": 0.6972
+  },
+  "solution": {
+   "public": 0.8163,
+   "private": 0.7903
+  }
+ },
+ "fraud": {
+  "baseline": {
+   "public": 0.1916,
+   "private": 0.0903
+  },
+  "solution": {
+   "public": 0.8189,
+   "private": 0.7954
+  }
+ }
+}

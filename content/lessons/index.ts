@@ -1,7 +1,9 @@
 import { knn } from "./knn";
+import { linearLessons } from "./linear";
+import { treeLessons } from "./trees";
 import type { Lesson } from "./types";
 
-export const lessons: Lesson[] = [knn];
+export const lessons: Lesson[] = [knn, ...linearLessons, ...treeLessons];
 export const findLesson = (slug: string) => lessons.find((lesson) => lesson.slug === slug);
 
 /** The full list from the plan. Entries without a lesson are shown as not written yet. */

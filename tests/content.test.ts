@@ -1,15 +1,18 @@
 import { expect, it } from "vitest";
 import { lessons, library } from "../content/lessons";
+import { cases, realData, recorded } from "../content/practice/cases";
+import { profiles } from "../content/practice/profiles";
 import { steps } from "../content/roadmap/steps";
 import data from "../content/winners/data.json";
 import { habits, practices } from "../content/winners/habits";
+import { advice } from "../lib/advice";
 import { text } from "../lib/i18n";
 
 /** Walks everything and checks that each English text has an Indonesian one, and no em dashes slipped in. */
 function check(value: unknown, path: string) {
   if (typeof value === "string") return expect(value.trim(), path).not.toBe("");
   if (!value || typeof value !== "object") return;
-  if ("en" in value || "id" in value) {
+  if ("en" in value) {
     const { en, id } = value as Record<string, string>;
     expect(en?.length && id?.length, path).toBeTruthy();
     expect(`${en}${id}`, path).not.toContain("—");
@@ -49,4 +52,20 @@ it("backs every habit and note with a linked winner", () => {
   for (const habit of habits) for (const id of habit.examples) expect(byId.get(id)?.why?.some((code) => habit.codes.includes(code)), `${habit.slug} ${id}`).toBe(true);
   expect(data.winners.filter((w) => w.note).length).toBe(data.read);
   for (const w of data.winners) for (const code of w.why ?? []) expect(practices).toHaveProperty(code);
+});
+
+it("has a complete page for every practice case", () => {
+  check(cases, "cases");
+  check(realData, "realData");
+  const known = new Set(lessons.map((l) => l.slug));
+  for (const c of cases) {
+    const profile = profiles[c.slug];
+    expect(c.steps.map((s) => s.key)).toEqual(recorded[c.slug].map((s) => s.key));
+    expect(profile.columns.map((x) => x.name).sort()).toEqual(Object.keys(c.columns).sort());
+    for (const slug of c.lessons) expect(known.has(slug), slug).toBe(true);
+    for (const id of c.similar) expect(data.winners.some((w) => w.id === id), id).toBe(true);
+    for (const x of profile.columns) check(advice(x, 0.5, true), x.name);
+  }
+  for (const d of realData) expect(profiles[d.slug]).toBeDefined();
+  for (const step of steps) for (const slug of step.cases ?? []) expect(cases.some((c) => c.slug === slug)).toBe(true);
 });

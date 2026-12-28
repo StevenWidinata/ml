@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { steps } from "@/content/roadmap/steps";
-import { lessons } from "@/content/lessons";
 import { text, type Lang } from "@/lib/i18n";
 import { setDone, taskId, useProgress } from "@/lib/progress";
 
@@ -10,7 +9,8 @@ import { setDone, taskId, useProgress } from "@/lib/progress";
 const at = (i: number) => ({ x: 16 + i * 32, y: 150 - 128 * (1 - Math.exp(-i / 3.4)) });
 const path = (count: number) => Array.from({ length: count }, (_, i) => `${i ? "L" : "M"}${at(i).x} ${at(i).y.toFixed(1)}`).join("");
 
-export function Roadmap({ lang }: { lang: Lang }) {
+/** `names` maps a link to its title, so this page does not have to load every lesson. */
+export function Roadmap({ lang, names }: { lang: Lang; names: Record<string, string> }) {
   const t = text[lang];
   const progress = useProgress();
   const states = steps.map((step) => {
@@ -67,14 +67,11 @@ export function Roadmap({ lang }: { lang: Lang }) {
                   </li>
                 ))}
               </ul>
-              {step.lessons?.map((slug) => {
-                const lesson = lessons.find((l) => l.slug === slug)!;
-                return (
-                  <Link key={slug} href={`/learn/${slug}`} className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-lamp px-4 py-2 font-medium text-room transition-colors hover:bg-[#ffd48f]">
-                    {t.openLesson}: {lesson.name}
-                  </Link>
-                );
-              })}
+              {([[t.lessons, step.lessons?.map((slug) => `/learn/${slug}`)], [t.practice, step.cases?.map((slug) => `/practice/${slug}`)]] as const).map(([label, list]) => list && (
+                <p key={label} className="mt-3 leading-8 text-muted">
+                  {label}: {list.map((href, i) => <span key={href}>{i > 0 && ", "}<Link href={href} className="font-medium text-lamp underline decoration-1 underline-offset-4 hover:decoration-2">{names[href]}</Link></span>)}
+                </p>
+              ))}
               {step.evidence && (
                 <p className="mt-4 max-w-[62ch] text-sm leading-6 text-muted">
                   <span className="text-soft">{t.evidence}:</span> {step.evidence.text[lang]}{" "}

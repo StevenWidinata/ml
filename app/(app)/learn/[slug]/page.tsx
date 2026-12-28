@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ComponentType } from "react";
 import { KnnExperiments } from "@/components/lesson/knn-experiments";
 import { CopyCode, MarkDone, Quiz } from "@/components/lesson/parts";
+import { Results } from "@/components/lesson/results";
+import { CurveLab } from "@/components/sim/curve-lab";
 import { KnnLab } from "@/components/sim/knn-lab";
+import { MapLab } from "@/components/sim/map-lab";
 import { findLesson } from "@/content/lessons";
+import { labs } from "@/content/lessons/labs";
+import usage from "@/content/winners/usage.json";
 import { requireSession } from "@/lib/auth/require-session";
-import { text, type Lang } from "@/lib/i18n";
+import { text } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n/server";
 
 type Props = { params: Promise<{ slug: string }> };
-const interactive: Record<string, { Lab: ComponentType<{ lang: Lang }>; Experiments: ComponentType<{ lang: Lang }> }> = {
-  knn: { Lab: KnnLab, Experiments: KnnExperiments },
-};
+const usageKey: Record<string, string> = { "linear-regression": "linear", "logistic-regression": "logistic", "decision-tree": "tree" };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: findLesson((await params).slug)?.name };
@@ -25,7 +27,8 @@ export default async function LessonPage({ params }: Props) {
   if (!lesson) notFound();
   const lang = await getLang();
   const t = text[lang];
-  const { Lab, Experiments } = interactive[lesson.slug];
+  const lab = labs[lesson.slug];
+  const used = (usage.methods as Record<string, { all: number; tabular: number }>)[usageKey[lesson.slug] ?? lesson.slug];
   const h2 = "text-3xl font-medium";
   const source = (key: string) => (
     <a href={lesson.sources[key].url} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-paper">
@@ -46,6 +49,7 @@ export default async function LessonPage({ params }: Props) {
           <h2 className="text-sm text-muted">{t.inCompetitions}</h2>
           <p className="mt-1 text-xl font-medium">{lesson.verdict.roles.map((r) => t.roles[r]).join(", ")}</p>
           <p className="mt-3 leading-7 text-soft">{lesson.verdict.text[lang]}</p>
+          {used && <p className="mt-3 text-sm leading-6 text-muted">{t.named(used.all, usage.posts, used.tabular, usage.tabular)}</p>}
           <ul className="mt-5 space-y-4 text-sm leading-6 text-muted">
             {lesson.verdict.evidence.map((e) => (
               <li key={e.source}>
@@ -56,7 +60,9 @@ export default async function LessonPage({ params }: Props) {
         </aside>
       </header>
 
-      <Lab lang={lang} />
+      {lesson.slug === "knn" && <KnnLab lang={lang} />}
+      {lab?.type === "map" && <MapLab lab={lab} lang={lang} />}
+      {lab?.type === "curve" && <CurveLab lab={lab} lang={lang} />}
 
       <section className="grid gap-10 md:grid-cols-2 md:gap-16">
         {([["useWhen", lesson.useWhen], ["avoidWhen", lesson.avoidWhen]] as const).map(([key, list]) => (
@@ -69,7 +75,7 @@ export default async function LessonPage({ params }: Props) {
         ))}
       </section>
 
-      <Experiments lang={lang} />
+      {lesson.slug === "knn" ? <KnnExperiments lang={lang} /> : <Results lesson={lesson} lang={lang} />}
 
       <section>
         <h2 className={h2}>{t.settings}</h2>

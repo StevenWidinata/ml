@@ -1,9 +1,10 @@
 """Browser checks for the pages behind the login. Start tests/e2e/server.mjs first."""
-import asyncio, os, re, sys, traceback
+import asyncio, json, os, re, sys, traceback
 from playwright.async_api import async_playwright, expect
 
 BASE = os.environ.get("BASE", "http://localhost:3210")
 OUT = "test-output"
+SLUGS = [s for s in re.findall(r'slug: "([^"]+)"', open("content/lessons/linear.ts", encoding="utf8").read() + open("content/lessons/trees.ts", encoding="utf8").read())]
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -104,11 +105,76 @@ async def main():
             await page.screenshot(path=f"{OUT}/lesson.png", full_page=True)
             assert not page.problems, page.problems
 
+        async def labs():
+            page = await tab("/learn/lightgbm")
+            await page.screenshot(path=f"{OUT}/lightgbm.png", full_page=True)
+            assert not page.problems, page.problems
+            for i in range(0, len(SLUGS), 4):
+                pages = await asyncio.gather(*(tab(f"/learn/{s}") for s in SLUGS[i:i + 4]))
+                for s, page in zip(SLUGS[i:i + 4], pages):
+                    await expect(page.locator("#experiments")).to_be_visible()
+                    assert not page.problems, (s, page.problems)
+                    slider = page.locator("main input[type=range]").first
+                    if await slider.count():
+                        before = await page.locator("main").inner_text()
+                        await slider.focus()
+                        await slider.press("ArrowRight")
+                        await slider.press("ArrowRight")
+                        await page.wait_for_timeout(700)
+                        assert await page.locator("main").inner_text() != before, f"{s}: the slider changes nothing"
+                    await page.screenshot(path=f"{OUT}/lesson-{s}.png", full_page=True)
+                    await page.context.close()
+
+        async def practice():
+            page = await tab("/practice/churn")
+            await page.get_by_role("button", name="days_since_login").click()
+            await expect(page.get_by_text("Days since the last login")).to_be_visible()
+            upload = page.locator("input[type=file]")
+            sample = await page.request.get(BASE + "/api/practice/churn/files/sample_submission.csv")
+            good = await sample.text()
+            await upload.set_input_files({"name": "bad.csv", "mimeType": "text/csv", "buffer": good[:200].encode()})
+            await expect(page.locator("main [role=alert]")).to_contain_text("Wrong number of rows")
+            await upload.set_input_files({"name": "constant.csv", "mimeType": "text/csv", "buffer": good.encode()})
+            await expect(page.get_by_role("cell", name="0.5000")).to_be_visible()
+            for case in ("churn", "prices", "loan", "fraud"):
+                mine = open(f"{OUT}/practice/{case}-solution/submission.csv", encoding="utf8").read()
+                r = await (await page.request.post(f"{BASE}/api/practice/{case}/score", data=mine, headers={"Content-Type": "text/csv"})).json()
+                want = json.load(open("research/cases/scripts.json"))[case]["solution"]
+                assert all(abs(r[k] - want[k]) < 1e-4 for k in want), (case, r, want)
+            for path in ("/api/practice/churn/files/answers.json", "/api/practice/..%2F..%2Fcontent/files/train.csv", "/api/practice/nope/files/train.csv"):
+                assert (await page.request.get(BASE + path)).status == 404, path
+            assert (await page.request.post(f"{BASE}/api/practice/churn/score", data="x" * 3_100_000, headers={"Content-Type": "text/csv"})).status == 413
+            stranger = await b.new_context()
+            assert (await stranger.request.get(BASE + "/api/practice/churn/files/train.csv")).status == 401
+            assert (await stranger.request.post(BASE + "/api/practice/churn/score", data=good)).status == 401
+            await expect(page.get_by_text("hidden", exact=True)).to_be_visible()
+            await page.get_by_role("button", name="End the practice").click()
+            await expect(page.get_by_role("cell", name="0.5000")).to_have_count(2)
+            await page.get_by_text("Show the worked solution").click()
+            await page.screenshot(path=f"{OUT}/practice-churn.png", full_page=True)
+            expected = {"Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"}
+            assert not set(page.problems) - expected, page.problems
+            for path in ("/practice", "/practice/prices", "/practice/loan", "/practice/fraud", "/practice/data/cancer", "/practice/data/wine", "/practice/data/diabetes"):
+                page = await tab(path)
+                await page.screenshot(path=f"{OUT}/{path[1:].replace('/', '-')}.png", full_page=True)
+                assert not page.problems, (path, page.problems)
+                await page.context.close()
+
+        async def menu():
+            page = await tab("/learn", viewport={"width": 360, "height": 740}, has_touch=True, is_mobile=True)
+            await page.get_by_role("button", name="Menu").click()
+            await page.screenshot(path=f"{OUT}/menu.png")
+            await page.get_by_role("link", name="Practice").click()
+            await page.wait_for_url("**/practice")
+            await expect(page.locator("#menu")).to_be_hidden()
+            assert not page.problems, page.problems
+
         async def phone():
-            for path in ("/roadmap", "/learn", "/learn/knn"):
+            for path in ("/roadmap", "/learn", "/learn/knn", "/learn/random-forest", "/learn/linear-regression", "/practice", "/practice/loan", "/practice/data/cancer"):
                 page = await tab(path, viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
                 wide = await page.evaluate("[...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('pre, .overflow-x-auto, .sr-only, [class*=sr-only]')).slice(0,3).map(e => e.outerHTML.slice(0,120))")
                 assert not wide, (path, wide)
+                assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth && innerWidth === 390"), f"{path} scrolls sideways"
                 await page.screenshot(path=f"{OUT}/phone{path.replace('/', '-')}.png", full_page=True)
                 assert not page.problems, page.problems
 
@@ -126,6 +192,9 @@ async def main():
             "roadmap, saved progress, search": roadmap(),
             "winners": winners(),
             "lesson": lesson(),
+            "every lesson": labs(),
+            "practice": practice(),
+            "menu": menu(),
             "phone width": phone(),
             "indonesian": indonesian(),
         }

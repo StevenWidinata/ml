@@ -8,6 +8,8 @@ export type RoadmapStep = {
   /** Small tasks to tick off. Order matters: progress is stored by position, so only append. */
   tasks: Localized[];
   lessons?: string[];
+  /** Slugs of practice competitions. */
+  cases?: string[];
   evidence?: { text: Localized; title: string; url: string };
 };
 
@@ -43,7 +45,8 @@ export const steps: RoadmapStep[] = [
       { en: "Finish the KNN lesson and submit a scaled KNN", id: "Selesaikan materi KNN dan kirim KNN yang sudah di-scale" },
       { en: "Start a log: idea, local score, leaderboard score", id: "Mulai catatan: ide, skor lokal, skor leaderboard" },
     ],
-    lessons: ["knn"],
+    lessons: ["linear-regression", "logistic-regression", "ridge", "knn", "naive-bayes"],
+    cases: ["churn"],
     evidence: {
       text: { en: "The playbook trains a linear, a boosted and a small neural model side by side early on, instead of polishing one.", id: "Playbook melatih model linear, boosting, dan neural kecil berdampingan sejak awal, bukan memoles satu model saja." },
       ...PLAYBOOK,
@@ -60,6 +63,7 @@ export const steps: RoadmapStep[] = [
       { en: "Train a model to tell train from test. A score far above 0.5 AUC means they differ", id: "Latih model untuk membedakan train dan test. AUC jauh di atas 0,5 berarti keduanya berbeda" },
       { en: "Compare local and leaderboard scores over five submissions", id: "Bandingkan skor lokal dan leaderboard di lima submission" },
     ],
+    cases: ["loan"],
     evidence: {
       text: { en: "Local validation you can trust is one of the two principles the playbook places before any modelling trick.", id: "Validasi lokal yang bisa dipercaya adalah satu dari dua prinsip yang diletakkan playbook sebelum trik pemodelan apa pun." },
       ...PLAYBOOK,
@@ -75,6 +79,8 @@ export const steps: RoadmapStep[] = [
       { en: "Train XGBoost and CatBoost on the same folds", id: "Latih XGBoost dan CatBoost di fold yang sama" },
       { en: "Write down which rows each one gets wrong", id: "Catat baris mana yang salah di tiap model" },
     ],
+    lessons: ["decision-tree", "random-forest", "extra-trees", "gradient-boosting", "lightgbm", "xgboost", "catboost"],
+    cases: ["prices"],
     evidence: {
       text: { en: "Among 2025 winning solutions, 14 used XGBoost, 14 used LightGBM and 8 used CatBoost. Some winners tested all three and saw clear differences.", id: "Di antara solusi pemenang 2025, 14 memakai XGBoost, 14 LightGBM, dan 8 CatBoost. Beberapa pemenang menguji ketiganya dan melihat perbedaan nyata." },
       ...ML_CONTESTS,
@@ -90,6 +96,8 @@ export const steps: RoadmapStep[] = [
       { en: "Add group averages computed inside each fold", id: "Tambah rata-rata grup yang dihitung di dalam tiap fold" },
       { en: "Keep a feature only if it helps on most folds", id: "Simpan fitur hanya kalau membantu di sebagian besar fold" },
     ],
+    lessons: ["lasso"],
+    cases: ["fraud"],
     evidence: {
       text: { en: "Creating many features, mostly combined categories, is credited for two first places on Kaggle.", id: "Membuat banyak fitur, terutama gabungan kategori, disebut sebagai kunci dua juara pertama di Kaggle." },
       ...PLAYBOOK,
@@ -151,6 +159,7 @@ export const steps: RoadmapStep[] = [
       { en: "Average your best model with your most different one", id: "Rata-ratakan model terbaikmu dengan yang paling berbeda" },
       { en: "Add models one by one, keeping only those that raise the fold score", id: "Tambah model satu per satu, simpan hanya yang menaikkan skor fold" },
     ],
+    lessons: ["bagging", "blending", "hill-climbing", "stacking", "voting"],
     evidence: {
       text: { en: "Hill climbing and stacking are both credited with first places in Kaggle Playground competitions.", id: "Hill climbing dan stacking sama-sama disebut dalam solusi juara pertama kompetisi Playground Kaggle." },
       ...PLAYBOOK,

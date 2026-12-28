@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { signOut } from "@/app/login/actions";
 import { LanguageSwitch } from "@/components/language-switch";
+import { Menu } from "@/components/menu";
 import { Search, type SearchItem } from "@/components/search";
 import { lessons } from "@/content/lessons";
+import { cases, realData } from "@/content/practice/cases";
 import { habits } from "@/content/winners/habits";
 import { steps } from "@/content/roadmap/steps";
 import { requireSession } from "@/lib/auth/require-session";
@@ -15,6 +17,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const t = text[lang];
   const items: SearchItem[] = [
     ...lessons.map((l) => ({ title: l.name, detail: l.headline[lang], href: `/learn/${l.slug}` })),
+    ...cases.map((c) => ({ title: c.name[lang], detail: c.task[lang], href: `/practice/${c.slug}` })),
+    ...realData.map((d) => ({ title: d.name[lang], detail: d.about[lang], href: `/practice/data/${d.slug}` })),
     ...steps.map((s) => ({ title: s.title[lang], detail: s.learn[lang], href: `/roadmap#${s.slug}` })),
     ...habits.map((h) => ({ title: h.title[lang], detail: h.next[lang], href: `/winners#${h.slug}` })),
   ];
@@ -26,7 +30,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </form>
     </>
   );
-  const link = "flex h-11 items-center rounded-lg px-2 text-sm text-soft transition-colors hover:text-paper sm:px-3";
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#content" className="sr-only z-50 rounded-lg bg-lamp px-4 py-3 text-room focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
@@ -37,17 +40,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <Link href="/" className="flex h-11 items-center rounded-lg px-2 text-xl font-semibold">
             ml
           </Link>
-          <nav className="ml-2 flex flex-1 md:ml-6">
-            <Link href="/roadmap" className={link}>
-              {t.roadmap}
-            </Link>
-            <Link href="/learn" className={link}>
-              {t.lessons}
-            </Link>
-            <Link href="/winners" className={link}>
-              {t.winners}
-            </Link>
-          </nav>
+          <Menu label={t.menu} items={[["/roadmap", t.roadmap], ["/learn", t.lessons], ["/practice", t.practice], ["/winners", t.winners]].map(([href, label]) => ({ href, label }))} />
           <Search items={items} labels={{ search: t.search, hint: t.searchHint, none: t.noResults, close: t.close }} />
           <div className="ml-2 hidden items-center md:flex">{account}</div>
         </div>

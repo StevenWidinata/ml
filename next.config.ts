@@ -4,6 +4,8 @@ import type { NextConfig } from "next";
 // are rendered per request rather than prerendered into a static shell.
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Read from disk at request time, so the build has to be told to ship them.
+  outputFileTracingIncludes: { "/api/practice/**": ["./data/cases/**/*"], "/practice/**": ["./data/cases/*/*.py"] },
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },
