@@ -5,17 +5,26 @@
   overflow: hidden;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  background: linear-gradient(#17130f 0 80%, #100d0a 80%);
+  background: linear-gradient(#15120e 0 77.6%, #1d1813 77.6% 77.9%, #17130f 77.9% 80%, #080605 80% 80.3%, #0f0c09 80.3%);
 }
+/* Light the lamp bounces around the room, over the wall and floor. */
 .glow {
   position: absolute;
   inset: 0;
   z-index: -1;
   opacity: 0;
-  background:
-    radial-gradient(60% 24% at 27% 88%, rgb(255 190 105 / 0.34), transparent 72%),
-    radial-gradient(62% 78% at 27% 34%, rgb(255 190 105 / 0.3), rgb(190 120 55 / 0.13) 48%, transparent 78%);
-  transition: opacity 260ms ease-out;
+  background: radial-gradient(70% 90% at 25% 40%, rgb(255 178 92 / 0.2), rgb(176 104 46 / 0.1) 50%, transparent 82%);
+  transition: opacity 420ms cubic-bezier(0.3, 0, 0.4, 1);
+}
+/* Fine plaster grain. It also hides banding in the dark gradients. */
+.room::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.07;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 0 0 0 1.2 -.3'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 .lampSpace {
   position: relative;
@@ -36,42 +45,26 @@
   height: 100%;
   overflow: visible;
 }
+/* A filament heats quickly and cools a little slower. */
 .light,
 .wall {
-  transition: opacity 260ms ease-out;
+  transition: opacity 420ms cubic-bezier(0.3, 0, 0.4, 1);
 }
 .light {
   opacity: 0;
 }
 .wall {
-  opacity: 0.1;
+  opacity: 0.08;
 }
 .lit .glow,
 .lit .light,
 .lit .wall {
   opacity: 1;
-}
-.lit .light,
-.lit .glow {
-  animation: strike 420ms linear;
-}
-@keyframes strike {
-  0% { opacity: 0; }
-  18% { opacity: 0.7; }
-  32% { opacity: 0.25; }
-  60% { opacity: 1; }
-  100% { opacity: 1; }
-}
-.shade {
-  fill: #4a3b2a;
-  transition: fill 260ms ease-out;
-}
-.lit .shade {
-  fill: #ffd793;
+  transition: opacity 190ms cubic-bezier(0.5, 0, 0.7, 1);
 }
 .cordButton {
   position: absolute;
-  left: 58.5%;
+  left: 59%;
   top: 32%;
   width: 56px;
   height: 25%;
@@ -107,9 +100,10 @@
   max-width: 384px;
   padding: 32px;
   border-radius: 18px;
-  background: linear-gradient(100deg, #2d241b, #221c16 45%);
-  border: 1px solid rgb(244 234 217 / 0.09);
-  box-shadow: 0 24px 48px rgb(0 0 0 / 0.35);
+  background: linear-gradient(100deg, #33281d, #221c16 55%);
+  border: 1px solid rgb(244 234 217 / 0.08);
+  border-left-color: rgb(255 205 135 / 0.26);
+  box-shadow: 18px 26px 52px rgb(0 0 0 / 0.42);
   opacity: 0;
   visibility: hidden;
   transform: translateY(8px);
@@ -168,10 +162,10 @@
   .room {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 330px 1fr;
-    background: linear-gradient(#17130f 0 316px, #100d0a 316px);
+    background: linear-gradient(#15120e 0 300px, #1d1813 300px 301px, #17130f 301px 310px, #0f0c09 310px);
   }
   .glow {
-    background: radial-gradient(130% 400px at 50% 120px, rgb(255 190 105 / 0.36), rgb(190 120 55 / 0.14) 52%, transparent 82%);
+    background: radial-gradient(130% 460px at 50% 130px, rgb(255 178 92 / 0.24), rgb(176 104 46 / 0.1) 52%, transparent 84%);
   }
   .lampSpace {
     padding-bottom: 0;
