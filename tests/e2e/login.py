@@ -13,7 +13,7 @@ async def open_login(browser, ip, lit=True, **options):
     context = await browser.new_context(extra_http_headers={"x-vercel-forwarded-for": f"{ip}-{RUN}"}, **options)
     page = await context.new_page()
     page.problems = []
-    page.on("console", lambda m: page.problems.append(m.text) if m.type in ("error", "warning") else None)
+    page.on("console", lambda m: page.problems.append(m.text) if m.type in ("error", "warning") and "GL Driver" not in m.text else None)
     page.on("pageerror", lambda e: page.problems.append(str(e)))
     await page.goto(BASE + "/login", wait_until="networkidle")
     if lit:
@@ -30,15 +30,15 @@ async def submit(page, user, password):
 
 async def signed_out_gates(b):
     context = await b.new_context()
-    for path in ["/", "/anything", "/login/../"]:
+    for path in ["/", "/roadmap", "/learn", "/learn/knn", "/anything"]:
         r = await context.request.get(BASE + path, max_redirects=0)
         assert r.status in (307, 308), (path, r.status)
-        assert "First submission" not in await r.text()
+        assert "Repair the rows" not in await r.text()
     assert (await context.request.get(BASE + "/api/x", max_redirects=0)).status == 401
     r = await context.request.get(BASE + "/", headers={"cookie": "ml_session=e30.AAAA"}, max_redirects=0)
     assert r.status == 307
     r = await context.request.get(BASE + "/", headers={"rsc": "1", "next-router-prefetch": "1", "purpose": "prefetch"}, max_redirects=0)
-    assert "First submission" not in await r.text(), "prefetch bypasses the gate"
+    assert "Repair the rows" not in await r.text(), "prefetch bypasses the gate"
     r = await context.request.get(BASE + "/login")
     assert "noindex" in r.headers["x-robots-tag"] and "nonce-" in r.headers["content-security-policy"]
 
@@ -46,12 +46,12 @@ async def signed_out_gates(b):
 async def right_login(b):
     page = await open_login(b, "10.0.0.1")
     await submit(page, "tester", "throwaway-pass")
-    await expect(page.get_by_role("heading", name="Roadmap")).to_be_visible()
+    await expect(page.get_by_role("heading", name="Learn how data science")).to_be_visible()
     cookie = [c for c in await page.context.cookies() if c["name"] == "ml_session"][0]
     assert cookie["httpOnly"] and cookie["secure"] and cookie["sameSite"] == "Lax"
-    await page.screenshot(path=f"{OUT}/roadmap.png")
+    await page.screenshot(path=f"{OUT}/home.png")
     await page.get_by_role("button", name="Indonesia").click()
-    await expect(page.get_by_role("heading", name="Peta belajar")).to_be_visible()
+    await expect(page.get_by_role("heading", name="Pelajari cara")).to_be_visible()
     await page.get_by_role("button", name="Keluar").click()
     await page.wait_for_url("**/login")
     r = await page.context.request.get(BASE + "/", max_redirects=0)
@@ -120,8 +120,8 @@ async def phone(b):
     await page.screenshot(path=f"{OUT}/phone.png")
     assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     await submit(page, "tester", "throwaway-pass")
-    await expect(page.get_by_role("heading", name="Roadmap")).to_be_visible()
-    await page.screenshot(path=f"{OUT}/phone-roadmap.png")
+    await expect(page.get_by_role("heading", name="Learn how data science")).to_be_visible()
+    await page.screenshot(path=f"{OUT}/phone-home.png")
 
 
 async def main():

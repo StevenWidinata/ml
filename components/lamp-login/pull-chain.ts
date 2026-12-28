@@ -77,7 +77,8 @@ export class PullChain {
   }
 
   private tick = (now: number) => {
-    this.left += Math.min(0.05, (now - this.last) / 1000);
+    // The frame's timestamp can be slightly older than performance.now().
+    this.left += Math.max(0, Math.min(0.05, (now - this.last) / 1000));
     this.last = now;
     while (this.left >= STEP) {
       this.step();

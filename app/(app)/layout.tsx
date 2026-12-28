@@ -1,0 +1,58 @@
+import Link from "next/link";
+import { signOut } from "@/app/login/actions";
+import { LanguageSwitch } from "@/components/language-switch";
+import { Search, type SearchItem } from "@/components/search";
+import { lessons } from "@/content/lessons";
+import { steps } from "@/content/roadmap/steps";
+import { requireSession } from "@/lib/auth/require-session";
+import { text } from "@/lib/i18n";
+import { getLang } from "@/lib/i18n/server";
+
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  await requireSession();
+  const lang = await getLang();
+  const t = text[lang];
+  const items: SearchItem[] = [
+    ...lessons.map((l) => ({ title: l.name, detail: l.headline[lang], href: `/learn/${l.slug}` })),
+    ...steps.map((s) => ({ title: s.title[lang], detail: s.learn[lang], href: `/roadmap#${s.slug}` })),
+  ];
+  const account = (
+    <>
+      <LanguageSwitch lang={lang} />
+      <form action={signOut}>
+        <button className="h-11 cursor-pointer rounded-lg px-3 text-sm text-soft transition-colors hover:text-paper">{t.signOut}</button>
+      </form>
+    </>
+  );
+  const link = "flex h-11 items-center rounded-lg px-3 text-sm text-soft transition-colors hover:text-paper";
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <a href="#content" className="sr-only z-50 rounded-lg bg-lamp px-4 py-3 text-room focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+        {t.skip}
+      </a>
+      <header className="sticky top-0 z-30 border-b border-hair bg-room">
+        <div className="mx-auto flex h-16 max-w-7xl items-center px-3 md:px-6">
+          <Link href="/" className="flex h-11 items-center rounded-lg px-2 text-xl font-semibold">
+            ml
+          </Link>
+          <nav className="ml-2 flex flex-1 md:ml-6">
+            <Link href="/roadmap" className={link}>
+              {t.roadmap}
+            </Link>
+            <Link href="/learn" className={link}>
+              {t.lessons}
+            </Link>
+          </nav>
+          <Search items={items} labels={{ search: t.search, hint: t.searchHint, none: t.noResults, close: t.close }} />
+          <div className="ml-2 hidden items-center md:flex">{account}</div>
+        </div>
+      </header>
+      <main id="content" className="flex-1">
+        {children}
+      </main>
+      <footer className="border-t border-hair px-3 py-4 md:hidden">
+        <div className="flex justify-between">{account}</div>
+      </footer>
+    </div>
+  );
+}

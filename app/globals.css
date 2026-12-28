@@ -14,6 +14,10 @@
   --color-lamp: #ffc873;
   --color-brass: #c2964c;
   --color-refuse: #ff9b7d;
+  --color-panel: #1c1712;
+  --color-hair: rgb(244 234 217 / 0.12);
+  --color-one: #c98a2b;
+  --color-zero: #4f93d8;
 }
 
 @layer base {

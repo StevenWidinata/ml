@@ -1,0 +1,228 @@
+{
+ "scaling": [
+  {
+   "data": "wine",
+   "raw": {
+    "mean": 0.70112,
+    "min": 0.66292,
+    "max": 0.73596
+   },
+   "scaled": {
+    "mean": 0.96067,
+    "min": 0.9382,
+    "max": 0.97753
+   },
+   "scaledWins": 20,
+   "repeats": 20
+  },
+  {
+   "data": "breast cancer",
+   "raw": {
+    "mean": 0.93155,
+    "min": 0.92091,
+    "max": 0.93673
+   },
+   "scaled": {
+    "mean": 0.96661,
+    "min": 0.96134,
+    "max": 0.97012
+   },
+   "scaledWins": 20,
+   "repeats": 20
+  }
+ ],
+ "noise": [
+  {
+   "extra": 0,
+   "knn": {
+    "mean": 0.96124,
+    "min": 0.9382,
+    "max": 0.97191
+   },
+   "forest": {
+    "mean": 0.9794,
+    "min": 0.97753,
+    "max": 0.98315
+   }
+  },
+  {
+   "extra": 5,
+   "knn": {
+    "mean": 0.94944,
+    "min": 0.9382,
+    "max": 0.96067
+   },
+   "forest": {
+    "mean": 0.9794,
+    "min": 0.97753,
+    "max": 0.98315
+   }
+  },
+  {
+   "extra": 10,
+   "knn": {
+    "mean": 0.93652,
+    "min": 0.90449,
+    "max": 0.96629
+   },
+   "forest": {
+    "mean": 0.97378,
+    "min": 0.96629,
+    "max": 0.97753
+   }
+  },
+  {
+   "extra": 20,
+   "knn": {
+    "mean": 0.90899,
+    "min": 0.89326,
+    "max": 0.92697
+   },
+   "forest": {
+    "mean": 0.98127,
+    "min": 0.97191,
+    "max": 0.98876
+   }
+  },
+  {
+   "extra": 50,
+   "knn": {
+    "mean": 0.87528,
+    "min": 0.84831,
+    "max": 0.89888
+   },
+   "forest": {
+    "mean": 0.9794,
+    "min": 0.97753,
+    "max": 0.98315
+   }
+  },
+  {
+   "extra": 100,
+   "knn": {
+    "mean": 0.84719,
+    "min": 0.80899,
+    "max": 0.88202
+   },
+   "forest": {
+    "mean": 0.97566,
+    "min": 0.97191,
+    "max": 0.97753
+   }
+  },
+  {
+   "extra": 200,
+   "knn": {
+    "mean": 0.70393,
+    "min": 0.67416,
+    "max": 0.73034
+   },
+   "forest": {
+    "mean": 0.97753,
+    "min": 0.97191,
+    "max": 0.98315
+   }
+  }
+ ],
+ "blend": [
+  {
+   "data": "breast cancer",
+   "k": 15,
+   "repeats": 5,
+   "models": [
+    {
+     "name": "LightGBM",
+     "logLoss": {
+      "mean": 0.13595,
+      "min": 0.11111,
+      "max": 0.15606
+     },
+     "accuracy": {
+      "mean": 0.96485,
+      "min": 0.95782,
+      "max": 0.97364
+     }
+    },
+    {
+     "name": "KNN",
+     "logLoss": {
+      "mean": 0.17652,
+      "min": 0.16,
+      "max": 0.22353
+     },
+     "accuracy": {
+      "mean": 0.96274,
+      "min": 0.95782,
+      "max": 0.96837
+     }
+    },
+    {
+     "name": "Average",
+     "logLoss": {
+      "mean": 0.10171,
+      "min": 0.09342,
+      "max": 0.10623
+     },
+     "accuracy": {
+      "mean": 0.96555,
+      "min": 0.95958,
+      "max": 0.97188
+     }
+    }
+   ],
+   "averageBeatsLightGBM": 5
+  },
+  {
+   "data": "digits",
+   "k": 5,
+   "repeats": 5,
+   "models": [
+    {
+     "name": "LightGBM",
+     "logLoss": {
+      "mean": 0.0917,
+      "min": 0.08085,
+      "max": 0.09864
+     },
+     "accuracy": {
+      "mean": 0.97318,
+      "min": 0.96995,
+      "max": 0.97718
+     }
+    },
+    {
+     "name": "KNN",
+     "logLoss": {
+      "mean": 0.28622,
+      "min": 0.25454,
+      "max": 0.31293
+     },
+     "accuracy": {
+      "mean": 0.97663,
+      "min": 0.97551,
+      "max": 0.97997
+     }
+    },
+    {
+     "name": "Average",
+     "logLoss": {
+      "mean": 0.06526,
+      "min": 0.05733,
+      "max": 0.07128
+     },
+     "accuracy": {
+      "mean": 0.98431,
+      "min": 0.98331,
+      "max": 0.98553
+     }
+    }
+   ],
+   "averageBeatsLightGBM": 5
+  }
+ ],
+ "versions": {
+  "python": "3.13.2",
+  "scikit-learn": "1.6.1",
+  "lightgbm": "4.7.0"
+ }
+}

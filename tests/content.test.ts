@@ -1,0 +1,38 @@
+import { expect, it } from "vitest";
+import { lessons, library } from "../content/lessons";
+import { steps } from "../content/roadmap/steps";
+import { text } from "../lib/i18n";
+
+/** Walks everything and checks that each English text has an Indonesian one, and no em dashes slipped in. */
+function check(value: unknown, path: string) {
+  if (typeof value === "string") return expect(value.trim(), path).not.toBe("");
+  if (!value || typeof value !== "object") return;
+  if ("en" in value || "id" in value) {
+    const { en, id } = value as Record<string, string>;
+    expect(en?.length && id?.length, path).toBeTruthy();
+    expect(`${en}${id}`, path).not.toContain("—");
+  }
+  for (const [key, child] of Object.entries(value)) check(child, `${path}.${key}`);
+}
+
+it("has both languages everywhere", () => {
+  check(lessons, "lessons");
+  check(steps, "steps");
+  check(library, "library");
+  expect(Object.keys(text.id)).toEqual(Object.keys(text.en));
+});
+
+it.each(lessons.map((l) => [l.slug, l] as const))("%s is complete and sourced", (_slug, lesson) => {
+  expect(lesson.verdict.roles.length).toBeGreaterThan(0);
+  expect(lesson.verdict.evidence.length).toBeGreaterThan(0);
+  for (const e of lesson.verdict.evidence) expect(lesson.sources[e.source]?.url).toMatch(/^https:/);
+  for (const list of [lesson.useWhen, lesson.avoidWhen, lesson.settings, lesson.mistakes, lesson.quiz]) expect(list.length).toBeGreaterThan(1);
+  for (const q of lesson.quiz) expect(q.options[q.answer]).toBeDefined();
+  expect(lesson.checked).toMatch(/^\d{4}-\d\d-\d\d$/);
+  expect(library.some((group) => group.items.includes(lesson.name))).toBe(true);
+});
+
+it("links roadmap steps only to lessons that exist", () => {
+  const known = new Set(lessons.map((l) => l.slug));
+  for (const step of steps) for (const slug of step.lessons ?? []) expect(known.has(slug)).toBe(true);
+});

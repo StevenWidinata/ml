@@ -2,7 +2,7 @@
 
 A private study site for data science competitions, in English and Indonesian. Every page is behind one login.
 
-Phase 1 of 9 is done: the login and the roadmap outline.
+Phases 1 and 2 of 9 are done: the login, the 3D home page, the roadmap with saved progress, search and the KNN lesson.
 
 ## Run it
 
@@ -22,5 +22,4 @@ Changing the password signs out every device. To do it, run both commands again.
     npm run lint
     npm test
     npm run build
-    node tests/e2e/server.mjs      # then, in another terminal:
-    python tests/e2e/login.py
+    bash tests/e2e/run.sh          # browser tests, after a build
