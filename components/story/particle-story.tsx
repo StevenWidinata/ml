@@ -59,6 +59,8 @@ export function ParticleStory({ slides, actions }: { slides: Slide[]; actions: {
     void import("three").then((THREE) => {
       if (stopped) return;
       const box = holder.current!;
+      // React clears refs before the last frame may run, so keep the element.
+      const trackBox = track.current!;
       let renderer: InstanceType<typeof THREE.WebGLRenderer>;
       try {
         renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, powerPreference: "low-power" });
@@ -105,7 +107,7 @@ export function ParticleStory({ slides, actions }: { slides: Slide[]; actions: {
         wake();
       }
       function target() {
-        const rect = track.current!.getBoundingClientRect();
+        const rect = trackBox.getBoundingClientRect();
         const raw = Math.max(0, Math.min(STAGES - 1, ((64 - rect.top) / (rect.height - innerHeight + 64)) * (STAGES - 1)));
         if (calm.matches) return Math.round(raw);
         // Rest on each shape while its text is on screen.

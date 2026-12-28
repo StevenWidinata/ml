@@ -66,7 +66,11 @@ export function LampLogin({ lang }: { lang: Lang }) {
   useEffect(() => {
     // On touch screens focusing would open the keyboard over the lamp.
     if (!lit || !matchMedia("(pointer: fine)").matches) return;
-    const timer = setTimeout(() => usernameInput.current?.focus(), 200);
+    const timer = setTimeout(() => {
+      // Someone already typing keeps their place, or a password could land in the username.
+      const input = usernameInput.current;
+      if (!input?.form?.contains(document.activeElement)) input?.focus();
+    }, 200);
     return () => clearTimeout(timer);
   }, [lit]);
 

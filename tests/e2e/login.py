@@ -45,6 +45,16 @@ async def signed_out_gates(b):
 
 async def right_login(b):
     page = await open_login(b, "10.0.0.1")
+    await page.get_by_role("button", name="Turn off the lamp").click()
+    await page.get_by_role("button", name="Turn on the lamp").click()
+    # Go to the password the moment the form wakes up, before the delayed autofocus.
+    await page.evaluate("""() => new Promise((done) => {
+        const form = document.querySelector('form.' + CSS.escape(document.querySelector('#username').form.className.split(' ')[0]));
+        const look = () => form.inert ? requestAnimationFrame(look) : (document.querySelector('#password').focus(), done());
+        look();
+    })""")
+    await page.wait_for_timeout(500)
+    await expect(page.get_by_label("Password", exact=True)).to_be_focused()
     await submit(page, "tester", "throwaway-pass")
     await expect(page.get_by_role("heading", name="Learn how data science")).to_be_visible()
     cookie = [c for c in await page.context.cookies() if c["name"] == "ml_session"][0]
