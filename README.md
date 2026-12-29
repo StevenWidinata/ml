@@ -2,14 +2,14 @@
 
 A private study site for data science competitions, in English and Indonesian. Every page is behind one login.
 
-Phases 1 to 5 of 9 are done: the login, the 3D home page, the roadmap with saved progress, search, the winners page, 44 lessons (classic models, trees and ensembles, methods without labels, neural networks for tables), five practice competitions with charts and a scored submission box, and an experiment lab for seeds, epochs and repeated runs.
+Phases 1 to 6 of 9 are done: the login, the 3D home page, the roadmap with saved progress, search, the winners page, 69 lessons (classic models, trees and ensembles, methods without labels, neural networks for tables, text, images, sound, time series, recommendations and networks), eleven practice competitions with charts and a scored submission box, and an experiment lab for seeds, epochs and repeated runs.
 
 ## Where things come from
 
 - `research/winners`: the study of winning write-ups (match_links, stream_messages, compare, build, usage)
-- `research/lessons`: the recorded experiments in every lesson (bench, sweeps) and the scikit-learn answers the browser models are tested against (reference)
-- `research/lab`: the 50 recorded training setups behind the experiment lab
-- `research/cases`: the made-up practice data (make), its charts (profile) and the worked solutions (solve)
+- `research/lessons`: the recorded experiments in every lesson (bench, sweeps, unsupervised, neural, signals; merge adds the transformer runs) and the scikit-learn answers the browser models are tested against (reference)
+- `research/lab`: the 62 recorded training setups behind the experiment lab. `tiny_bert.py` trains the small transformer that `transformer.py` needs
+- `research/cases`: the made-up practice data (make, more), its charts (profile, charts) and the worked solutions (solve, solve_more)
 - `data/cases`: the practice files. `answers.json` holds the hidden test labels. The site never serves them, but this repo is public, so do not open them before you play
 
 ## Run it

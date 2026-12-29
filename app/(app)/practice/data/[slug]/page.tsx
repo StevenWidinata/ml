@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Explorer } from "@/components/practice/explorer";
+import { Explorer, type Profile } from "@/components/practice/explorer";
 import { realData } from "@/content/practice/cases";
 import { profiles } from "@/content/practice/profiles";
 import { requireSession } from "@/lib/auth/require-session";
@@ -19,7 +19,7 @@ export default async function DataPage({ params }: Props) {
   const data = find((await params).slug);
   if (!data) notFound();
   const lang = await getLang();
-  const { rows, target, columns, correlation } = profiles[data.slug];
+  const { rows, target, columns, correlation } = profiles[data.slug] as Profile;
   return (
     <article className="mx-auto max-w-6xl px-5 pb-28 pt-10 md:px-8 lg:pt-16">
       <h1 className="text-4xl font-medium leading-[1.08] md:text-6xl">{data.name[lang]}</h1>

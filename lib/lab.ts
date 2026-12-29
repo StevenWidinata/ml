@@ -1,11 +1,14 @@
 import boosting from "@/content/lab/boosting.json";
 import network from "@/content/lab/network.json";
+import transformer from "@/content/lab/transformer.json";
 
-export type Kind = "boosting" | "network";
+export type Kind = "boosting" | "network" | "transformer";
+/** Scores are only comparable inside one data set, because each has its own rows, folds and difficulty. */
+export const about: Record<Kind, { data: "loans" | "reviews"; folds: number }> = { boosting: { data: "loans", folds: 5 }, network: { data: "loans", folds: 5 }, transformer: { data: "reviews", folds: 3 } };
 /** cv, new and full: one row per seed, one value per checkpoint. cvAvg and newAvg: predictions averaged over the first 1 to 5 seeds. */
 export type Run = { cv: number[][]; train: number[]; new: number[][]; full: number[][]; cvAvg: number[][]; newAvg: number[][]; seconds: number };
 type Grid = { steps: number[]; grid: Record<string, number[]>; runs: Record<string, Run> };
-export const grids: Record<Kind, Grid> = { boosting, network };
+export const grids: Record<Kind, Grid> = { boosting, network, transformer };
 export type Setup = { kind: Kind; key: string; at: number };
 
 export const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;

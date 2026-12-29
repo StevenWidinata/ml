@@ -1,13 +1,89 @@
 import type { Localized } from "@/lib/i18n";
+import type { Kind } from "@/lib/lab";
 
 const l = (en: string, id: string): Localized => ({ en, id });
 export const axisNames: Record<string, Localized> = {
   rate: l("Learning rate", "Learning rate"), leaves: l("Leaves per tree", "Daun per pohon"), sample: l("Rows and columns per tree", "Baris dan kolom per pohon"),
   batch: l("Batch size", "Ukuran batch"), dropout: l("Dropout", "Dropout"), width: l("Units per layer", "Unit per lapisan"),
+  length: l("Pieces of text it may read", "Potongan teks yang boleh dibaca"), pretrained: l("Read other text first", "Membaca teks lain dulu"),
 };
 
+const REVIEW_ROWS = 1200;
+/** A small transformer in plain PyTorch, after research/lab/tiny_bert.py. */
+function transformerCode(s: Record<string, number>, epochs: number, seeds: number) {
+  return `${s.pretrained ? "import copy\n" : ""}import re
+from collections import Counter
+import numpy as np
+import pandas as pd
+import torch
+from sklearn.metrics import roc_auc_score
+from sklearn.model_selection import StratifiedKFold
+from torch import nn
+
+train = pd.read_csv("train.csv").drop_duplicates("text")[:${REVIEW_ROWS}]   # the reviews case. Remove [:${REVIEW_ROWS}] to use every row
+y = train.positive.to_numpy()
+LENGTH, SEEDS, FOLDS = ${s.length}, ${seeds}, 3
+words = [re.findall(r"[a-z0-9$]+|[.!?]", re.sub(r"<[^>]+>|https?://\\S+", " ", t).lower()) for t in train.text]
+known = [w for w, n in Counter(w for t in words for w in t).most_common(3000) if n > 2]
+code = {w: i + 4 for i, w in enumerate(known)}                    # 0 empty, 1 unknown word, 2 cut, 3 hidden word
+
+def encode(t):
+    ids = [code.get(w, 1) for w in t]
+    if len(ids) > LENGTH:                                         # keep the start and the end
+        half = (LENGTH - 1) // 2
+        ids = ids[:half] + [2] + ids[-(LENGTH - 1 - half):]
+    return ids + [0] * (LENGTH - len(ids))
+X = torch.tensor([encode(t) for t in words])
+
+class Tiny(nn.Module):
+    def __init__(self, d=96):
+        super().__init__()
+        self.word, self.place = nn.Embedding(len(code) + 4, d, padding_idx=0), nn.Embedding(LENGTH, d)
+        nn.init.normal_(self.word.weight, 0, 0.05); nn.init.normal_(self.place.weight, 0, 0.02)   # small, or places drown out words
+        layer = nn.TransformerEncoderLayer(d, 4, 3 * d, 0.1, "gelu", batch_first=True, norm_first=True)
+        self.body = nn.TransformerEncoder(layer, 3, enable_nested_tensor=False)
+        self.norm, self.out = nn.LayerNorm(d), nn.Linear(d, 1)
+    def read(self, x):
+        return self.norm(self.body(self.word(x) + self.place(torch.arange(x.shape[1])), src_key_padding_mask=x == 0))
+    def forward(self, x):
+        real = (x != 0)[..., None]
+        return self.out((self.read(x) * real).sum(1) / real.sum(1))[:, 0]
+${s.pretrained ? `
+def pretrain(epochs=20):
+    """Hide 15% of the words and learn to guess them. Uses no labels."""
+    torch.manual_seed(0)
+    net = Tiny()
+    opt = torch.optim.AdamW(net.parameters(), lr=0.002)
+    for epoch in range(epochs):
+        for i in torch.randperm(len(X)).split(64):
+            hide = (torch.rand(X[i].shape) < 0.15) & (X[i] > 3)
+            guess = net.read(X[i].masked_fill(hide, 3))[hide] @ net.word.weight.T
+            loss = nn.functional.cross_entropy(guess, X[i][hide])
+            opt.zero_grad(); loss.backward(); nn.utils.clip_grad_norm_(net.parameters(), 1.0); opt.step()
+    print(f"loss when guessing hidden words: {loss.item():.2f}")
+    return net
+start = pretrain()
+` : ""}
+def fit_predict(a, b, seed, epochs=${epochs}, rate=${s.rate}, batch=32):
+    torch.manual_seed(seed)
+    net = ${s.pretrained ? "copy.deepcopy(start)" : "Tiny()"}
+    opt = torch.optim.AdamW(net.parameters(), lr=rate, weight_decay=0.01)
+    goal = torch.tensor(y, dtype=torch.float32)
+    warm = max(1, len(a) // batch // 2)                           # raise the rate slowly at the start
+    warmup = torch.optim.lr_scheduler.LambdaLR(opt, lambda i: min(1, (i + 1) / warm))
+    for epoch in range(epochs):
+        net.train()
+        for i in torch.tensor(a)[torch.randperm(len(a))].split(batch):
+            loss = nn.functional.binary_cross_entropy_with_logits(net(X[i]), goal[i])
+            opt.zero_grad(); loss.backward(); nn.utils.clip_grad_norm_(net.parameters(), 1.0); opt.step(); warmup.step()
+    net.eval()
+    with torch.no_grad():
+        return net(X[b]).numpy()
+`;
+}
+
 /** The same loop as research/lab, short enough to paste into a notebook. Run by tests/snippets.py. */
-export function code(kind: "boosting" | "network", s: Record<string, number>, steps: number, seeds: number) {
+export function code(kind: Kind, s: Record<string, number>, steps: number, seeds: number) {
   const top = `import numpy as np
 import pandas as pd
 ${kind === "boosting" ? "from lightgbm import LGBMClassifier\n" : "import torch\n"}from sklearn.metrics import roc_auc_score
@@ -43,13 +119,13 @@ def fit_predict(A, a, B, seed, epochs=${steps}, batch=${s.batch}):
     with torch.no_grad():
         return torch.sigmoid(net(B)[:, 0]).numpy()
 `;
-  const rows = kind === "boosting" ? ["X.iloc[a]", "X.iloc[b]"] : ["X[a]", "X[b]"];
-  return `${top}${fit}
+  const rows = kind === "boosting" ? "X.iloc[a], y[a], X.iloc[b]" : kind === "network" ? "X[a], y[a], X[b]" : "a, b";
+  return `${kind === "transformer" ? transformerCode(s, steps, seeds) : top + fit}
 oof = np.zeros((SEEDS, len(X)))                    # out-of-fold predictions, one row per seed
 for seed in range(SEEDS):
     folds = StratifiedKFold(FOLDS, shuffle=True, random_state=100 + seed)
     for a, b in folds.split(X, y):
-        oof[seed, b] = fit_predict(${rows[0]}, y[a], ${rows[1]}, seed)
+        oof[seed, b] = fit_predict(${rows}, seed)
     print(f"seed {seed}: AUC {roc_auc_score(y, oof[seed]):.4f}")
 
 scores = [roc_auc_score(y, p) for p in oof]

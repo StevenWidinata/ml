@@ -6,16 +6,20 @@ import { CopyCode, MarkDone, Quiz } from "@/components/lesson/parts";
 import { Results } from "@/components/lesson/results";
 import { ClusterLab } from "@/components/sim/cluster-lab";
 import { CurveLab } from "@/components/sim/curve-lab";
+import { BoxLab, FilterLab } from "@/components/sim/image-labs";
 import { KnnLab } from "@/components/sim/knn-lab";
 import { MapLab } from "@/components/sim/map-lab";
+import { FactorLab, FlowLab, ForecastLab, MazeLab, RankLab } from "@/components/sim/other-labs";
 import { PictureLab } from "@/components/sim/picture-lab";
+import { MaskLab, WordsLab } from "@/components/sim/word-labs";
 import { findLesson } from "@/content/lessons";
-import { labs } from "@/content/lessons/labs";
+import { labs, type TextLab } from "@/content/lessons/labs";
 import usage from "@/content/winners/usage.json";
 import { requireSession } from "@/lib/auth/require-session";
 import { text } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n/server";
 
+const special = { words: WordsLab, mask: MaskLab, filter: FilterLab, boxes: BoxLab, factors: FactorLab, rank: RankLab, flow: FlowLab, maze: MazeLab };
 type Props = { params: Promise<{ slug: string }> };
 const usageKey: Record<string, string> = { "linear-regression": "linear", "logistic-regression": "logistic", "decision-tree": "tree" };
 
@@ -66,6 +70,8 @@ export default async function LessonPage({ params }: Props) {
       {lab?.type === "map" && <MapLab lab={lab} lang={lang} />}
       {lab?.type === "cluster" && <ClusterLab lab={lab} lang={lang} />}
       {lab?.type === "picture" && <PictureLab lab={lab} lang={lang} />}
+      {lab?.type === "forecast" && <ForecastLab lab={lab} lang={lang} />}
+      {lab && lab.type in special && (() => { const Special = special[lab.type as TextLab["type"]]; return <Special lab={lab as TextLab} lang={lang} />; })()}
       {lab?.type === "curve" && <CurveLab lab={lab} lang={lang} />}
 
       <section className="grid gap-10 md:grid-cols-2 md:gap-16">

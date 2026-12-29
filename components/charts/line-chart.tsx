@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 
+/** A value of NaN leaves a gap. */
 export type Series = { name: string; color: string; values: number[]; dashed?: boolean };
 type Props = {
   /** Text labels need `even`. */
@@ -63,7 +64,7 @@ export function LineChart({ x, series, xLabel, yLabel, range, ticks, marker, per
               <line x1="0" x2="18" y1="2" y2="2" stroke={s.color} strokeWidth="3" strokeDasharray={s.dashed ? "4 3" : undefined} />
             </svg>
             {s.name}
-            {active !== null && <span className="text-paper">{show(s.values[active])}</span>}
+            {active !== null && !Number.isNaN(s.values[active]) && <span className="text-paper">{show(s.values[active])}</span>}
           </span>
         ))}
         {active !== null && (
@@ -82,8 +83,8 @@ export function LineChart({ x, series, xLabel, yLabel, range, ticks, marker, per
           </g>
         ))}
         {x.map((value, i) =>
-          i % step === 0 || even ? (
-            <text key={value} x={px(i) + (typeof value === "string" && i === x.length - 1 ? 14 : 0)} y={H - PAD.bottom + 20} textAnchor={typeof value === "string" && i === x.length - 1 ? "end" : "middle"} fontSize="13" fill="var(--color-muted)" className="tabular-nums">
+          i % step === 0 || (even && x.length <= 13) ? (
+            <text key={i} x={px(i) + (typeof value === "string" && i === x.length - 1 ? 14 : 0)} y={H - PAD.bottom + 20} textAnchor={typeof value === "string" && i === x.length - 1 ? "end" : "middle"} fontSize="13" fill="var(--color-muted)" className="tabular-nums">
               {value}
             </text>
           ) : null,
@@ -94,9 +95,9 @@ export function LineChart({ x, series, xLabel, yLabel, range, ticks, marker, per
         {active !== null && <line x1={px(active)} x2={px(active)} y1={PAD.top} y2={H - PAD.bottom} stroke="var(--color-soft)" strokeOpacity="0.5" />}
         {series.map((s) => (
           <g key={s.name}>
-            <path d={s.values.map((v, i) => `${i ? "L" : "M"}${px(i).toFixed(1)} ${py(v).toFixed(1)}`).join("")} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" strokeDasharray={s.dashed ? "5 4" : undefined} />
-            {even && s.values.map((v, i) => <circle key={i} cx={px(i)} cy={py(v)} r="4" fill={s.color} stroke="var(--color-panel)" strokeWidth="2" />)}
-            {active !== null && <circle cx={px(active)} cy={py(s.values[active])} r="5" fill={s.color} stroke="var(--color-panel)" strokeWidth="2" />}
+            <path d={s.values.map((v, i) => (Number.isNaN(v) ? "" : `${i && !Number.isNaN(s.values[i - 1]) ? "L" : "M"}${px(i).toFixed(1)} ${py(v).toFixed(1)}`)).join("")} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" strokeDasharray={s.dashed ? "5 4" : undefined} />
+            {even && x.length <= 20 && s.values.map((v, i) => <circle key={i} cx={px(i)} cy={py(v)} r="4" fill={s.color} stroke="var(--color-panel)" strokeWidth="2" />)}
+            {active !== null && !Number.isNaN(s.values[active]) && <circle cx={px(active)} cy={py(s.values[active])} r="5" fill={s.color} stroke="var(--color-panel)" strokeWidth="2" />}
           </g>
         ))}
       </svg>

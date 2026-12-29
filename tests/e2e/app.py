@@ -4,8 +4,8 @@ from playwright.async_api import async_playwright, expect
 
 BASE = os.environ.get("BASE", "http://localhost:3210")
 OUT = "test-output"
-SLUGS = [s for s in re.findall(r'slug: "([^"]+)"', "".join(open(f"content/lessons/{f}.ts", encoding="utf8").read() for f in ("linear", "trees", "unlabelled", "neural")))]
-UNTESTED = {"umap", "tabnet", "tabpfn", "autogluon"}  # no recorded experiment
+SLUGS = [s for s in re.findall(r'slug: "([^"]+)"', "".join(open(f"content/lessons/{f}.ts", encoding="utf8").read() for f in ("linear", "trees", "unlabelled", "neural", "text", "vision", "sequence")))]
+UNTESTED = {"umap", "tabnet", "tabpfn", "autogluon", "roberta", "deberta", "sentence-embeddings", "llm", "swin", "yolo", "whisper", "reinforcement-learning"}  # no recorded experiment
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -137,7 +137,7 @@ async def main():
             await expect(page.locator("main [role=alert]")).to_contain_text("Wrong number of rows")
             await upload.set_input_files({"name": "constant.csv", "mimeType": "text/csv", "buffer": good.encode()})
             await expect(page.get_by_role("cell", name="0.5000")).to_be_visible()
-            for case in ("churn", "prices", "loan", "fraud", "segments"):
+            for case in ("churn", "prices", "loan", "fraud", "segments", "reviews", "sales", "images", "sounds", "shop", "network"):
                 mine = open(f"{OUT}/practice/{case}-solution/submission.csv", encoding="utf8").read()
                 r = await (await page.request.post(f"{BASE}/api/practice/{case}/score", data=mine, headers={"Content-Type": "text/csv"})).json()
                 want = json.load(open("research/cases/scripts.json"))[case]["solution"]
@@ -155,7 +155,7 @@ async def main():
             await page.screenshot(path=f"{OUT}/practice-churn.png", full_page=True)
             expected = {"Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"}
             assert not set(page.problems) - expected, page.problems
-            for path in ("/practice", "/practice/prices", "/practice/loan", "/practice/fraud", "/practice/segments", "/practice/data/cancer", "/practice/data/wine", "/practice/data/diabetes"):
+            for path in ("/practice", "/practice/prices", "/practice/loan", "/practice/fraud", "/practice/segments", "/practice/reviews", "/practice/sales", "/practice/images", "/practice/sounds", "/practice/shop", "/practice/network", "/practice/data/cancer", "/practice/data/wine", "/practice/data/diabetes"):
                 page = await tab(path)
                 await page.screenshot(path=f"{OUT}/{path[1:].replace('/', '-')}.png", full_page=True)
                 assert not page.problems, (path, page.problems)
@@ -179,6 +179,14 @@ async def main():
             await page.get_by_role("button", name="Neural network").click()
             await expect(page.get_by_label("Batch size")).to_be_visible()
             await page.screenshot(path=f"{OUT}/lab-network.png")
+            await page.get_by_role("button", name="Transformer").click()
+            await expect(page.get_by_label("Read other text first")).to_be_visible()
+            await expect(main.get_by_text("wins on")).to_have_count(0)  # loan runs are never compared with review runs
+            await page.get_by_role("button", name="Add to the log").click()
+            await page.get_by_label("Read other text first").select_option("0")
+            await page.get_by_role("button", name="Add to the log").click()
+            await expect(main.get_by_role("cell", name="sealed")).to_have_count(2)
+            await page.screenshot(path=f"{OUT}/lab-transformer.png", full_page=True)
             assert not page.problems, page.problems
 
         async def menu():
@@ -191,7 +199,7 @@ async def main():
             assert not page.problems, page.problems
 
         async def phone():
-            for path in ("/roadmap", "/learn", "/learn/knn", "/learn/random-forest", "/learn/linear-regression", "/learn/k-means", "/learn/pca", "/lab", "/practice", "/practice/loan", "/practice/segments", "/practice/data/cancer"):
+            for path in ("/roadmap", "/learn", "/learn/knn", "/learn/random-forest", "/learn/linear-regression", "/learn/k-means", "/learn/pca", "/learn/tfidf", "/learn/cnn", "/learn/lag-features", "/learn/graph-networks", "/lab", "/practice", "/practice/loan", "/practice/segments", "/practice/reviews", "/practice/images", "/practice/network", "/practice/data/cancer"):
                 page = await tab(path, viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
                 wide = await page.evaluate("[...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('pre, .overflow-x-auto, .sr-only, [class*=sr-only]')).slice(0,3).map(e => e.outerHTML.slice(0,120))")
                 assert not wide, (path, wide)

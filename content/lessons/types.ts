@@ -17,7 +17,7 @@ export type Lesson = {
   mistakes: { wrong: Localized; fix: Localized }[];
   code: { title: Localized; text: string; result: Localized; untested?: true };
   /** One recorded experiment from research/lessons/*.json, and what to do about it. */
-  result?: { key: string; title: Localized; text: Localized; action: Localized };
+  result?: { key: string; /** Lines to draw, when the file has more. */ only?: string[]; title: Localized; text: Localized; action: Localized };
   quiz: { question: Localized; options: Localized[]; answer: number; why: Localized }[];
   sources: Record<string, Source>;
 };

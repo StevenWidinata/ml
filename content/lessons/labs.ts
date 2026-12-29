@@ -3,6 +3,7 @@ import type { ClusterKind, Scene } from "@/lib/sim/cluster";
 import type { CurveKind, Truth } from "@/lib/sim/curves";
 import type { Shape } from "@/lib/sim/knn";
 import type { Kind, Params } from "@/lib/sim/models";
+import type { Method } from "@/lib/sim/signals";
 
 export const l = (en: string, id: string): Localized => ({ en, id });
 type Choice = { key: string; label: Localized; options: { value: number; label: Localized }[] };
@@ -11,7 +12,9 @@ export type MapLab = Base & { type: "map"; kind: Kind; key: string; fixed?: Para
 export type CurveLab = Base & { type: "curve"; kind: CurveKind; truth?: Truth; noise?: number; mix?: boolean };
 export type ClusterLab = Base & { type: "cluster"; kind: ClusterKind; scene: Scene };
 export type PictureLab = { type: "picture"; method: "pca" | "svd" | "nmf" | "autoencoder" | "tsne"; tries: Localized[] };
-export type Lab = MapLab | CurveLab | ClusterLab | PictureLab;
+export type TextLab = { type: "words" | "mask" | "filter" | "boxes" | "factors" | "rank" | "flow" | "maze"; tries: Localized[] };
+export type ForecastLab = { type: "forecast"; method: Method; label: Localized; values: number[]; start: number; tries: Localized[] };
+export type Lab = MapLab | CurveLab | ClusterLab | PictureLab | TextLab | ForecastLab;
 
 const n = (value: number) => ({ value, label: l(String(value), String(value)) });
 const trees = l("Trees", "Pohon"), depth = l("Depth of each tree", "Kedalaman tiap pohon"), rate = l("Learning rate", "Learning rate");
@@ -118,4 +121,46 @@ export const labs: Record<string, Lab> = {
     l("Drag the epochs to 600. Where does cross-validation turn down while training keeps rising?", "Geser epoch ke 600. Di mana cross-validation mulai turun saat skor latih terus naik?"),
     l("Set the learning rate to 0.001. Is the network worse, or only not finished?", "Atur learning rate ke 0,001. Apakah jaringannya lebih buruk, atau hanya belum selesai?"),
     l("Raise the weight decay. What happens to the border?", "Naikkan weight decay. Apa yang terjadi pada batasnya?")] },
+  tfidf: { type: "words", tries: [
+    l("Look for \"the\" and \"horrible\". Both appear once. Why is one bar longer?", "Cari \"the\" dan \"horrible\". Keduanya muncul sekali. Mengapa salah satu batangnya lebih panjang?"),
+    l("Misspell battery as batery. What happens to the similarity with words, and with three-letter pieces?", "Salah ketik battery menjadi batery. Apa yang terjadi pada kemiripan dengan kata, dan dengan potongan tiga huruf?"),
+    l("Swap great and horrible. Does the model see any difference?", "Tukar great dan horrible. Apakah model melihat bedanya?")] },
+  bert: { type: "mask", tries: [
+    l("Hide \"not\". How did it know a negation belongs there?", "Sembunyikan \"not\". Dari mana ia tahu ada negasi di sana?"),
+    l("Hide \"comfortable\" after \"is not\". Are the guesses positive or negative words?", "Sembunyikan \"comfortable\" setelah \"is not\". Tebakannya kata positif atau negatif?"),
+    l("Which words does it never get wrong? What do those teach it about sentiment?", "Kata mana yang tidak pernah salah ditebak? Apa yang diajarkannya tentang sentimen?")] },
+  cnn: { type: "filter", tries: [
+    l("Use Upright edges on the square, then on the cross. Which sides light up?", "Pakai Tepi tegak pada persegi, lalu pada silang. Sisi mana yang menyala?"),
+    l("Set all nine numbers to 0 except the middle. What does the filter do?", "Atur kesembilan angka ke 0 kecuali yang tengah. Apa yang dilakukan filternya?"),
+    l("Look at the small picture. What is lost, and what survives the halving?", "Lihat gambar kecilnya. Apa yang hilang, dan apa yang bertahan setelah diperkecil?")] },
+  yolo: { type: "boxes", tries: [
+    l("Lower the overlap until each object has one box. How low can you go before the two close ones become one?", "Turunkan tumpang tindih sampai tiap objek punya satu kotak. Seberapa rendah sebelum dua objek yang berdekatan menjadi satu?"),
+    l("Raise the confidence to 0.95. What is worse for your metric: a missed object or an extra box?", "Naikkan keyakinan ke 0,95. Mana yang lebih buruk untuk metrikmu: objek terlewat atau kotak berlebih?")] },
+  "exponential-smoothing": { type: "forecast", method: "smoothing", label: l("alpha (how fast it forgets)", "alpha (seberapa cepat lupa)"), values: [0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9], start: 0.3, tries: [
+    l("Raise the noise to 8. Does the best alpha go up or down?", "Naikkan noise ke 8. Apakah alpha terbaik naik atau turun?"),
+    l("Let the trend turn. Which alpha notices it in time?", "Buat trennya berbalik. Alpha mana yang menyadarinya tepat waktu?"),
+    l("The forecast stays level while sales climb. What is this simple version missing?", "Ramalannya datar padahal penjualan naik. Apa yang kurang dari versi sederhana ini?")] },
+  arima: { type: "forecast", method: "arima", label: l("Past days it uses (p)", "Hari lampau yang dipakai (p)"), values: [1, 2, 3, 5, 7, 8, 14, 21], start: 1, tries: [
+    l("With p = 1 the forecast flattens out. At which p does the weekly pattern appear?", "Dengan p = 1 ramalannya mendatar. Pada p berapa pola mingguannya muncul?"),
+    l("Go from 7 to 21 with noise at 8. Do more past days still help?", "Naikkan dari 7 ke 21 dengan noise 8. Apakah lebih banyak hari lampau tetap membantu?")] },
+  prophet: { type: "forecast", method: "prophet", label: l("Places where the trend may bend", "Tempat tren boleh menekuk"), values: [0, 1, 2, 4, 8, 16], start: 0, tries: [
+    l("Let the trend turn. How many bends does it need to see it?", "Buat trennya berbalik. Berapa tekukan yang dibutuhkan untuk melihatnya?"),
+    l("Set 16 bends and draw new rows. How far can the end of the forecast swing?", "Pakai 16 tekukan dan ambil baris baru. Seberapa jauh ujung ramalannya bisa berayun?")] },
+  "lag-features": { type: "forecast", method: "lags", label: l("Shortest lag, in days", "Lag terpendek, dalam hari"), values: [1, 2, 3, 7, 14, 21, 28], start: 1, tries: [
+    l("Below 28 the model has to feed on its own forecasts. Compare 1 and 28 on several draws.", "Di bawah 28 model harus memakan ramalannya sendiri. Bandingkan 1 dan 28 di beberapa undian."),
+    l("Let the trend turn. Why do all lags struggle now?", "Buat trennya berbalik. Mengapa semua lag kesulitan sekarang?")] },
+  "matrix-factorisation": { type: "factors", tries: [
+    l("Go from 1 number to 2. Which error falls, and why two?", "Naikkan dari 1 angka ke 2. Kesalahan mana yang turun, dan mengapa dua?"),
+    l("Use 6 numbers and 400 passes. The error it sees is near zero. What about the hidden ratings?", "Pakai 6 angka dan 400 putaran. Kesalahan yang dilihatnya hampir nol. Bagaimana dengan nilai tersembunyi?")] },
+  ranking: { type: "rank", tries: [
+    l("Move item I from place 9 to place 6. Which scores change?", "Pindahkan barang I dari posisi 9 ke 6. Skor mana yang berubah?"),
+    l("Which single move raises MAP the most?", "Satu gerakan mana yang paling menaikkan MAP?"),
+    l("Put all three on top in any order. Does their order among themselves matter?", "Taruh ketiganya di atas dengan urutan apa pun. Apakah urutan di antara mereka berpengaruh?")] },
+  "graph-networks": { type: "flow", tries: [
+    l("Move the rounds up one by one. How many until most papers are reached?", "Naikkan putaran satu per satu. Berapa sampai sebagian besar makalah terjangkau?"),
+    l("Lower the known papers to 3%. What suffers first?", "Turunkan makalah yang diketahui ke 3%. Apa yang memburuk lebih dulu?")] },
+  "reinforcement-learning": { type: "maze", tries: [
+    l("Set random moves to 0%. Does it still find the goal?", "Atur gerakan acak ke 0%. Apakah tujuannya tetap ditemukan?"),
+    l("Raise random moves to 60%. The best path is good, so why are the points per game poor?", "Naikkan gerakan acak ke 60%. Jalur terbaiknya bagus, jadi mengapa poin per permainan buruk?"),
+    l("How many games before the path is short? Compare that with the 1 example a labelled row gives.", "Berapa permainan sampai jalurnya pendek? Bandingkan dengan 1 contoh dari satu baris berlabel.")] },
 };

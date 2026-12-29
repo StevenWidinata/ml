@@ -51,3 +51,9 @@ __pycache__/
 
 # downloaded write-ups: read locally, never republished
 /research/winners/cache/
+
+# trained weights, made again by research/lab/tiny_bert.py
+*.pt
+
+# finished pieces of long runs
+/research/lab/cache/

@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LineChart } from "@/components/charts/line-chart";
 import { CopyCode } from "@/components/lesson/parts";
+import { ChartNotes } from "@/components/practice/chart-notes";
 import { Explorer } from "@/components/practice/explorer";
+import { Gallery } from "@/components/practice/gallery";
 import { Submit } from "@/components/practice/submit";
 import { findLesson } from "@/content/lessons";
 import { dataFiles, findCase, recorded, scriptScores } from "@/content/practice/cases";
@@ -38,8 +40,8 @@ export default async function CasePage({ params }: Props) {
   const lang = await getLang();
   const t = copy[lang];
   const metric = metrics[c.metric];
-  const { rows, target, columns, correlation, header, sample } = profiles[c.slug];
-  const [baseline, solution] = await Promise.all([practiceFile(c.slug, "baseline.py"), practiceFile(c.slug, "solution.py")]);
+  const profile = profiles[c.slug], { header, sample } = profile;
+  const [baseline, solution] = (await Promise.all([practiceFile(c.slug, "baseline.py"), practiceFile(c.slug, "solution.py")])).map(String);
   const steps = recorded[c.slug];
   const measured = steps.filter((s) => s.cv !== null);
   const axis = scale(measured.flatMap((s) => [s.cv!, s.private]));
@@ -80,7 +82,7 @@ export default async function CasePage({ params }: Props) {
 
       <section>
         <h2 className={h2}>{t.charts}</h2>
-        <div className="mt-8"><Explorer profile={{ rows, target, columns, correlation }} notes={c.columns} lang={lang} split={rows.length > 1} /></div>
+        <div className="mt-8">{"charts" in profile ? <><Gallery data={profile} lang={lang} /><ChartNotes charts={c.charts!} data={profile.charts} lang={lang} /></> : <Explorer profile={{ rows: profile.rows, target: profile.target, columns: profile.columns, correlation: profile.correlation }} notes={c.columns} lang={lang} split={profile.rows.length > 1} />}</div>
       </section>
 
       <section>
@@ -97,9 +99,9 @@ export default async function CasePage({ params }: Props) {
 
       <section className="grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-end justify-between gap-2"><h2 className={h2}>{t.starter}</h2><CopyCode code={baseline!} lang={lang} /></div>
+          <div className="flex flex-wrap items-end justify-between gap-2"><h2 className={h2}>{t.starter}</h2><CopyCode code={baseline} lang={lang} /></div>
           <p className="mt-3 leading-7 text-soft">{t.starterText}</p>
-          {Code(baseline!)}
+          {Code(baseline)}
           <p className="mt-3 text-sm text-muted">{scored("baseline")}</p>
         </div>
         <Submit slug={c.slug} metric={metric.label} higher={metric.higher} lang={lang} />
@@ -132,8 +134,8 @@ export default async function CasePage({ params }: Props) {
               <LineChart x={measured.map((_, i) => i + 1)} even percent={false} range={axis.range} ticks={axis.ticks} xLabel={t.step} yLabel={metric.label} series={[{ name: local, color: "#c98a2b", values: measured.map((s) => s.cv!) }, { name: t.private, color: "#4f93d8", values: measured.map((s) => s.private), dashed: true }]} />
             </div>
           </div>
-          <div className="mt-10 flex flex-wrap items-end justify-between gap-2"><h3 className="text-xl font-medium">{t.full}</h3><CopyCode code={solution!} lang={lang} /></div>
-          {Code(solution!)}
+          <div className="mt-10 flex flex-wrap items-end justify-between gap-2"><h3 className="text-xl font-medium">{t.full}</h3><CopyCode code={solution} lang={lang} /></div>
+          {Code(solution)}
           <p className="mt-3 text-sm text-muted">{scored("solution")}</p>
         </details>
       </section>

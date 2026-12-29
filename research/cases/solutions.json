@@ -170,5 +170,245 @@
    "public": 0.9913,
    "private": 0.9875
   }
+ ],
+ "shop": [
+  {
+   "key": "popular",
+   "cv": 0.0706,
+   "public": 0.0688,
+   "private": 0.0679
+  },
+  {
+   "key": "popular-now",
+   "cv": 0.0725,
+   "public": 0.0713,
+   "private": 0.0688
+  },
+  {
+   "key": "own-category",
+   "cv": 0.1607,
+   "public": 0.1676,
+   "private": 0.1657
+  },
+  {
+   "key": "factors",
+   "cv": 0.1454,
+   "public": 0.1523,
+   "private": 0.15
+  },
+  {
+   "key": "bought-again",
+   "cv": 0.1719,
+   "public": 0.1864,
+   "private": 0.1811
+  },
+  {
+   "key": "ranker",
+   "cv": 0.1703,
+   "public": 0.1881,
+   "private": 0.1869
+  }
+ ],
+ "reviews": [
+  {
+   "key": "constant",
+   "cv": 0.5,
+   "public": 0.5,
+   "private": 0.5
+  },
+  {
+   "key": "words",
+   "cv": 0.9422,
+   "public": 0.9604,
+   "private": 0.959
+  },
+  {
+   "key": "clean",
+   "cv": 0.9424,
+   "public": 0.9602,
+   "private": 0.9587
+  },
+  {
+   "key": "characters",
+   "cv": 0.9281,
+   "public": 0.9466,
+   "private": 0.9437
+  },
+  {
+   "key": "ends",
+   "cv": 0.9371,
+   "public": 0.9532,
+   "private": 0.9483
+  },
+  {
+   "key": "ends-both",
+   "cv": 0.9443,
+   "public": 0.9621,
+   "private": 0.9568
+  },
+  {
+   "key": "places",
+   "cv": 0.9536,
+   "public": 0.964,
+   "private": 0.9615
+  },
+  {
+   "key": "blend",
+   "cv": 0.9533,
+   "public": 0.9665,
+   "private": 0.9633
+  }
+ ],
+ "sales": [
+  {
+   "key": "last-week",
+   "cv": 0.3973,
+   "public": 0.4405,
+   "private": 0.4612
+  },
+  {
+   "key": "weekday-average",
+   "cv": 0.322,
+   "public": 0.4044,
+   "private": 0.402
+  },
+  {
+   "key": "calendar",
+   "cv": 0.3567,
+   "public": 0.4259,
+   "private": 0.4214
+  },
+  {
+   "key": "lags",
+   "cv": 0.2653,
+   "public": 0.2568,
+   "private": 0.2732
+  },
+  {
+   "key": "lags-difference",
+   "cv": 0.2619,
+   "public": 0.2515,
+   "private": 0.2697
+  },
+  {
+   "key": "seeds",
+   "cv": 0.262,
+   "public": 0.2513,
+   "private": 0.2708
+  }
+ ],
+ "network": [
+  {
+   "key": "constant",
+   "cv": 0.3252,
+   "public": 0.3045,
+   "private": 0.3312
+  },
+  {
+   "key": "words-only",
+   "cv": 0.5333,
+   "public": 0.5677,
+   "private": 0.5363
+  },
+  {
+   "key": "neighbour-vote",
+   "cv": 0.8911,
+   "public": 0.8797,
+   "private": 0.8843
+  },
+  {
+   "key": "neighbour-words",
+   "cv": 0.8472,
+   "public": 0.8233,
+   "private": 0.8364
+  },
+  {
+   "key": "gcn",
+   "cv": 0.8602,
+   "public": 0.8609,
+   "private": 0.8532
+  },
+  {
+   "key": "blend",
+   "cv": 0.8959,
+   "public": 0.9023,
+   "private": 0.8875
+  }
+ ],
+ "images": [
+  {
+   "key": "constant",
+   "cv": 0.206,
+   "public": 0.1745,
+   "private": 0.1874
+  },
+  {
+   "key": "boosting-pixels",
+   "cv": 0.4083,
+   "public": 0.483,
+   "private": 0.4505
+  },
+  {
+   "key": "cnn",
+   "cv": 0.7697,
+   "public": 0.7766,
+   "private": 0.801
+  },
+  {
+   "key": "contrast",
+   "cv": 0.7593,
+   "public": 0.7851,
+   "private": 0.8204
+  },
+  {
+   "key": "augment",
+   "cv": 0.8807,
+   "public": 0.883,
+   "private": 0.901
+  },
+  {
+   "key": "test-time",
+   "cv": 0.913,
+   "public": 0.9,
+   "private": 0.9233
+  }
+ ],
+ "sounds": [
+  {
+   "key": "constant",
+   "cv": 0.0956,
+   "public": 0.0994,
+   "private": 0.0854
+  },
+  {
+   "key": "raw-wave",
+   "cv": 0.1947,
+   "public": 0.2309,
+   "private": 0.2073
+  },
+  {
+   "key": "pitch-summary",
+   "cv": 0.6141,
+   "public": 0.6141,
+   "private": 0.6248
+  },
+  {
+   "key": "cnn",
+   "cv": 0.9542,
+   "public": 0.9219,
+   "private": 0.9548
+  },
+  {
+   "key": "remove-hum",
+   "cv": 0.9545,
+   "public": 0.9423,
+   "private": 0.9521
+  },
+  {
+   "key": "mask",
+   "cv": 0.9428,
+   "public": 0.9401,
+   "private": 0.9487
+  }
  ]
 }

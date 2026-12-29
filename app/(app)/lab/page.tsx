@@ -5,12 +5,14 @@ import winners from "@/content/winners/data.json";
 import { requireSession } from "@/lib/auth/require-session";
 import { text, type Localized } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n/server";
+import { grids } from "@/lib/lab";
 
 export const metadata: Metadata = { title: "Experiment lab" };
 
+const combos = Object.values(grids).reduce((n, g) => n + Object.keys(g.runs).length, 0);
 const copy = {
-  en: { intro: "Choose settings, then see how much of the score is skill and how much is the seed. All 50 combinations were trained for real on 3,000 loans, with 5 seeds and 5 folds each. Nothing here is estimated, and 4,000 more loans stay sealed until you ask for them.", start: "Settings to start from", winners: "How winners repeat their runs" },
-  id: { intro: "Pilih setelan, lalu lihat seberapa besar skor itu berasal dari kemampuan dan seberapa besar dari seed. Semua 50 kombinasi benar-benar dilatih di 3.000 pinjaman, masing-masing dengan 5 seed dan 5 fold. Tidak ada yang diperkirakan, dan 4.000 pinjaman lain tetap tersegel sampai kamu membukanya.", start: "Setelan untuk memulai", winners: "Cara para juara mengulang run" },
+  en: { intro: `Choose settings, then see how much of the score is skill and how much is the seed. All ${combos} combinations were trained for real, with 5 seeds each. Nothing here is estimated, and the test rows stay sealed until you ask for them.`, start: "Settings to start from", winners: "How winners repeat their runs" },
+  id: { intro: `Pilih setelan, lalu lihat seberapa besar skor itu berasal dari kemampuan dan seberapa besar dari seed. Semua ${combos} kombinasi benar-benar dilatih, masing-masing dengan 5 seed. Tidak ada yang diperkirakan, dan baris test tetap tersegel sampai kamu membukanya.`, start: "Setelan untuk memulai", winners: "Cara para juara mengulang run" },
 };
 const habits: [id: string, text: Localized][] = [
   ["623", { en: "Ran every idea with 10 seeds and kept it only when a paired t-test agreed.", id: "Menjalankan tiap ide dengan 10 seed dan menyimpannya hanya kalau paired t-test setuju." }],

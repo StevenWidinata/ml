@@ -115,6 +115,8 @@ export const steps: RoadmapStep[] = [
       { en: "List the model, split and data each one used", id: "Catat model, pembagian data, dan data yang dipakai masing-masing" },
       { en: "Pick one past competition to practise on", id: "Pilih satu kompetisi lama untuk latihan" },
     ],
+    lessons: ["tfidf", "cnn", "lag-features", "ranking", "graph-networks"],
+    cases: ["reviews", "images", "sounds", "sales", "shop", "network"],
     evidence: {
       text: { en: "In text competitions, almost all 2025 winners used Qwen language models. Only one winning team used BERT-style encoders.", id: "Di kompetisi teks, hampir semua pemenang 2025 memakai model bahasa Qwen. Hanya satu tim pemenang memakai encoder gaya BERT." },
       ...ML_CONTESTS,
@@ -130,7 +132,7 @@ export const steps: RoadmapStep[] = [
       { en: "Plot training and validation loss for every epoch", id: "Gambar loss latih dan validasi untuk tiap epoch" },
       { en: "Find the learning rate before anything else", id: "Cari learning rate sebelum setelan lain" },
     ],
-    lessons: ["mlp", "embeddings", "tabm", "ft-transformer", "tabpfn"],
+    lessons: ["mlp", "embeddings", "tabm", "ft-transformer", "tabpfn", "rnn", "bert", "deberta", "resnet", "vit"],
     lab: true,
     evidence: {
       text: { en: "44 winning solutions in 2025 used PyTorch and one used TensorFlow, so learn PyTorch.", id: "44 solusi pemenang 2025 memakai PyTorch dan satu memakai TensorFlow, jadi pelajari PyTorch." },

@@ -1,11 +1,14 @@
 import { knn } from "./knn";
 import { linearLessons } from "./linear";
 import { neuralLessons } from "./neural";
+import { sequenceLessons } from "./sequence";
+import { textLessons } from "./text";
 import { treeLessons } from "./trees";
 import type { Lesson } from "./types";
 import { unlabelledLessons } from "./unlabelled";
+import { visionLessons } from "./vision";
 
-export const lessons: Lesson[] = [knn, ...linearLessons, ...treeLessons, ...unlabelledLessons, ...neuralLessons];
+export const lessons: Lesson[] = [knn, ...linearLessons, ...treeLessons, ...unlabelledLessons, ...neuralLessons, ...textLessons, ...visionLessons, ...sequenceLessons];
 export const findLesson = (slug: string) => lessons.find((lesson) => lesson.slug === slug);
 
 /** The full list from the plan. Entries without a lesson are shown as not written yet. */

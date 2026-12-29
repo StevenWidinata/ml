@@ -48,5 +48,65 @@
    "public": 0.9913,
    "private": 0.9875
   }
+ },
+ "reviews": {
+  "baseline": {
+   "public": 0.9607,
+   "private": 0.9587
+  },
+  "solution": {
+   "public": 0.9664,
+   "private": 0.9633
+  }
+ },
+ "sales": {
+  "baseline": {
+   "public": 0.4044,
+   "private": 0.402
+  },
+  "solution": {
+   "public": 0.2525,
+   "private": 0.2714
+  }
+ },
+ "images": {
+  "baseline": {
+   "public": 0.4468,
+   "private": 0.4243
+  },
+  "solution": {
+   "public": 0.9043,
+   "private": 0.9204
+  }
+ },
+ "sounds": {
+  "baseline": {
+   "public": 0.6185,
+   "private": 0.6176
+  },
+  "solution": {
+   "public": 0.9627,
+   "private": 0.9622
+  }
+ },
+ "shop": {
+  "baseline": {
+   "public": 0.1676,
+   "private": 0.1657
+  },
+  "solution": {
+   "public": 0.189,
+   "private": 0.1872
+  }
+ },
+ "network": {
+  "baseline": {
+   "public": 0.5677,
+   "private": 0.5363
+  },
+  "solution": {
+   "public": 0.9023,
+   "private": 0.8875
+  }
  }
 }

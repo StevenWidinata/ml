@@ -61,9 +61,14 @@ it("has a complete page for every practice case", () => {
   for (const c of cases) {
     const profile = profiles[c.slug];
     expect(c.steps.map((s) => s.key)).toEqual(recorded[c.slug].map((s) => s.key));
-    expect(profile.columns.map((x) => x.name).sort()).toEqual(Object.keys(c.columns).sort());
     for (const slug of c.lessons) expect(known.has(slug), slug).toBe(true);
     for (const id of c.similar) expect(data.winners.some((w) => w.id === id), id).toBe(true);
+    if ("charts" in profile) {
+      expect(c.charts!.map((x) => x.key).every((k) => k in profile.charts)).toBe(true);
+      for (const x of c.charts!) expect(Object.keys(profile.charts[x.key].series).sort()).toEqual(expect.arrayContaining(Object.keys(x.names).sort()));
+      continue;
+    }
+    expect(profile.columns.map((x) => x.name).sort()).toEqual(Object.keys(c.columns).sort());
     for (const x of profile.columns) check(profile.target.kind === "none" ? spreadAdvice(x) : advice(x, 0.5, true), x.name);
   }
   for (const d of realData) expect(profiles[d.slug]).toBeDefined();

@@ -1,7 +1,8 @@
-import type { Lang, Localized } from "@/lib/i18n";
+import type { Localized } from "@/lib/i18n";
 import type { MetricName } from "@/lib/score";
 import scripts from "@/research/cases/scripts.json";
-import solutions from "@/research/cases/solutions.json";
+import { moreCases } from "./more";
+import { both, l, recorded } from "./shared";
 
 export type Case = {
   slug: string;
@@ -19,6 +20,8 @@ export type Case = {
   /** How to split, and why. */
   split: Localized;
   columns: Record<string, Localized>;
+  /** For data that is not one plain table. Values come from research/cases/charts.py. */
+  charts?: { key: string; title: Localized; text: Localized; action: Localized; x: Localized; percent?: boolean; names: Record<string, Localized> }[];
   look: { title: Localized; text: Localized; action: Localized }[];
   /** Same order as the recorded results in research/cases/solutions.json. */
   steps: { key: string; title: Localized; text: Localized }[];
@@ -28,15 +31,8 @@ export type Case = {
 };
 
 export const dataFiles = (c: Case) => [...(c.files ?? ["train.csv", "test.csv"]), "sample_submission.csv"];
-type Step = { key: string; cv: number | null; public: number; private: number };
-export const recorded = solutions as Record<string, Step[]>;
+export { recorded };
 export const scriptScores = scripts as Record<string, Record<"baseline" | "solution", { public: number; private: number }>>;
-const l = (en: string, id: string): Localized => ({ en, id });
-const at = (slug: string, key: string, board: "cv" | "public" | "private", lang: Lang = "en") => {
-  const value = recorded[slug].find((s) => s.key === key)![board]!.toFixed(3);
-  return lang === "id" ? value.replace(".", ",") : value;
-};
-const both = (en: (v: typeof at) => string, id: (v: typeof at) => string): Localized => l(en(at), id((a, b, c) => at(a, b, c, "id")));
 
 export const cases: Case[] = [
   {
@@ -173,6 +169,7 @@ export const cases: Case[] = [
     start: [l("Decide which columns should count as distance. This matters more than the algorithm.", "Tentukan kolom mana yang pantas dihitung sebagai jarak. Ini lebih penting dari algoritmanya."), l("Choose the number of groups with several signs. Here BIC and silhouette pointed at five and four, and stability allowed both.", "Pilih jumlah kelompok dengan beberapa petunjuk. Di sini BIC menunjuk lima, silhouette menunjuk empat, dan kestabilan membolehkan keduanya."), l("Describe every group in one plain sentence. If you cannot, you probably have too many.", "Gambarkan tiap kelompok dalam satu kalimat biasa. Kalau tidak bisa, mungkin kelompoknya terlalu banyak.")],
     similar: ["503", "149", "611"], lessons: ["k-means", "gmm", "hierarchical"],
   },
+  ...moreCases,
 ];
 
 export const findCase = (slug: string) => cases.find((c) => c.slug === slug);
