@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { tones as c } from "@/components/map/scenes";
 import { featuresArt } from "./art/features";
+import { ensemblesArt } from "./art/ensembles";
 import { groupsArt } from "./art/groups";
 import { shapesArt } from "./art/shapes";
 import { treesArt } from "./art/trees";
@@ -11,7 +12,7 @@ const House = ({ x, y, s = 1, children }: { x: number; y: number; s?: number; ch
 const Flag = ({ fill }: { fill: string }) => <g><path d="M12-34v-20" stroke={c.woodDark} strokeWidth="2" /><path d="M12-54h16v10H12Z" fill={fill} /></g>;
 
 const art: Record<string, ReactNode> = {
-  ...validationArt, ...treesArt, ...featuresArt, ...shapesArt, ...groupsArt,
+  ...validationArt, ...treesArt, ...featuresArt, ...shapesArt, ...groupsArt, ...ensemblesArt,
   "linear-regression": <>
     <circle cx="204" cy="28" r="13" fill={c.sun} /><path d="M0 92Q110 80 240 92V120H0Z" fill={c.grass} />
     <path d="M52 50v58M168 50v58" stroke={c.woodDark} strokeWidth="5" /><rect x="44" y="76" width="132" height="32" rx="3" fill={c.wood} /><rect x="40" y="71" width="140" height="8" rx="3" fill={c.woodDark} />

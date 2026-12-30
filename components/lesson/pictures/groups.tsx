@@ -3,12 +3,7 @@
 import { fixed } from "@/lib/i18n";
 import { hdbscan } from "@/lib/sim/cluster";
 import { badRounds, cartRounds, fencesFor, groupsAfter, hamlets, height, hillsAfter, homeGap, homes, inReach, joins, leftShare, lives, LONELY, LONG, loose, mangoes, mapGaps, MIDDLE, mixed, mixedGroups, neighboursOf, net, newChild, newFriends, newPlace, oddness, park, pupils, REACH, realGaps, seats, sheep, STRAY, STRINGS, tied, usualFences, VILLAGER, walk, yard, yardGroups } from "@/lib/sim/see-groups";
-import { A, B, Cross, Dot, EDGE, HAIR, INK, say, SOFT, T, useGlide, type Pictures, type Props } from "./kit";
-
-const C = "#a87b00";
-const Say = ({ children, y = 288 }: { children: string; y?: number }) => <T x={200} y={y} bold fill={INK} size={18}>{children}</T>;
-/** One row: a colour and a shape for each group, a small ring for a loner. */
-const Mark = ({ x, y, g, r = 6 }: { x: number; y: number; g: number; r?: number }) => (g < 0 ? <circle cx={x} cy={y} r={r * 0.75} fill="#fff" stroke={SOFT} strokeWidth="2" /> : g === 0 ? <Dot x={x} y={y} r={r} /> : g === 1 ? <Cross x={x} y={y} r={r * 0.85} /> : <path d={`M${x} ${y - r * 1.15}l${r * 1.1} ${r * 1.95}h${-2.2 * r}Z`} fill={C} stroke="#fff" strokeWidth="1" />);
+import { A, B, C, EDGE, HAIR, INK, Mark, Say, say, SOFT, T, useGlide, type Pictures, type Props } from "./kit";
 
 const start = cartRounds[0].centres;
 function Carts({ step, lang }: Props) {

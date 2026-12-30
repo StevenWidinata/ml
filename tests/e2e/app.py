@@ -55,6 +55,13 @@ MISSIONS = {
     "umap": [("slide", "Strings for each row (n_neighbors)", -3)],
     "isolation-forest": [("slide", "Trees", 3)],
     "lof": [("slide", "Neighbours", -1)],
+    "voting": [("slide", "0 counts votes, 1 averages probabilities", 1)],
+    "bagging": [("slide", "Trees", 4)],
+    "blending": [("slide", "Weight of the logistic model", 7)],
+    "hill-climbing": [("slide", "Models added so far", 1)],
+    "stacking": [("slide", "C of the model on top", -2)],
+    "autogluon": [("tick", "Leave the leaky column in")],
+    "gaussian-process": [("slide", "Length scale", 1)],
 }
 UNTESTED = {"umap", "tabnet", "tabpfn", "autogluon", "roberta", "deberta", "sentence-embeddings", "llm", "swin", "yolo", "whisper", "reinforcement-learning"}  # no recorded experiment
 os.makedirs(OUT, exist_ok=True)

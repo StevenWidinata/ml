@@ -33,6 +33,14 @@ export const Dot = ({ x, y, r = 6, hollow }: { x: number; y: number; r?: number;
 export const Tick = ({ x, y, r = 5, stroke = INK }: { x: number; y: number; r?: number; stroke?: string }) => <path d={`M${x - r} ${y}l${r * 0.8} ${r * 0.8} ${r * 1.3} ${-r * 1.6}`} fill="none" stroke={stroke} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />;
 export const No = ({ x, y, r = 5, stroke = INK }: { x: number; y: number; r?: number; stroke?: string }) => <path d={`M${x - r} ${y - r}l${2 * r} ${2 * r}M${x + r} ${y - r}l${-2 * r} ${2 * r}`} stroke={stroke} strokeWidth="3" strokeLinecap="round" />;
 export const HAIR = "var(--color-hair)", EDGE = "#a89f8f";
+/** A third group, always with its own shape as well. */
+export const C = "#a87b00";
+export const Say = ({ children, y = 288 }: { children: ReactNode; y?: number }) => <T x={200} y={y} bold fill={INK} size={18}>{children}</T>;
+/** One row: a colour and a shape for each group, a small ring for a loner. */
+export const Mark = ({ x, y, g, r = 6 }: { x: number; y: number; g: number; r?: number }) => (g < 0 ? <circle cx={x} cy={y} r={r * 0.75} fill="#fff" stroke={SOFT} strokeWidth="2" /> : g === 0 ? <Dot x={x} y={y} r={r} /> : g === 1 ? <Cross x={x} y={y} r={r * 0.85} /> : <path d={`M${x} ${y - r * 1.15}l${r * 1.1} ${r * 1.95}h${-2.2 * r}Z`} fill={C} stroke="#fff" strokeWidth="1" />);
+/** A box with words in it. */
+export const Box = ({ x, y, w, h = 34, children, fill = "#fff", ink = INK, edge = EDGE, size = 16, opacity }: { x: number; y: number; w: number; h?: number; children?: ReactNode; fill?: string; ink?: string; edge?: string; size?: number; opacity?: number }) => <g opacity={opacity}><rect x={x} y={y} width={w} height={h} rx="7" fill={fill} stroke={edge} strokeWidth="1.5" /><T x={x + w / 2} y={y + h / 2 + size * 0.35} bold fill={ink} size={size}>{children}</T></g>;
+export const Arrow = ({ from: [a, b], to: [c, d], stroke = INK, wide = 2.5, opacity }: { from: [number, number]; to: [number, number]; stroke?: string; wide?: number; opacity?: number }) => { const t = Math.atan2(d - b, c - a), tip = (k: number) => `${(c - 9 * Math.cos(t + k)).toFixed(1)} ${(d - 9 * Math.sin(t + k)).toFixed(1)}`; return <path d={`M${a} ${b}L${c} ${d}M${tip(0.55)}L${c} ${d}L${tip(-0.55)}`} fill="none" stroke={stroke} strokeWidth={wide} strokeLinecap="round" strokeLinejoin="round" opacity={opacity} />; };
 export type Props = { step: number; lang: Lang };
 /** One file of pictures, one per lesson. */
 export type Pictures = Record<string, (props: Props) => ReactNode>;
