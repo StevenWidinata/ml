@@ -23,7 +23,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     ...steps.map((s) => ({ title: s.title[lang], detail: s.learn[lang], href: `/roadmap?area=${s.slug}` })),
     ...habits.map((h) => ({ title: h.title[lang], detail: h.next[lang], href: `/winners#${h.slug}` })),
   ];
-  items.push({ title: t.playbook, detail: t.playbookDetail, href: "/playbook" }, { title: t.checklist, detail: t.checklistDetail, href: "/playbook/checklist" }, { title: t.metricGuide, detail: t.metricGuideDetail, href: "/playbook/metrics" }, { title: t.notebooks, detail: t.notebooksDetail, href: "/playbook/notebooks" }, { title: t.ensembling, detail: t.ensemblingDetail, href: "/lab/ensembling" });
+  items.push({ title: t.quizzes.review, detail: t.quizzes.reviewDetail, href: "/review" }, { title: t.playbook, detail: t.playbookDetail, href: "/playbook" }, { title: t.checklist, detail: t.checklistDetail, href: "/playbook/checklist" }, { title: t.metricGuide, detail: t.metricGuideDetail, href: "/playbook/metrics" }, { title: t.notebooks, detail: t.notebooksDetail, href: "/playbook/notebooks" }, { title: t.ensembling, detail: t.ensemblingDetail, href: "/lab/ensembling" });
   items.push(...metricGroups.flatMap((g) => g.metrics.map((m) => ({ title: m.name, detail: m.asks[lang], href: `/playbook/metrics#${m.slug}` }))));
   items.push({ title: t.lab, detail: t.labDetail, href: "/lab" }, { title: t.cleaning, detail: t.cleaningDetail, href: "/lab/cleaning" }, { title: t.ownData, detail: t.ownDataDetail, href: "/practice/your-data" });
   const nav: NavItem[] = [
@@ -31,6 +31,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/learn", label: t.lessons, short: t.lessons, icon: "lessons" },
     { href: "/practice", label: t.practice, short: t.practice, icon: "practice" },
     { href: "/lab", label: t.lab, short: t.navShort.lab, icon: "lab" },
+    { href: "/review", label: t.quizzes.review, short: t.quizzes.review, icon: "review" },
     { href: "/playbook", label: t.playbook, short: t.playbook, icon: "playbook" },
     { href: "/winners", label: t.winners, short: t.winners, icon: "winners" },
   ];

@@ -13,9 +13,9 @@ function Word({ term, shown, lang }: { term: Term; shown?: string; lang: Lang })
   );
 }
 
-/** Text in which [[key]] and [[key|shown words]] become words you can tap. */
-export function Rich({ children, lang }: { children: Localized; lang: Lang }) {
-  return children[lang].split(/(\[\[.+?\]\])/).map((part, i) => {
+/** Text, in both languages or already in one, in which [[key]] and [[key|shown words]] become words you can tap. */
+export function Rich({ children, lang }: { children: Localized | string; lang: Lang }) {
+  return (typeof children === "string" ? children : children[lang]).split(/(\[\[.+?\]\])/).map((part, i) => {
     const found = /^\[\[(\w+)(?:\|(.+))?\]\]$/.exec(part);
     return found ? <Word key={i} term={found[1] as Term} shown={found[2]} lang={lang} /> : part;
   });

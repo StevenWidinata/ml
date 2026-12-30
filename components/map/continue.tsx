@@ -10,9 +10,9 @@ import { kindIcon } from "./stop-card";
 import { useMap } from "./use-map";
 
 /** The first thing after signing in: where to go next. */
-export function Continue({ areas, spot, lang }: { areas: Area[]; spot?: string; lang: Lang }) {
+export function Continue({ areas, spot, waiting, lang }: { areas: Area[]; spot?: string; waiting: number; lang: Lang }) {
   const t = text[lang].map;
-  const { next } = useMap(areas, spot);
+  const { next, review } = useMap(areas, lang, spot, waiting);
   const area = areas.find((a) => a.slug === next?.area);
   return (
     <section className="mx-auto grid max-w-7xl gap-6 px-5 pb-12 pt-6 md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-12 lg:pb-20 lg:pt-12">
@@ -31,6 +31,7 @@ export function Continue({ areas, spot, lang }: { areas: Area[]; spot?: string; 
         )}
         <div className="mt-6 flex flex-wrap gap-3">
           {next && <Link href={next.href ?? `/roadmap?area=${next.area}`} className="btn min-w-32"><Icon name={kindIcon[next.kind]} />{t.start}</Link>}
+          {review && <Link href="/review" className="btn-soft"><Icon name="review" />{review.title}</Link>}
           <Link href="/roadmap" className={next ? "btn-soft" : "btn"}>{t.seeMap}</Link>
         </div>
       </div>

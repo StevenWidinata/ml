@@ -4,6 +4,7 @@ import { Baku } from "@/components/map/baku";
 import { Icon } from "@/components/ui/icons";
 import type { Lesson } from "@/content/lessons/types";
 import { stopAfter } from "@/content/map";
+import { lessonPlay } from "@/content/quiz";
 import type { Simple } from "@/content/simple/types";
 import { text, type Lang } from "@/lib/i18n";
 import { Check } from "./check";
@@ -44,7 +45,7 @@ export function SimpleLesson({ lesson, easy, lang, simulator, children }: { less
         <section id="check" className={part}>
           <h2 className={h2}>{s.check}</h2>
           <p className="mt-2 text-soft">{s.checkHint}</p>
-          <Check questions={easy.check} slug={lesson.slug} lang={lang} />
+          <Check questions={lessonPlay(lesson.slug, lang)} slug={lesson.slug} lang={lang} />
         </section>
 
         <section id="remember" className={part}>

@@ -8,7 +8,7 @@ import { isDone, type Stop, type StopKind } from "@/lib/map";
 import { setDone } from "@/lib/progress";
 import { Baku } from "./baku";
 
-export const kindIcon: Record<StopKind, IconName> = { lesson: "lessons", practice: "practice", tool: "lab", quiz: "quiz", checkpoint: "checkpoint" };
+export const kindIcon: Record<StopKind, IconName> = { lesson: "lessons", practice: "practice", tool: "lab", quiz: "quiz", checkpoint: "checkpoint", review: "review" };
 
 /** One stop, up close. `finished` is the name of its area when this stop completed it. */
 export function StopCard({ stop, next, progress, finished, lang, onNext, onClose }: { stop: Stop; next?: Stop; progress: ReadonlySet<string>; finished?: string; lang: Lang; onNext: (stop: Stop) => void; onClose: () => void }) {
@@ -71,7 +71,7 @@ export function StopCard({ stop, next, progress, finished, lang, onNext, onClose
         </div>
         <div className="mt-6 flex flex-wrap gap-3">
           {stop.href && <Link href={stop.href} className={`${done && next ? "btn-soft" : "btn"} min-w-32 flex-1`}>{m.start}</Link>}
-          {!stop.tasks && <button type="button" onClick={() => setDone(stop.ids[0], !done)} className="btn-soft flex-1">{done ? m.undo : m.markDone}</button>}
+          {!stop.tasks && stop.kind !== "review" && <button type="button" onClick={() => setDone(stop.ids[0], !done)} className="btn-soft flex-1">{done ? m.undo : m.markDone}</button>}
           {done && next && next.id !== stop.id && <button type="button" onClick={() => onNext(next)} className="btn w-full">{m.nextIs}: {next.title}</button>}
         </div>
       </div>

@@ -1,4 +1,5 @@
 """Browser checks for the pages behind the login. Start tests/e2e/server.mjs first. Name cases to run only those: python tests/e2e/app.py "winners" "lesson"."""
+import datetime
 import asyncio, json, os, re, sys, traceback
 from playwright.async_api import async_playwright, expect
 
@@ -182,7 +183,7 @@ async def main():
             await page.reload(wait_until="networkidle")
             await expect(page.locator("#my-spot")).to_contain_text("Linear regression")
             await page.go_back()
-            await expect(page.get_by_text("1 of 4 stops done")).to_be_visible()
+            await expect(page.get_by_text("1 of 5 stops done")).to_be_visible()
             # The server already knows the next stop, before any script runs.
             html = await (await page.request.get(BASE + "/")).text()
             assert re.search(r"<h1[^>]*>Linear regression</h1>", html), "home does not start with the next stop"
@@ -198,20 +199,64 @@ async def main():
             await page.wait_for_url("**/learn/knn")
             assert not page.problems, page.problems
 
-        async def quiz():
-            page = await tab("/quiz/neural-networks")
-            groups = page.get_by_role("group").filter(has=page.get_by_role("radio"))
-            count = await groups.count()
-            assert count == 6, count
+        async def answer_all(box, count):
+            """Tap the first open option until each question is solved, as somebody who only guesses."""
             for i in range(count):
-                for option in await groups.nth(i).get_by_role("radio").all():
-                    await option.check()
-                    if await groups.nth(i).get_by_text("Right.").count():
+                await expect(box.get_by_text(f"Question {i + 1} of {count}")).to_be_visible()
+                onward = box.get_by_role("button", name=re.compile("^(Next question|Finish)$"))
+                for _ in range(20):
+                    if await onward.count():
                         break
-            await expect(page.get_by_text("6 of 6 right")).to_be_visible()
-            await page.get_by_role("link", name="Back to the map").click()
-            await page.wait_for_url("**/roadmap")
+                    await box.locator("[role=group] button[aria-disabled=false]").first.click()
+                await onward.click()
+            await expect(box.get_by_text("right on the first try")).to_be_visible()
+
+        async def quiz():
+            page = await tab("/quiz/ensembling")
+            box = page.locator("[data-player]")
+            await answer_all(box, 10)
+            await expect(box.get_by_text("This stop is now done on your map.")).to_be_visible()
+            saved = "JSON.parse(localStorage.getItem('ml:quiz'))"
+            first = await page.evaluate(saved)
+            missed = [k for k, a in first.items() if a["step"]]
+            assert len(first) == 10 and missed, first
+            await expect(box.get_by_text(re.compile("comes? back tomorrow"))).to_be_visible()
+            await box.get_by_role("button", name="Draw other questions").click()
+            await expect(box.get_by_text("Question 1 of 10")).to_be_visible()
+            await box.get_by_role("link", name="Back to the map").click() if await box.get_by_role("link", name="Back to the map").count() else await page.goto(BASE + "/roadmap", wait_until="networkidle")
             await expect(page.locator("#my-spot")).to_contain_text("Checkpoint")
+            await expect(page.get_by_role("button", name=re.compile("^Review:"))).to_have_count(0)
+            await page.goto(BASE + "/review", wait_until="networkidle")
+            await expect(page.get_by_role("heading", name="Nothing to review today")).to_be_visible()
+            await expect(page.get_by_text(re.compile("The next questions come back on"))).to_be_visible()
+            # Two days later the missed ones are back, on the map and on their page.
+            await page.clock.set_fixed_time(datetime.datetime.now() + datetime.timedelta(days=2))
+            await page.goto(BASE + "/roadmap", wait_until="networkidle")
+            await page.get_by_role("button", name=re.compile(f"^Review: {len(missed)} question")).click()
+            await page.screenshot(path=f"{OUT}/review-stop.png")
+            await page.get_by_role("dialog").get_by_role("link", name="Start").click()
+            await page.wait_for_url("**/review")
+            await page.get_by_role("button", name="Start", exact=True).click()
+            asked = {q["question"]: q for q in await (await page.request.get(f"{BASE}/api/questions?ids={','.join(missed)}")).json()}
+            for i in range(len(missed)):  # this time everything is known
+                await expect(box.get_by_text(f"Question {i + 1} of {len(missed)}")).to_be_visible()
+                shown = await box.locator("h3").inner_text()
+                q = next(q for text, q in asked.items() if shown.startswith(text))
+                turns = q.get("turns")
+                for k in [turns.index(n) for n in range(len(turns))] if turns else [q["answer"]]:
+                    await box.locator("[role=group] button").nth(k).click()
+                await box.get_by_role("button", name=re.compile("^(Next question|Finish)$")).click()
+            await expect(box.get_by_text(f"{len(missed)} of {len(missed)} right on the first try")).to_be_visible()
+            later = await page.evaluate(saved)
+            assert all(later[k]["step"] == 2 and later[k]["ok"] for k in missed), later
+            await expect(page.get_by_text("10 of 10 right").first).to_be_visible()
+            await page.reload(wait_until="networkidle")
+            await expect(page.get_by_role("heading", name="Nothing to review today")).to_be_visible()
+            # The server knows about waiting questions before any script runs.
+            await page.context.add_cookies([{"name": "review", "value": "1700000000-3", "url": BASE}])
+            assert "Review: 3 questions" in await (await page.request.get(BASE + "/")).text()
+            await page.goto(BASE + "/quiz/ensembling?level=expert", wait_until="networkidle")
+            await answer_all(box, 10)
             assert not page.problems, page.problems
 
         async def lesson():
@@ -274,14 +319,7 @@ async def main():
                 await page.keyboard.press("Escape")
                 await expect(page.locator(".meaning:popover-open")).to_have_count(0)
                 check = page.locator("#check")
-                for i in range(3):
-                    await expect(check.get_by_text(f"Question {i + 1} of 3")).to_be_visible()
-                    for option in await check.get_by_role("group").get_by_role("button").all():
-                        await option.click()
-                        if await check.get_by_text("Right.", exact=True).count():
-                            break
-                        await expect(check.get_by_text("Not yet. Try another answer.")).to_be_visible()
-                    await check.get_by_role("button", name=re.compile("Next question|Finish")).click()
+                await answer_all(check, 5)
                 await expect(check.get_by_text("right on the first try")).to_be_visible()
                 await expect(page.get_by_role("button", name="Lesson done")).to_be_visible()
                 if slug == "linear-regression":
@@ -572,7 +610,7 @@ async def main():
             assert not page.problems, page.problems
 
         async def phone():
-            for path in ("/playbook", "/playbook/checklist", "/playbook/metrics", "/playbook/notebooks", "/lab/ensembling", "/practice/churn/timed", "/", "/roadmap", "/roadmap?area=features", "/quiz/validation", "/learn", "/learn/knn", "/learn/ridge", "/learn/naive-bayes", "/learn/logistic-regression", "/learn/random-forest", "/learn/linear-regression", "/learn/k-means", "/learn/pca", "/learn/tfidf", "/learn/cnn", "/learn/lag-features", "/learn/graph-networks", "/learn/leakage", "/learn/time-splits", "/learn/scaling", "/learn/encoding", "/learn/text-cleanup", "/learn/leaderboard", "/lab", "/lab/cleaning", "/practice/your-data", "/practice/tremor", "/practice", "/practice/loan", "/practice/segments", "/practice/reviews", "/practice/images", "/practice/network", "/practice/data/cancer"):
+            for path in ("/playbook", "/playbook/checklist", "/playbook/metrics", "/playbook/notebooks", "/lab/ensembling", "/practice/churn/timed", "/", "/roadmap", "/roadmap?area=features", "/quiz/validation", "/review", "/learn", "/learn/knn", "/learn/ridge", "/learn/naive-bayes", "/learn/logistic-regression", "/learn/random-forest", "/learn/linear-regression", "/learn/k-means", "/learn/pca", "/learn/tfidf", "/learn/cnn", "/learn/lag-features", "/learn/graph-networks", "/learn/leakage", "/learn/time-splits", "/learn/scaling", "/learn/encoding", "/learn/text-cleanup", "/learn/leaderboard", "/lab", "/lab/cleaning", "/practice/your-data", "/practice/tremor", "/practice", "/practice/loan", "/practice/segments", "/practice/reviews", "/practice/images", "/practice/network", "/practice/data/cancer"):
                 page = await tab(path, viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
                 wide = await page.evaluate("[...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('pre, .overflow-x-auto, .sr-only, [class*=sr-only]')).slice(0,3).map(e => e.outerHTML.slice(0,120))")
                 assert not wide, (path, wide)

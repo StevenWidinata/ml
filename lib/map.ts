@@ -1,4 +1,4 @@
-export type StopKind = "lesson" | "practice" | "tool" | "quiz" | "checkpoint";
+export type StopKind = "lesson" | "practice" | "tool" | "quiz" | "checkpoint" | "review";
 export type Stop = {
   id: string;
   /** What must be in the saved progress before this stop counts as done. */
@@ -40,6 +40,13 @@ export const END = "end";
 export const isDone = (stop: Stop, progress: ReadonlySet<string>) => stop.ids.every((id) => progress.has(id));
 export const mainStops = (area: Area, track: Track) => [...(area.tracks?.find((t) => t.key === track)?.stops ?? []), ...area.path];
 export const sideTrails = (area: Area, track: Track): Trail[] => [...(area.tracks?.filter((t) => t.key !== track) ?? []), ...area.trails];
+
+/** The review stop stands just before the next stop, or at the very end when everything is done. It is there only while questions wait. */
+export function withReview(stops: Stop[], area: Area, areas: Area[], next: Stop | undefined, review: Stop | undefined): Stop[] {
+  if (!review) return stops;
+  if (!next) return area === areas.at(-1) ? [...stops, review] : stops;
+  return stops.flatMap((s) => (s.id === next.id ? [review, s] : [s]));
+}
 
 /** The first open stop after the one finished last, so skipping ahead is respected. Progress keeps the order in which things were done. */
 export function nextStop(path: Stop[], progress: ReadonlySet<string>): Stop | undefined {

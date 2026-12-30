@@ -1,6 +1,7 @@
 import { lessons } from "@/content/lessons";
 import type { Lesson } from "@/content/lessons/types";
 import { cases, realData } from "@/content/practice/cases";
+import { countFor, easyQuestions } from "@/content/quiz";
 import { simple } from "@/content/simple";
 import { steps } from "@/content/roadmap/steps";
 import { text, type Lang, type Localized } from "@/lib/i18n";
@@ -90,21 +91,27 @@ function minutes(lesson: Lesson, lang: Lang) {
     else Object.values(value).forEach(count);
   };
   const easy = simple[lesson.slug];
-  count(easy ?? { ...lesson, quiz: [], sources: {} });
-  return Math.round(words / 200 + (easy?.check ?? lesson.quiz).length + 3);
+  count(easy ? { ...easy, check: easyQuestions[lesson.slug] } : { ...lesson, quiz: [], sources: {} });
+  return Math.round(words / 200 + (easy ? easyQuestions[lesson.slug] : lesson.quiz).length + 3);
 }
 
-/** A quiz asks about every lesson on its path, using the lessons' own questions. */
-export const quizzes = Object.entries(plan).flatMap(([area, p]) => {
+const slugOf = (name: string) => name.toLowerCase().replace(/[^a-z]+/g, "-");
+
+/** What can be tested. Each path ends in the test of its lessons, or of its area when it has none. The side trails have a test too, but no stop. */
+export const topics: { slug: string; area: string; title: Localized; keys: string[]; onMap: boolean }[] = Object.entries(plan).flatMap(([area, p]) => {
   const topic = steps.find((s) => s.slug === area)!.title;
   const paths = p.tracks?.map((t) => ({ slug: `${area}-${t.key}`, title: t.name, stops: t.stops })) ?? [{ slug: area, title: topic, stops: p.path }];
-  return paths.map((x) => ({ slug: x.slug, area, title: x.title, lessons: x.stops.flatMap((s) => lessonBySlug.get(s) ?? []) })).filter((x) => x.lessons.length);
+  const own = (stops: string[]) => stops.filter((s) => lessonBySlug.has(s));
+  return [
+    ...paths.map((x) => ({ slug: x.slug, area, title: x.title, keys: own(x.stops).length ? own(x.stops) : [`area-${area}`], onMap: true })),
+    ...p.trails.filter((x) => own(x.stops).length).map((x) => ({ slug: `${area}-${slugOf(x.name.en)}`, area, title: x.name, keys: own(x.stops), onMap: false })),
+  ];
 });
 
 export function buildMap(lang: Lang): Area[] {
   const t = text[lang].map;
-  const quizFor = (slug: string): Stop[] => quizzes.filter((q) => q.slug === slug).map((q) => {
-    const count = q.lessons.reduce((n, x) => n + x.quiz.length, 0);
+  const quizFor = (slug: string): Stop[] => topics.filter((q) => q.onMap && q.slug === slug).map((q) => {
+    const count = countFor(q.keys);
     return { id: `quiz:${slug}`, ids: [`quiz:${slug}`], kind: "quiz", area: q.area, title: `${t.kinds.quiz}: ${q.title[lang]}`, about: t.quizAbout(count), href: `/quiz/${slug}`, minutes: count };
   });
   return steps.map((step): Area => {

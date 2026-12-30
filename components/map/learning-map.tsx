@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { Icon } from "@/components/ui/icons";
 import { text, type Lang } from "@/lib/i18n";
-import { isDone, mainStops, sideTrails, type Area, type Stop } from "@/lib/map";
+import { isDone, mainStops, sideTrails, withReview, type Area, type Stop } from "@/lib/map";
 import { Baku } from "./baku";
 import { Path, Rows } from "./path";
 import { Scene, groundOf } from "./scenes";
@@ -28,9 +28,9 @@ function AreaLink({ slug, onGo, ...rest }: { slug: string; onGo: (slug: string) 
 
 type View = "path" | "all" | "list";
 
-export function LearningMap({ areas, spot, lang }: { areas: Area[]; spot?: string; lang: Lang }) {
+export function LearningMap({ areas, spot, waiting, lang }: { areas: Area[]; spot?: string; waiting: number; lang: Lang }) {
   const t = text[lang], m = t.map;
-  const { progress, track, setTrack, next } = useMap(areas, spot);
+  const { progress, track, setTrack, next, review } = useMap(areas, lang, spot, waiting);
   const asked = useSearchParams().get("area");
   const shown = areas.find((a) => a.slug === asked) ?? areas.find((a) => a.slug === next?.area) ?? areas.at(-1)!;
   const index = areas.indexOf(shown);
@@ -46,6 +46,7 @@ export function LearningMap({ areas, spot, lang }: { areas: Area[]; spot?: strin
     const stops = mainStops(area, track), done = stops.filter((s) => isDone(s, progress)).length;
     return { done, all: stops.length, complete: done === stops.length };
   };
+  const shownStops = (area: Area) => withReview(mainStops(area, track), area, areas, next, review);
   const here = count(shown);
   const isAway = !!next && (view !== "path" || next.area !== shown.slug || !seen);
 
@@ -133,7 +134,7 @@ export function LearningMap({ areas, spot, lang }: { areas: Area[]; spot?: strin
                 </div>
               </div>
             )}
-            <div className="mx-auto max-w-2xl px-2 py-4 sm:px-6"><Path stops={mainStops(shown, track)} {...shared} /></div>
+            <div className="mx-auto max-w-2xl px-2 py-4 sm:px-6"><Path stops={shownStops(shown)} {...shared} /></div>
             {here.complete && (
               <div className="flex items-center gap-5 px-5 pb-6 sm:px-7">
                 <Baku pose="happy" className="w-24" />
@@ -177,7 +178,7 @@ export function LearningMap({ areas, spot, lang }: { areas: Area[]; spot?: strin
                   <Icon name="down" />
                 </summary>
                 <div className="px-2 pb-4">
-                  <Rows stops={mainStops(area, track)} {...shared} />
+                  <Rows stops={shownStops(area)} {...shared} />
                   {sideTrails(area, track).map((trail) => <div key={trail.name}><h3 className="px-2 pb-1 pt-4 font-medium">{trail.name}</h3><Rows stops={trail.stops} {...shared} /></div>)}
                 </div>
               </details>

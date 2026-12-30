@@ -144,7 +144,7 @@ export default async function LessonPage({ params }: Props) {
 
       <section>
         <h2 className={`${h2} mb-8`}>{t.quiz}</h2>
-        <Quiz quiz={lesson.quiz} lang={lang} />
+        <Quiz quiz={lesson.quiz} lang={lang} slug={lesson.slug} />
         {!easy && (
         <div className="mt-10 flex flex-wrap items-center gap-4">
           <MarkDone slug={lesson.slug} lang={lang} />

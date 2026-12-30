@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
 import { lessons } from "@/content/lessons";
-import { buildMap, quizzes } from "@/content/map";
+import { buildMap } from "@/content/map";
 import { cases, realData } from "@/content/practice/cases";
 import { steps } from "@/content/roadmap/steps";
-import { FIRST_TRACK, isDone, mainStops, nextStop, sideTrails, type Stop, type Track } from "@/lib/map";
+import { FIRST_TRACK, isDone, mainStops, nextStop, sideTrails, withReview, type Stop, type Track } from "@/lib/map";
 
 const areas = buildMap("en");
 const everything = areas.flatMap((a) => [...mainStops(a, FIRST_TRACK), ...sideTrails(a, FIRST_TRACK).flatMap((t) => t.stops)]);
@@ -30,7 +30,6 @@ it("is complete in both languages", () => {
     expect(s.title + s.about).not.toMatch(/undefined|[—–]/);
     if (s.minutes !== undefined) expect(s.minutes, s.id).toBeGreaterThan(2);
   }
-  for (const q of quizzes) expect(q.lessons.length).toBeGreaterThan(1);
 });
 
 it("finds the next stop", () => {
@@ -52,4 +51,15 @@ it("finds the next stop", () => {
 it("follows the chosen track", () => {
   expect(walk(path("text"), "track:none", "check:none", ...steps.find((s) => s.slug === "features")!.tasks.map((_, i) => `features:${i}`))?.id).toBe("lesson:text-cleanup");
   expect(path("time").some((s) => s.id === "lesson:tfidf")).toBe(false);
+});
+
+it("puts the review stop just before the next one, and only while questions wait", () => {
+  const review = { id: "review", ids: ["review"], kind: "review", area: "validation", title: "", about: "" } as Stop;
+  const area = areas.find((a) => a.slug === "validation")!, next = area.path[3], stops = mainStops(area, "tables");
+  expect(withReview(stops, area, areas, next, undefined)).toBe(stops);
+  const shown = withReview(stops, area, areas, next, review);
+  expect(shown.indexOf(review)).toBe(3);
+  expect(shown[4]).toBe(next);
+  expect(withReview(mainStops(areas[0], "tables"), areas[0], areas, next, review)).not.toContain(review);
+  expect(withReview(stops, areas.at(-1)!, areas, undefined, review).at(-1)).toBe(review);
 });
