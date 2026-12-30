@@ -78,6 +78,21 @@ export const labs: Record<string, Lab> = {
   lightgbm: { type: "map", kind: "boosting", key: "leaves", label: l("num_leaves", "num_leaves"), values: [2, 3, 4, 6, 8, 12, 16, 31], start: 4, choices: [minLeaf, rates], fixed: { trees: 50, rate: 0.1 }, tries: [
     l("Set num_leaves to 31, the default. Is it too much for 160 rows?", "Atur num_leaves ke 31, nilai default. Apakah terlalu banyak untuk 160 baris?"),
     l("Which control rescues it best: fewer leaves or bigger leaves?", "Kontrol mana yang paling menolong: daun lebih sedikit atau lebih besar?")] },
+  embeddings: { type: "mini", tries: [
+    l("Stop after 20 rounds. Which towns have started to move together?", "Berhenti setelah 20 putaran. Kota mana yang mulai berkumpul?"),
+    l("Draw new rows. Does each kind always end up in the same corner?", "Ambil baris baru. Apakah tiap jenis selalu berakhir di sudut yang sama?")] },
+  tabm: { type: "mini", tries: [
+    l("Compare 1 and 16 members on five draws. How often does the group win, and by how much?", "Bandingkan 1 dan 16 anggota di lima undian. Seberapa sering kelompoknya menang, dan seberapa besar?"),
+    l("How many weights would 16 separate networks need?", "Berapa bobot yang dibutuhkan 16 jaringan terpisah?")] },
+  "ft-transformer": { type: "mini", tries: [
+    l("Add columns until the score falls. How many pairs does it look at by then?", "Tambah kolom sampai skornya turun. Berapa pasangan yang dilihatnya saat itu?"),
+    l("Give it 640 rows instead. Does the score come back?", "Beri 640 baris. Apakah skornya kembali?")] },
+  tabpfn: { type: "mini", tries: [
+    l("Give it only 2 rows. Which places stay undecided?", "Beri hanya 2 baris. Tempat mana yang tetap ragu?"),
+    l("Let it see only 3 made-up tables. Why does it fail even with 32 rows?", "Biarkan ia melihat 3 tabel buatan saja. Kenapa ia gagal meski ada 32 baris?")] },
+  tabnet: { type: "mini", tries: [
+    l("Make it less picky. How many columns does it open at the first look?", "Buat ia kurang pemilih. Berapa kolom yang dibuka di lihatan pertama?"),
+    l("Allow 6 looks. Does the score still rise?", "Izinkan 6 lihatan. Apakah skornya masih naik?")] },
   "word-vectors": { type: "mini", tries: [
     l("Read 20 sentences. Which words has it hardly met yet?", "Baca 20 kalimat. Kata mana yang hampir belum ditemuinya?"),
     l("Read 320. Does it also know that a train is not a taxi?", "Baca 320. Apakah ia juga tahu bahwa kereta bukan taksi?")] },

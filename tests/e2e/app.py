@@ -78,6 +78,12 @@ MISSIONS = {
     "cnn": [("pick", "Filter", "Level edges")],
     "augmentation": [("pick", "Digit", "6"), ("tick", "Turn upside down")],
     "spectrograms": [("slide", "Window", 1)],
+    "mlp": [("slide", "Epochs", 4)],
+    "embeddings": [("slide", "Rounds of learning", 4)],
+    "tabm": [("slide", "Members", 4)],
+    "ft-transformer": [("tick", "Let the columns talk in pairs")],
+    "tabpfn": [("slide", "Made-up tables it has seen", 5)],
+    "tabnet": [("slide", "Looks", 2)],
 }
 UNTESTED = {"umap", "tabnet", "tabpfn", "autogluon", "roberta", "deberta", "sentence-embeddings", "llm", "swin", "yolo", "whisper", "reinforcement-learning"}  # no recorded experiment
 os.makedirs(OUT, exist_ok=True)

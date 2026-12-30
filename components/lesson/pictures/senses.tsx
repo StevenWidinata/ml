@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { fixed, type Lang } from "@/lib/i18n";
 import { cut, drawn, halved, house, letter, level, longWindow, looks, oneWindow, rare, repaired, reviews, shortWindow, SIDE, slid, song, spellings, story, upright, voice, washed } from "@/lib/sim/see-senses";
-import { A, Arrow, B, Box, C, EDGE, INK, Mark, No, Say, say, SOFT, T, type Pictures, type Props } from "./kit";
+import { A, Arrow, B, Box, C, EDGE, Grid, INK, Mark, No, Say, say, SOFT, T, type Pictures, type Props } from "./kit";
 
 /** Breaks a text into lines that fit. */
 const lines = (text: string, room: number) => text.split(" ").reduce<string[]>((out, w) => { const last = out.at(-1); if (last !== undefined && (last + w).length < room) out[out.length - 1] = `${last} ${w}`; else out.push(w); return out; }, []);
@@ -114,8 +114,6 @@ function Wug({ step, lang }: Props) {
   );
 }
 
-/** One path per shade keeps a picture of many dots light. */
-const Grid = ({ values, wide, x, y, s, sy = s, signed }: { values: number[]; wide: number; x: number; y: number; s: number; sy?: number; signed?: boolean }) => { const top = Math.max(...values.map(Math.abs)) || 1, by = new Map<string, string>(); values.forEach((v, i) => { const k = Math.round((Math.abs(v) / top) * 6); if (!k) return; const key = `${signed && v < 0 ? B : A}/${k}`; by.set(key, `${by.get(key) ?? ""}M${(x + (i % wide) * s).toFixed(1)} ${(y + Math.floor(i / wide) * sy).toFixed(1)}h${s}v${sy}h${-s}Z`); }); return <><rect x={x} y={y} width={wide * s} height={(values.length / wide) * sy} fill="#fff" stroke={EDGE} strokeWidth="1.5" />{[...by].map(([k, d]) => <path key={k} d={d} fill={k.split("/")[0]} fillOpacity={+k.split("/")[1] / 6} />)}</>; };
 const edges = slid(upright), floors = slid(level), half = halved(floors);
 function Window({ step, lang }: Props) {
   const k = step === 3 ? level : upright, row = 5, col = 2;

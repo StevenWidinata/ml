@@ -16,6 +16,7 @@ const areas: [ComponentType<Props & { slug: string }>, string][] = [
   [dynamic(() => import("./pictures/ensembles")), "voting bagging blending hill-climbing stacking autogluon gaussian-process"],
   [dynamic(() => import("./pictures/time")), "lag-features exponential-smoothing arima prophet ranking matrix-factorisation graph-networks reinforcement-learning"],
   [dynamic(() => import("./pictures/senses")), "text-cleanup tfidf typos-and-slang truncation word-vectors cnn augmentation spectrograms"],
+  [dynamic(() => import("./pictures/nets")), "mlp embeddings tabm ft-transformer tabpfn tabnet"],
 ];
 const files = Object.fromEntries(areas.flatMap(([file, slugs]) => slugs.split(" ").map((s) => [s, file])));
 
