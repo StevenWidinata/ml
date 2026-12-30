@@ -56,12 +56,12 @@ async def right_login(b):
     await page.wait_for_timeout(500)
     await expect(page.get_by_label("Password", exact=True)).to_be_focused()
     await submit(page, "tester", "throwaway-pass")
-    await expect(page.get_by_role("heading", name="Learn how data science")).to_be_visible()
+    await expect(page.get_by_role("heading", name="Every dot is one row of data")).to_be_visible()
     cookie = [c for c in await page.context.cookies() if c["name"] == "ml_session"][0]
     assert cookie["httpOnly"] and cookie["secure"] and cookie["sameSite"] == "Lax"
     await page.screenshot(path=f"{OUT}/home.png")
     await page.get_by_role("button", name="Indonesia").click()
-    await expect(page.get_by_role("heading", name="Pelajari cara")).to_be_visible()
+    await expect(page.get_by_role("heading", name="Tiap titik adalah satu baris data")).to_be_visible()
     await page.get_by_role("button", name="Keluar").click()
     await page.wait_for_url("**/login")
     r = await page.context.request.get(BASE + "/", max_redirects=0)
@@ -130,7 +130,7 @@ async def phone(b):
     await page.screenshot(path=f"{OUT}/phone.png")
     assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     await submit(page, "tester", "throwaway-pass")
-    await expect(page.get_by_role("heading", name="Learn how data science")).to_be_visible()
+    await expect(page.get_by_role("heading", name="Every dot is one row of data")).to_be_visible()
     await page.screenshot(path=f"{OUT}/phone-home.png")
 
 

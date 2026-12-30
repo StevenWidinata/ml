@@ -10,15 +10,16 @@ const pct = (v: number) => `${Math.round(v * 100)}%`;
 /** How far apart the two files are: the share of rows that would have to move. */
 export const drift = (c: Column) => c.train.reduce((sum, v, i) => sum + Math.abs(v - c.test[i]), 0) / 2;
 
-/** What a column's charts tell you to do next. `average` is the mean of the target. */
-export function advice(c: Column, average: number, split: boolean): Localized[] {
+/** What a column's charts tell you to do next. `average` is the mean of the target, or null when the target is a name with more than two values. */
+export function advice(c: Column, average: number | null, split: boolean): Localized[] {
   const out: Localized[] = [];
-  const known = c.target.map((v, i) => ({ v, w: c.train[i], i })).filter((p): p is { v: number; w: number; i: number } => p.v !== null);
+  const known = average === null ? [] : c.target.map((v, i) => ({ v, w: c.train[i], i })).filter((p): p is { v: number; w: number; i: number } => p.v !== null);
   const moved = drift(c);
   if (split && moved > 0.1) out.push({ en: `Train and test disagree on ${pct(moved)} of the rows. Find out why before you use this column.`, id: `Train dan test berbeda di ${pct(moved)} baris. Cari alasannya sebelum memakai kolom ini.` });
   if (c.missing[0] > 0) {
-    const tells = c.empty !== null && Math.abs(c.empty / average - 1) > 0.25;
-    out.push(tells
+    if (average === null) out.push({ en: `${pct(c.missing[0])} is empty. Add a column that says it was empty, and test if that helps.`, id: `${pct(c.missing[0])} kosong. Tambah kolom yang menandai kekosongannya, lalu uji apakah itu membantu.` });
+    const tells = average !== null && c.empty !== null && Math.abs(c.empty / average - 1) > 0.25;
+    if (average !== null) out.push(tells
       ? { en: `${pct(c.missing[0])} is empty, and those rows have a clearly different target. Add a column that says it was empty.`, id: `${pct(c.missing[0])} kosong, dan target baris itu jelas berbeda. Tambah kolom yang menandai kekosongannya.` }
       : { en: `${pct(c.missing[0])} is empty, with an ordinary target. The median is enough for linear models, and boosted trees accept the gaps as they are.`, id: `${pct(c.missing[0])} kosong, dengan target yang biasa saja. Median cukup untuk model linear, dan boosting menerima sel kosong apa adanya.` });
   }
@@ -33,7 +34,8 @@ export function advice(c: Column, average: number, split: boolean): Localized[] 
     else out.push({ en: "Few values, so one-hot is fine.", id: "Nilainya sedikit, jadi one-hot sudah cukup." });
   }
   if (c.range && c.range[2] > 12 * Math.max(c.range[1], 1e-9) && c.range[1] > 0) out.push({ en: `The largest value, ${c.range[2]}, is far above the middle, ${c.range[1]}. Look at those rows. If they are real, a log helps linear models.`, id: `Nilai terbesar, ${decimal(c.range[2], "id")}, jauh di atas nilai tengah, ${decimal(c.range[1], "id")}. Periksa baris itu. Kalau memang nyata, log membantu model linear.` });
-  if (known.length > 2) {
+  if (average === null) out.push({ en: "The target has more than two names, so an average of it would mean nothing. Look at this column once for each name.", id: "Target punya lebih dari dua nama, jadi rata-ratanya tidak berarti. Lihat kolom ini sekali untuk tiap nama." });
+  if (average !== null && known.length > 2) {
     const total = known.reduce((s, p) => s + p.w, 0), mean = known.reduce((s, p) => s + p.w * p.v, 0) / total;
     const spread = Math.sqrt(known.reduce((s, p) => s + p.w * (p.v - mean) ** 2, 0) / total) / Math.abs(average);
     if (spread < 0.08) out.push({ en: "The target hardly changes along this column. It may still help together with another one.", id: "Target hampir tidak berubah sepanjang kolom ini. Ia mungkin tetap membantu bersama kolom lain." });

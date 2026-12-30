@@ -8,6 +8,7 @@ import { ChartNotes } from "@/components/practice/chart-notes";
 import { Explorer } from "@/components/practice/explorer";
 import { Gallery } from "@/components/practice/gallery";
 import { Submit } from "@/components/practice/submit";
+import { WhatNow } from "@/components/ui/what-now";
 import { findLesson } from "@/content/lessons";
 import { dataFiles, findCase, recorded, scriptScores } from "@/content/practice/cases";
 import { profiles } from "@/content/practice/profiles";
@@ -21,11 +22,13 @@ import { metrics } from "@/lib/score";
 type Props = { params: Promise<{ slug: string }> };
 const copy = {
   en: {
+    steps: ["Read what you must guess, then look at the charts below.", "Download the files and run the ready-made script. It writes your first guesses into a file.", "Send in that file here. Then try to beat your own [[score]]."],
     timed: "Do it against the clock", timedText: "Two hours, a day or a week, a limited number of submissions, and a leaderboard of real models to beat.",
     metric: "Scored by", split: "How to split", files: "Files", rows: "First rows", look: "Look before you model", charts: "Explore the data", starter: "A first submission", starterText: "Save it next to the files and run it. It prints a local score and writes submission.csv.", scored: (a: string, b: string) => `This file scores ${a} on the public rows and ${b} on the private ones.`,
     solution: "Worked solution", spoiler: "Open it after your own attempt. Every step was run and scored, and nothing was left out because it failed.", open: "Show the worked solution", step: "Step", local: "Local score", public: "Public", private: "Private", none: "none", chart: (name: string) => `${name} against the hidden private score`, full: "The complete script", next: "If your next competition looks like this", similar: "Past competitions like this one", first: "First-place solution", lessons: "Lessons to read first",
   },
   id: {
+    steps: ["Baca apa yang harus kamu tebak, lalu lihat grafik di bawah.", "Unduh filenya dan jalankan skrip yang sudah jadi. Skrip itu menulis tebakan pertamamu ke sebuah file.", "Kirim file itu di sini. Lalu coba kalahkan [[score|skormu]] sendiri."],
     timed: "Kerjakan dengan batas waktu", timedText: "Dua jam, sehari, atau seminggu, jumlah submission terbatas, dan papan peringkat berisi model sungguhan untuk dikalahkan.",
     metric: "Dinilai dengan", split: "Cara membagi", files: "File", rows: "Baris pertama", look: "Lihat dulu sebelum membuat model", charts: "Jelajahi datanya", starter: "Submission pertama", starterText: "Simpan di samping file data lalu jalankan. Ia mencetak skor lokal dan menulis submission.csv.", scored: (a: string, b: string) => `File ini mendapat ${a} di baris publik dan ${b} di baris privat.`,
     solution: "Solusi lengkap", spoiler: "Buka setelah kamu mencoba sendiri. Tiap langkah dijalankan dan dinilai, dan langkah yang gagal tetap ditampilkan.", open: "Tampilkan solusi lengkap", step: "Langkah", local: "Skor lokal", public: "Publik", private: "Privat", none: "tidak ada", chart: (name: string) => `${name} dibanding skor privat yang tersembunyi`, full: "Skrip lengkapnya", next: "Kalau kompetisi berikutnya mirip ini", similar: "Kompetisi lama yang mirip", first: "Solusi juara 1", lessons: "Materi untuk dibaca dulu",
@@ -67,6 +70,7 @@ export default async function CasePage({ params }: Props) {
           <dt className="mt-6 text-sm text-muted">{t.split}</dt>
           <dd className="mt-1 text-soft">{c.split[lang]}</dd>
         </dl>
+        <WhatNow steps={t.steps} lang={lang} className="lg:col-span-2" />
       </header>
 
       <section>

@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Word list" };
 export default async function GlossaryPage() {
   await requireSession();
   const lang = await getLang(), t = text[lang];
-  const pages: Record<string, string> = { "/lab": t.lab, "/practice": t.practice, "/practice/your-data": t.ownData, "/practice/data/wine": lang === "id" ? "Anggur" : "Wine", "/playbook/metrics": t.metricGuide, "/playbook/notebooks": t.notebooks, "/winners": t.winners };
+  const pages: Record<string, string> = { "/lab": t.lab, "/practice": t.practice, "/practice/your-data": t.ownData, "/practice/data/wine": lang === "id" ? "Tabel pertamamu" : "Your first table", "/playbook/metrics": t.metricGuide, "/playbook/notebooks": t.notebooks, "/winners": t.winners };
   const read = (ref?: string) => (!ref ? undefined : ref.startsWith("/") ? { href: ref, name: pages[ref.split("#")[0]] } : { href: `/learn/${ref}`, name: lessons.find((l) => l.slug === ref)!.name });
   const groups = wordGroups.map((g) => ({ title: g.title[lang], entries: g.entries.map((e) => ({ word: e.word[lang], meaning: e.meaning[lang], read: read(e.read) })).sort((a, b) => a.word.localeCompare(b.word, lang)) }));
   return (

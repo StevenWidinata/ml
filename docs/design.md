@@ -28,6 +28,10 @@ Important numbers are bold ink, not coloured, because colour means "press" or "c
 
 **Hidden stops.** The riddle is always in text and every place in the picture has a name, so it can be solved without seeing the picture. A wrong place costs nothing. A hidden stop never counts for the path, and the map only shows how many were found. Each game teaches one idea that the lessons of its area use, and what it shows is said in words at the end. Made-up numbers are called made up, and a winner's trick links to the winner's own report.
 
+**Words.** One thing has one name, in the story, the picture, the quiz and the word list. A word that is only an example stands in quotes: the word “not”.
+
+**The first tap.** The first stop after signing in needs no knowledge at all. Charts and terms wait under a closed part. An average of names, such as grower 0, 1 and 2, is never shown.
+
 **What do I do here?** Each section page has two or three steps that start with a verb. If a page needs more than three, it does too much.
 
 **Scenery.** Each place shows something true about its topic: the validation bridge has five spans with one kept aside, the trees split in two at every branch, three rivers join at ensembling. It uses pale natural colours, never the strong blue, orange, green or red that have a job.

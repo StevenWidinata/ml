@@ -24,6 +24,8 @@ export function Explorer({ profile, notes, lang, split }: { profile: Profile; no
   const [bin, setBin] = useState<number | null>(null);
   const c = profile.columns.find((x) => x.name === name)!;
   const binary = profile.target.kind === "classes" && profile.target.names!.length === 2;
+  // Grower 0, 1 and 2 are names. Their average would say nothing.
+  const many = profile.target.kind === "classes" && profile.target.names!.length > 2;
   const total = c.train.reduce((s, w, i) => s + (c.target[i] === null ? 0 : w), 0) || 1;
   const average = c.train.reduce((s, w, i) => s + w * (c.target[i] ?? 0), 0) / total;
   const top = Math.max(...c.train, ...c.test), most = Math.max(...c.target.map((v) => v ?? 0), average) * 1.08;
@@ -105,7 +107,7 @@ export function Explorer({ profile, notes, lang, split }: { profile: Profile; no
                   </span>
                 ))}
               </div>
-              {!none && c.target.some((v) => v !== null) && <><p className="mt-6 flex min-h-6 flex-wrap gap-x-5 text-sm text-muted">
+              {!none && !many && c.target.some((v) => v !== null) && <><p className="mt-6 flex min-h-6 flex-wrap gap-x-5 text-sm text-muted">
                 {binary ? t.rate : t.average}
                 <span className="tabular-nums">{t.overall} {short(average, lang)}</span>
                 {bin !== null && c.target[bin] !== null && <span className="tabular-nums text-ink">{short(c.target[bin]!, lang)}</span>}
@@ -124,12 +126,12 @@ export function Explorer({ profile, notes, lang, split }: { profile: Profile; no
             </div>
             <div className="sr-only"><table>
               <caption>{c.name}</caption>
-              <thead><tr><th>{c.name}</th><th>{alone ? t.all : t.train}</th>{!alone && <th>{t.test}</th>}{!none && <th>{t.average}</th>}</tr></thead>
-              <tbody>{c.bins.map((b, i) => <tr key={b}><th>{named(b)}</th><td>{c.train[i]}</td>{!alone && <td>{c.test[i]}</td>}{!none && <td>{c.target[i]}</td>}</tr>)}</tbody>
+              <thead><tr><th>{c.name}</th><th>{alone ? t.all : t.train}</th>{!alone && <th>{t.test}</th>}{!none && !many && <th>{t.average}</th>}</tr></thead>
+              <tbody>{c.bins.map((b, i) => <tr key={b}><th>{named(b)}</th><td>{c.train[i]}</td>{!alone && <td>{c.test[i]}</td>}{!none && !many && <td>{c.target[i]}</td>}</tr>)}</tbody>
             </table></div>
             <div className="mt-6 border-t border-hair pt-5" aria-live="polite">
               <p className="text-sm text-muted">{t.do}</p>
-              <ul className="mt-2 space-y-2 leading-7 text-soft">{(none ? spreadAdvice(c) : advice(c, average, split)).map((a) => <li key={a.en} className="max-w-[68ch]">{a[lang]}</li>)}</ul>
+              <ul className="mt-2 space-y-2 leading-7 text-soft">{(none ? spreadAdvice(c) : advice(c, many ? null : average, split)).map((a) => <li key={a.en} className="max-w-[68ch]">{a[lang]}</li>)}</ul>
             </div>
           </div>
         </div>

@@ -161,7 +161,7 @@ export const lookersSimple: Record<string, Simple> = {
       l("So Whisper writes piece by piece. For each one it looks at the sound picture, and at what it has already written.", "Jadi Whisper menulis sepotong demi sepotong. Untuk tiap potongan ia melihat gambar bunyinya, dan apa yang sudah ditulisnya."),
       l("That has a dark side. When nobody speaks, it may still write sentences. So cut out silence first.", "Itu ada sisi gelapnya. Saat tidak ada yang bicara, ia bisa tetap menulis kalimat. Jadi buang dulu bagian yang sunyi."),
     ],
-    mission: { text: l("Much [[noise]], and half of the words are wrong. Get above 90% without making the station quieter.", "Banyak [[noise]], dan sekitar separuh katanya salah. Capai di atas 90% tanpa membuat stasiunnya lebih sepi."), goal: { min: { score: 0.9, noise: 0.9 } },
+    mission: { text: l("Much [[noise]], and half of the words are wrong. Get above 90% without making the station quieter.", "Banyak [[noise]], dan banyak katanya salah. Capai di atas 90% tanpa membuat stasiunnya lebih sepi."), goal: { min: { score: 0.9, noise: 0.9 } },
       found: l("The ears stayed the same. Knowing the language made the difference.", "Telinganya tetap sama. Pengetahuan bahasanya yang membuat beda.") },
     check: [
       q(l("What does the network look at first?", "Apa yang dilihat jaringannya lebih dulu?"), [l("The sound as a picture", "Bunyi sebagai gambar"), l("The speaker's face", "Wajah pembicaranya"), l("A dictionary", "Kamus")], 0, l("What had time and pitch?", "Apa yang punya waktu dan nada?"), l("A spectrogram, as in the lesson about sound.", "Spektrogram, seperti di pelajaran tentang bunyi.")),

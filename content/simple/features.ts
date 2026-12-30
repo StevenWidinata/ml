@@ -60,7 +60,7 @@ export const featuresSimple: Record<string, Simple> = {
     },
     check: [
       q(l("Why does the average jump so far?", "Kenapa rata-ratanya melompat jauh?"), [l("It counts how far away each number is", "Karena menghitung seberapa jauh tiap angka"), l("There are too few children", "Anaknya terlalu sedikit"), l("Averages are always wrong", "Rata-rata selalu salah")], 0,
-        l("Share 1,350 cm between nine children. How much does each get?", "Bagi 1.350 cm untuk sembilan anak. Masing-masing dapat berapa?"), l("One huge number is shared out over everybody. The middle only asks who stands where.", "Satu angka raksasa dibagi rata ke semuanya. Nilai tengah hanya bertanya siapa berdiri di mana.")),
+        l("Share 1,350 cm between nine people. How much does each get?", "Bagi 1.350 cm untuk sembilan orang. Masing-masing dapat berapa?"), l("One huge number is shared out over everybody. The middle only asks who stands where.", "Satu angka raksasa dibagi rata ke semuanya. Nilai tengah hanya bertanya siapa berdiri di mana.")),
       q(l("A shop sold 5 times as much on one day. It was a holiday. What do you do?", "Sebuah toko menjual 5 kali lebih banyak pada satu hari. Hari itu hari libur. Apa yang kamu lakukan?"), [l("Delete the day", "Hapus harinya"), l("Divide it by five", "Bagi lima"), l("Keep it, and add a holiday column", "Simpan, dan tambah kolom hari libur")], 2,
         l("Did it really happen?", "Apakah itu benar-benar terjadi?"), l("It is true and it will happen again. A column that explains it is worth more than a tidy chart.", "Itu benar dan akan terjadi lagi. Kolom yang menjelaskannya lebih berharga daripada grafik yang rapi.")),
       q(l("What is the first thing to do with a strange number?", "Apa yang pertama dilakukan pada angka yang aneh?"), [l("Delete it", "Hapus"), l("Ask how it got there", "Tanya bagaimana bisa ada di situ"), l("Hide it from the model", "Sembunyikan dari model")], 1,
@@ -144,7 +144,7 @@ export const featuresSimple: Record<string, Simple> = {
   encoding: {
     question: l("Is a cherry three times an apple?", "Apakah ceri itu tiga kali apel?"),
     story: [
-      l("A fruit seller wants a computer to guess prices. But a computer cannot calculate with the word apple.", "Penjual buah ingin komputer menebak harga. Tapi komputer tidak bisa menghitung dengan kata apel."),
+      l("A fruit seller wants a computer to guess prices. But a computer cannot calculate with the word “apple”.", "Penjual buah ingin komputer menebak harga. Tapi komputer tidak bisa menghitung dengan kata “apel”."),
       l("Easy, says a friend. Give them numbers. Apple is 1, banana is 2, cherry is 3.", "Gampang, kata seorang teman. Beri angka saja. Apel 1, pisang 2, ceri 3."),
       l("It works at once. And it quietly tells the computer something silly.", "Langsung bisa dipakai. Dan diam-diam memberi tahu komputer sesuatu yang konyol."),
     ],
@@ -298,7 +298,7 @@ export const featuresSimple: Record<string, Simple> = {
     },
     check: [
       q(l("Why did some signs look perfect?", "Kenapa beberapa tanda tampak sempurna?"), [l("They knew the team", "Mereka kenal timnya"), l("We tried so many that luck had to hit", "Kita mencoba begitu banyak sampai pasti ada yang beruntung"), l("Socks matter", "Kaus kaki itu penting")], 1,
-        l("How many signs did we test?", "Berapa tanda yang kita uji?"), l("Throw enough coins and somebody gets six heads in a row.", "Lempar cukup banyak koin, dan pasti ada yang dapat enam kepala berturut-turut.")),
+        l("How many signs did we test?", "Berapa tanda yang kita uji?"), l("Throw enough coins and somebody gets six heads in a row.", "Lempar cukup banyak koin, dan pasti ada yang dapat enam gambar berturut-turut.")),
       q(l("How do you find out if a chosen column is real?", "Bagaimana tahu apakah kolom yang dipilih itu nyata?"), [l("Test it on rows that did not help choose it", "Uji di baris yang tidak ikut memilihnya"), l("Look at it for longer", "Lihat lebih lama"), l("Ask how it feels", "Tanya perasaanmu")], 0,
         l("What happened in the next six matches?", "Apa yang terjadi di enam pertandingan berikutnya?"), l("Luck does not repeat itself. A real column does.", "Keberuntungan tidak berulang. Kolom yang nyata berulang.")),
       q(l("When do you choose the columns?", "Kapan kamu memilih kolomnya?"), [l("Once, before making folds", "Sekali, sebelum membuat fold"), l("After the contest", "Setelah kompetisi"), l("Again inside each fold", "Lagi di dalam tiap fold")], 2,

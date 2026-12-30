@@ -127,8 +127,8 @@ export const labs: Record<string, Lab> = {
     l("Give it only 2 rows. Which places stay undecided?", "Beri hanya 2 baris. Tempat mana yang tetap ragu?"),
     l("Let it see only 3 made-up tables. Why does it fail even with 32 rows?", "Biarkan ia melihat 3 tabel buatan saja. Kenapa ia gagal meski ada 32 baris?")] },
   tabnet: { type: "mini", tries: [
-    l("Make it less picky. How many columns does it open at the first look?", "Buat ia kurang pemilih. Berapa kolom yang dibuka di lihatan pertama?"),
-    l("Allow 6 looks. Does the score still rise?", "Izinkan 6 lihatan. Apakah skornya masih naik?")] },
+    l("Make it less picky. How many columns does it open at the first look?", "Buat ia kurang pemilih. Berapa kolom yang dibuka di lirikan pertama?"),
+    l("Allow 6 looks. Does the score still rise?", "Izinkan 6 lirikan. Apakah skornya masih naik?")] },
   "word-vectors": { type: "mini", tries: [
     l("Read 20 sentences. Which words has it hardly met yet?", "Baca 20 kalimat. Kata mana yang hampir belum ditemuinya?"),
     l("Read 320. Does it also know that a train is not a taxi?", "Baca 320. Apakah ia juga tahu bahwa kereta bukan taksi?")] },

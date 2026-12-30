@@ -709,6 +709,33 @@ async def main():
                 await page.screenshot(path=f"{OUT}/phone{re.sub(r'[/?=]', '-', path)}.png", full_page=True)
                 assert not page.problems, page.problems
 
+        async def first_table():
+            page = await tab("/")
+            await page.get_by_role("link", name="Start").first.click()
+            await expect(page.get_by_role("heading", name="Your first table")).to_be_visible()
+            ask = page.locator("main h2").first
+            await page.get_by_role("button", name="Bottle 3").click()
+            await page.get_by_role("button", name="Next step").click()
+            await expect(ask).to_be_focused()
+            await page.get_by_role("button", name="Alcohol").click()
+            await expect(page.get_by_text("Not quite.")).to_be_visible()
+            await page.get_by_role("button", name="Colour").press("Enter")
+            await page.get_by_role("button", name="Next step").click()
+            await page.get_by_role("button", name="Grower").click()
+            await page.get_by_role("button", name="Next step").click()
+            await page.get_by_role("button", name="Grower B").click()
+            await page.get_by_role("button", name="Finish").click()
+            await expect(page.get_by_text("all 55 bottles")).to_be_visible()
+            assert "stop:/practice/data/wine" in await page.evaluate("localStorage.getItem('ml:progress')")
+            await page.get_by_role("link", name="Next: What a score measures").click()
+            await page.wait_for_url("**/playbook/metrics")
+            assert not page.problems, page.problems
+            page = await tab("/practice/data/wine")
+            await page.locator("#deeper > summary").click()
+            await expect(page.get_by_text("more than two names")).to_be_visible()
+            await expect(page.get_by_text("Average target in each range")).to_have_count(0)
+            assert not page.problems, page.problems
+
         async def indonesian():
             page = await tab("/learn/knn")
             await page.get_by_role("button", name="Indonesia").click()
@@ -723,7 +750,7 @@ async def main():
             "3d story": lambda: story("story"),
             "3d story, phone, reduced motion": lambda: story("pstory", viewport={"width": 390, "height": 844}, reduced_motion="reduce"),
             "roadmap, saved progress, search": lambda: roadmap(),
-            "quiz": lambda: quiz(), "hidden stops": lambda: secrets(), "word list": lambda: words(),
+            "first table": lambda: first_table(), "quiz": lambda: quiz(), "hidden stops": lambda: secrets(), "word list": lambda: words(),
             "winners": lambda: winners(),
             "lesson": lambda: lesson(),
             "easy lessons": lambda: easy(),

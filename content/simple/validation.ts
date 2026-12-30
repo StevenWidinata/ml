@@ -213,7 +213,7 @@ export const validationSimple: Record<string, Simple> = {
   "nested-validation": {
     question: l("Can somebody in class really predict a coin?", "Apakah ada anak di kelas yang benar-benar bisa menebak koin?"),
     story: [
-      both(() => `Your teacher flips a coin ${flips} times. Before each flip, eight pupils write down heads or tails.`, () => `Gurumu melempar koin ${flips} kali. Sebelum tiap lemparan, delapan murid menulis kepala atau ekor.`),
+      both(() => `Your teacher flips a coin ${flips} times. Before each flip, eight pupils write down heads or tails.`, () => `Gurumu melempar koin ${flips} kali. Sebelum tiap lemparan, delapan murid menulis gambar atau angka.`),
       l("One pupil is right far more often than the others. Everybody cheers.", "Satu murid benar jauh lebih sering dari yang lain. Semua bersorak."),
       l("Is that a talent, or did somebody have to be the luckiest?", "Apakah itu bakat, atau memang harus ada yang paling beruntung?"),
     ],

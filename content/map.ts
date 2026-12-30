@@ -11,6 +11,7 @@ const l = (en: string, id: string): Localized => ({ en, id });
 
 /** Pages of this site that are stops too. */
 const pages: Record<string, { kind: "practice" | "tool"; title: Localized; about: Localized }> = {
+  "/practice/data/wine": { kind: "practice", title: l("Your first table", "Tabel pertamamu"), about: l("Seven bottles and one riddle. Find out what a row and a column are, then make your first guess.", "Tujuh botol dan satu teka-teki. Cari tahu apa itu baris dan kolom, lalu buat tebakan pertamamu.") },
   "/playbook/metrics": { kind: "tool", title: l("What a score measures", "Apa yang diukur skor"), about: l("See what each metric rewards, and try it on a few rows.", "Lihat apa yang dihargai tiap metrik, lalu coba di beberapa baris.") },
   "/lab/cleaning": { kind: "tool", title: l("Cleaning desk", "Meja pembersihan"), about: l("Clean a messy text or table, one step at a time.", "Bersihkan teks atau tabel yang berantakan, satu langkah per kali.") },
   "/lab": { kind: "tool", title: l("Experiment lab", "Lab eksperimen"), about: l("Repeat one training run with new seeds, and see how much of a gain is luck.", "Ulangi satu pelatihan dengan seed baru, dan lihat seberapa banyak kenaikan yang hanya keberuntungan.") },

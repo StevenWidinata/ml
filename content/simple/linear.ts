@@ -46,7 +46,7 @@ export const linearSimple: Record<string, Simple> = {
   },
 
   "logistic-regression": {
-    question: l("Will this penalty kick go in?", "Apakah tendangan ini akan gol?"),
+    question: l("Will this kick go in?", "Apakah tendangan ini akan gol?"),
     story: [
       l("Your class plays a game: kick the ball at the goal from any distance you like. From close by it is easy. From far away you mostly miss.", "Kelasmu main tendang bola ke gawang dari jarak bebas. Dari dekat gampang. Dari jauh lebih sering meleset."),
       l("This time the answer is not a number of cups. It is yes or no: goal or miss.", "Kali ini jawabannya bukan jumlah gelas. Jawabannya ya atau tidak: gol atau meleset."),
