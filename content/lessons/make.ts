@@ -10,16 +10,18 @@ import type { Lesson, Role, Source } from "./types";
 export { l } from "./labs";
 type Sweep = { type: string; x?: number[]; series?: Record<string, number[]>; rows?: Record<string, { mean: number }> };
 const all = { ...sweeps, ...unsupervised, ...neural, ...signals, ...prep } as unknown as Record<string, Sweep>;
+/** Stands for the decimal point until the language is known: a point in English, a comma in Indonesian. */
+export const POINT = "\u2024";
 /** One number from the recorded experiments, so the text can never disagree with the chart. */
 export function num(key: string, name: string, x?: number, digits = 3) {
   const s = all[key];
   const value = x === undefined ? s.rows![name].mean : s.series![name][s.x!.indexOf(x)];
   if (value === undefined) throw new Error(`no result ${key} ${name} ${x}`);
-  return value.toFixed(digits);
+  return value.toFixed(digits).replace(".", POINT);
 }
 
 type Pair = [en: string, id: string];
-const both = ([en, id]: Pair): Localized => ({ en, id });
+const both = ([en, id]: Pair): Localized => ({ en: en.replaceAll(POINT, "."), id: id.replaceAll(POINT, ",") });
 type Short = {
   slug: string; name: string; /** Day the text was checked against its sources. */ checked?: string; headline: Pair; idea: Pair[]; roles: Role[]; verdict: Pair;
   /** Winner ids from the research, or a key in `sources`. */

@@ -2,7 +2,7 @@
 
 import { LineChart } from "@/components/charts/line-chart";
 import type { Case } from "@/content/practice/cases";
-import type { Lang } from "@/lib/i18n";
+import { fixed, type Lang } from "@/lib/i18n";
 import { scale } from "@/lib/scale";
 
 export type ChartData = Record<string, { x: (string | number)[]; series: Record<string, (number | null)[]> }>;
@@ -16,7 +16,7 @@ export function ChartNotes({ charts, data, lang }: { charts: NonNullable<Case["c
         const { x, series } = data[c.key], names = Object.keys(c.names), values = names.flatMap((n) => series[n].map((v) => v ?? 0));
         const { range, ticks } = scale([0, ...values]);
         const bars = x.length <= 8 && typeof x[0] === "string";
-        const show = (v: number) => (c.percent ? `${Math.round(v * 100)}%` : v >= 100 ? v.toFixed(0) : v.toFixed(2));
+        const show = (v: number) => (c.percent ? `${Math.round(v * 100)}%` : v >= 100 ? fixed(v, 0, lang) : fixed(v, 2, lang));
         return (
           <div key={c.key} className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-14">
             <div className="leading-7">
@@ -40,7 +40,7 @@ export function ChartNotes({ charts, data, lang }: { charts: NonNullable<Case["c
                   <p className="mt-4 text-sm text-muted">{names.length > 1 ? c.x[lang] : `${c.x[lang]}: ${c.names[names[0]][lang].toLowerCase()}`}</p>
                 </figure>
               ) : (
-                <LineChart x={x} even percent={!!c.percent} range={range} ticks={ticks} xLabel={c.x[lang]} yLabel={c.title[lang]} series={names.map((n, i) => ({ name: c.names[n][lang], color: COLORS[i], values: series[n].map((v) => v ?? 0), dashed: i > 0 }))} />
+                <LineChart lang={lang} x={x} even percent={!!c.percent} range={range} ticks={ticks} xLabel={c.x[lang]} yLabel={c.title[lang]} series={names.map((n, i) => ({ name: c.names[n][lang], color: COLORS[i], values: series[n].map((v) => v ?? 0), dashed: i > 0 }))} />
               )}
             </div>
           </div>

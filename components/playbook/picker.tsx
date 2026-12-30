@@ -30,11 +30,11 @@ export function Picker({ lang, evidence, names, cases }: { lang: Lang; evidence:
         <div aria-live="polite">
           {([[t.first, plan.first], [t.main, plan.main], [t.partner, plan.partner], [t.split, plan.split]] as const).map(([title, m], i) => (
             <div key={title} className={`grid gap-1 border-hair py-6 leading-7 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-8 ${i ? "border-t" : "pt-0"}`}>
-              <h3 className="text-muted">{title}</h3>
+              <h2 className="text-muted">{title}</h2>
               <div><Link href={`/learn/${m.slug}`} className={`font-medium ${i === 1 ? "text-3xl leading-tight" : "text-xl"} ${link}`}>{names[m.slug]}</Link><p className="mt-1 max-w-[58ch] text-soft">{m.why[lang]}</p></div>
             </div>
           ))}
-          {plan.careful.length > 0 && <div className="grid gap-1 border-t border-hair py-6 leading-7 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-8"><h3 className="text-muted">{t.careful}</h3><ul className="max-w-[58ch] space-y-3 text-soft">{plan.careful.map((c) => <li key={c.en}>{c[lang]}</li>)}</ul></div>}
+          {plan.careful.length > 0 && <div className="grid gap-1 border-t border-hair py-6 leading-7 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-8"><h2 className="text-muted">{t.careful}</h2><ul className="max-w-[58ch] space-y-3 text-soft">{plan.careful.map((c) => <li key={c.en}>{c[lang]}</li>)}</ul></div>}
           <p className="flex flex-wrap gap-x-8 gap-y-2 border-t border-hair py-6 text-muted">
             <span>{t.practise}: <Link href={`/practice/${plan.practice}`} className={link}>{cases[plan.practice]}</Link></span>
             {plan.notebook && <span>{t.notebook}: <Link href={`/playbook/notebooks#${plan.notebook}`} className={link}>{names[`notebook:${plan.notebook}`]}</Link></span>}

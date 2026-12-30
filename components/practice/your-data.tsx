@@ -4,14 +4,14 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CopyCode } from "@/components/lesson/parts";
 import { Pick } from "@/components/sim/lab-ui";
-import type { Lang } from "@/lib/i18n";
+import { fixed, type Lang } from "@/lib/i18n";
 import { describeAll, guessTarget, parse, readGoal, review, script, spearman, toColumn, type Advice, type Goal, type Info, type Starter, type Table, type Warning } from "@/lib/table";
 import { Explorer, type Profile } from "./explorer";
 
 const BYTES = 60_000_000, ROWS = 50_000, COLUMNS = 80;
 type File1 = { name: string; table: Table; cols: Info[]; cut: boolean };
 type Data = { train: File1; test?: File1 };
-const pct = (v: number) => `${(v * 100).toFixed(v < 0.1 ? 1 : 0)}%`, list = (v: string[]) => (v.length > 5 ? `${v.slice(0, 5).join(", ")} +${v.length - 5}` : v.join(", "));
+const pct = (v: number, lang: Lang) => `${fixed(v * 100, v < 0.1 ? 1 : 0, lang)}%`, list = (v: string[]) => (v.length > 5 ? `${v.slice(0, 5).join(", ")} +${v.length - 5}` : v.join(", "));
 const copy = {
   en: {
     train: "Training file", test: "Test file, if there is one", testNote: "With it, the site can prove which split is right.", example: "Try it with the tremor case", reading: "Reading the file", target: "What do you want to predict?", none: "Nothing, only explore", rows: (r: number, c: number) => `${r.toLocaleString("en")} rows, ${c} columns`, cut: `Only the first ${ROWS.toLocaleString("en")} rows were read, to keep the page fast.`, wide: `Charts cover the first ${COLUMNS} columns.`,
@@ -36,11 +36,11 @@ function splitText(s: Advice, lang: Lang): { title: string; text: string; lesson
 function warningText(w: Warning, lang: Lang): string {
   const t = (en: string, id: string) => (lang === "en" ? en : id);
   switch (w.code) {
-    case "leak": return t(`${w.column} alone nearly gives the answer away (${w.strength.toFixed(3)}). Ask when its value is written down. If that is after the event, drop it.`, `${w.column} sendirian hampir membocorkan jawabannya (${w.strength.toFixed(3)}). Tanyakan kapan nilainya dicatat. Kalau setelah kejadian, buang.`);
+    case "leak": return t(`${w.column} alone nearly gives the answer away (${fixed(w.strength, 3, lang)}). Ask when its value is written down. If that is after the event, drop it.`, `${w.column} sendirian hampir membocorkan jawabannya (${fixed(w.strength, 3, lang)}). Tanyakan kapan nilainya dicatat. Kalau setelah kejadian, buang.`);
     case "only-train": return t(`Not in the test file: ${list(w.columns)}. You cannot use what you will not have.`, `Tidak ada di file test: ${list(w.columns)}. Kamu tidak bisa memakai yang tidak akan kamu punya.`);
     case "constant": return t(`One value everywhere: ${list(w.columns)}. Drop.`, `Satu nilai di mana-mana: ${list(w.columns)}. Buang.`);
     case "copies": return t(`${w.count} rows repeat an earlier row. Keep copies in the same fold, or your score is too good.`, `${w.count} baris mengulang baris sebelumnya. Jaga salinan di fold yang sama, atau skormu terlalu bagus.`);
-    case "rare": return t(`The smaller class is only ${pct(w.share)} of the rows. Accuracy will look great and mean nothing. Score with average precision or AUC.`, `Kelas yang lebih kecil hanya ${pct(w.share)} baris. Akurasi akan terlihat bagus tanpa arti. Nilai dengan average precision atau AUC.`);
+    case "rare": return t(`The smaller class is only ${pct(w.share, lang)} of the rows. Accuracy will look great and mean nothing. Score with average precision or AUC.`, `Kelas yang lebih kecil hanya ${pct(w.share, lang)} baris. Akurasi akan terlihat bagus tanpa arti. Nilai dengan average precision atau AUC.`);
     case "odd-rows": return t(`${w.count} rows have too many or too few cells. Look for a stray separator or an open quote.`, `${w.count} baris punya terlalu banyak atau terlalu sedikit sel. Cari pemisah nyasar atau tanda kutip yang terbuka.`);
     case "id": return t(`A different value in every row: ${list(w.columns)}. Leave out of the model.`, `Nilai berbeda di tiap baris: ${list(w.columns)}. Jangan masukkan ke model.`);
     case "odd-empty": return t(`Empty cells are written as ${w.tokens.map((x) => `"${x}"`).join(", ")}. Name these in read_csv, or a number column turns into text.`, `Sel kosong ditulis sebagai ${w.tokens.map((x) => `"${x}"`).join(", ")}. Sebutkan di read_csv, atau kolom angka berubah menjadi teks.`);

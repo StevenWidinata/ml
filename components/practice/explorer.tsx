@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { advice, spreadAdvice, type Column } from "@/lib/advice";
-import type { Lang, Localized } from "@/lib/i18n";
+import { decimal, fixed, type Lang, type Localized } from "@/lib/i18n";
 
 export type Profile = {
   rows: number[];
@@ -15,7 +15,7 @@ const copy = {
   id: { target: "Target", columns: "Kolom", pick: "Pilih kolom", train: "Train", test: "Test", share: "Porsi baris", average: "Rata-rata target di tiap rentang", rate: "Porsi kelas positif di tiap rentang", overall: "rata-rata", raw: "Apa adanya", log: "Setelah log", rows: "baris", from: "dari", to: "sampai", do: "Langkah berikutnya menurut grafik ini", together: "Kolom yang bergerak bersama", togetherText: "Korelasi peringkat. Kuning berarti searah, biru berarti berlawanan. Pasangan mendekati 1 membawa informasi yang sama dua kali.", missing: "kosong", balance: "Porsi tiap kelas", half: "Kedua file di sini adalah satu pembagian acak, dibuat untuk grafik ini.", none: "Tidak ada. Tidak ada yang memberi label pada baris ini, jadi grafik hanya menunjukkan sebaran tiap kolom.", all: "Semua baris" },
 };
 const button = "min-h-11 cursor-pointer rounded-lg px-3 text-sm transition-colors";
-const short = (v: number) => (Math.abs(v) >= 1000 ? `${Math.round(v / 1000)}k` : Math.abs(v) >= 10 ? v.toFixed(0) : v.toFixed(Math.abs(v) < 0.1 ? 3 : 2));
+const short = (v: number, lang: Lang) => (Math.abs(v) >= 1000 ? `${Math.round(v / 1000)}k` : Math.abs(v) >= 10 ? v.toFixed(0) : fixed(v, Math.abs(v) < 0.1 ? 3 : 2, lang));
 
 export function Explorer({ profile, notes, lang, split }: { profile: Profile; notes: Record<string, Localized>; lang: Lang; split: boolean }) {
   const t = copy[lang];
@@ -31,7 +31,7 @@ export function Explorer({ profile, notes, lang, split }: { profile: Profile; no
   const least = Math.min(0, ...c.target.map((v) => v ?? 0));
   const histogram = log ? profile.target.log : profile.target.raw;
   const ends = log ? profile.target.logRange : profile.target.rawRange;
-  const every = Math.ceil(c.bins.length / 6);
+  const every = Math.ceil(c.bins.length / 6), named = (b: string) => (c.range ? decimal(b, lang) : b);
   const columns = { gridTemplateColumns: `repeat(${c.bins.length}, minmax(0, 1fr))` };
   const names = profile.correlation.names;
 
@@ -60,7 +60,7 @@ export function Explorer({ profile, notes, lang, split }: { profile: Profile; no
                 <div key={n} className="mt-3 grid grid-cols-[minmax(2rem,auto)_minmax(0,1fr)_4rem] items-center gap-3 text-sm tabular-nums">
                   <span className="max-w-32 truncate text-soft">{n}</span>
                   <span className="h-5"><span className="block h-full rounded-r-[4px] bg-one" style={{ width: `max(2px, ${profile.target.share![i] * 100}%)` }} /></span>
-                  <span className="text-right">{(profile.target.share![i] * 100).toFixed(1)}%</span>
+                  <span className="text-right">{fixed(profile.target.share![i] * 100, 1, lang)}%</span>
                 </div>
               ))}
             </>
@@ -93,9 +93,9 @@ export function Explorer({ profile, notes, lang, split }: { profile: Profile; no
             <div className="mt-5 flex min-h-6 flex-wrap gap-x-5 gap-y-1 text-sm text-soft">
               <span className="text-muted">{t.share}</span>
               {(alone ? [[t.all, c.train, "bg-one"] as const] : ([[t.train, c.train, "bg-one"], [t.test, c.test, "bg-zero"]] as const)).map(([n, v, color]) => (
-                <span key={n} className="flex items-center gap-2"><span className={`size-3 rounded-[3px] ${color}`} />{n}{bin !== null && <span className="tabular-nums text-paper">{(v[bin] * 100).toFixed(1)}%</span>}</span>
+                <span key={n} className="flex items-center gap-2"><span className={`size-3 rounded-[3px] ${color}`} />{n}{bin !== null && <span className="tabular-nums text-paper">{fixed(v[bin] * 100, 1, lang)}%</span>}</span>
               ))}
-              {bin !== null && <span className="tabular-nums text-muted">{c.name}: {c.bins[bin]}</span>}
+              {bin !== null && <span className="tabular-nums text-muted">{c.name}: {named(c.bins[bin])}</span>}
             </div>
             <div onPointerLeave={() => setBin(null)}>
               <div className="mt-3 grid h-32 items-end gap-0.5 border-b border-hair" style={columns}>
@@ -108,8 +108,8 @@ export function Explorer({ profile, notes, lang, split }: { profile: Profile; no
               </div>
               {!none && c.target.some((v) => v !== null) && <><p className="mt-6 flex min-h-6 flex-wrap gap-x-5 text-sm text-muted">
                 {binary ? t.rate : t.average}
-                <span className="tabular-nums">{t.overall} {short(average)}</span>
-                {bin !== null && c.target[bin] !== null && <span className="tabular-nums text-paper">{short(c.target[bin]!)}</span>}
+                <span className="tabular-nums">{t.overall} {short(average, lang)}</span>
+                {bin !== null && c.target[bin] !== null && <span className="tabular-nums text-paper">{short(c.target[bin]!, lang)}</span>}
               </p>
               <div className="relative mt-3 grid h-28 gap-0.5" style={columns}>
                 <span className="absolute inset-x-0 h-px bg-muted/60" style={{ bottom: `${((average - least) / (most - least)) * 100}%` }} />
@@ -120,13 +120,13 @@ export function Explorer({ profile, notes, lang, split }: { profile: Profile; no
                 ))}
               </div></>}
               <div className="mt-2 grid gap-0.5 text-xs tabular-nums text-muted" style={columns} aria-hidden="true">
-                {c.bins.map((b, i) => <span key={b} className="overflow-visible whitespace-nowrap text-center">{i % every === 0 && b}</span>)}
+                {c.bins.map((b, i) => <span key={b} className="overflow-visible whitespace-nowrap text-center">{i % every === 0 && named(b)}</span>)}
               </div>
             </div>
             <div className="sr-only"><table>
               <caption>{c.name}</caption>
               <thead><tr><th>{c.name}</th><th>{alone ? t.all : t.train}</th>{!alone && <th>{t.test}</th>}{!none && <th>{t.average}</th>}</tr></thead>
-              <tbody>{c.bins.map((b, i) => <tr key={b}><th>{b}</th><td>{c.train[i]}</td>{!alone && <td>{c.test[i]}</td>}{!none && <td>{c.target[i]}</td>}</tr>)}</tbody>
+              <tbody>{c.bins.map((b, i) => <tr key={b}><th>{named(b)}</th><td>{c.train[i]}</td>{!alone && <td>{c.test[i]}</td>}{!none && <td>{c.target[i]}</td>}</tr>)}</tbody>
             </table></div>
             <div className="mt-6 border-t border-hair pt-5" aria-live="polite">
               <p className="text-sm text-muted">{t.do}</p>
@@ -149,7 +149,7 @@ export function Explorer({ profile, notes, lang, split }: { profile: Profile; no
                 <tr key={n}>
                   <th scope="row" className="whitespace-nowrap pr-2 text-right font-normal text-muted">{n}</th>
                   {profile.correlation.values[i].map((v, j) => (
-                    <td key={j} className={`h-9 rounded-[3px] text-center ${Math.abs(v) > 0.55 ? "text-room" : "text-soft"}`} style={{ background: i === j ? "transparent" : `color-mix(in oklab, var(--color-${v < 0 ? "zero" : "one"}) ${Math.round(Math.abs(v) * 100)}%, #2a241d)` }}>{i === j ? "" : v.toFixed(2).replace("0.", ".")}</td>
+                    <td key={j} className={`h-9 rounded-[3px] text-center text-paper`} style={{ background: i === j ? "transparent" : `color-mix(in oklab, var(--color-${v < 0 ? "zero" : "one"}) ${Math.round(Math.abs(v) * 55)}%, #2a241d)` }}>{i === j ? "" : fixed(v, 2, lang).replace(/0([.,])/, "$1")}</td>
                   ))}
                 </tr>
               ))}

@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import type { Lang } from "@/lib/i18n";
+import { useDeferredValue, useMemo, useState } from "react";
+import { fixed, type Lang } from "@/lib/i18n";
 import { leaks, manyTries, nearDays, shakeUp, spread, strangers, twoFiles, wander, type Leak } from "@/lib/sim/prep";
 import { Facts } from "./image-labs";
 import { LabFrame, ONE, Pick, Slider, ZERO } from "./lab-ui";
@@ -26,8 +26,8 @@ const mix = (i: number, folds: number) => ((i * 7919 + 13) % 101) % folds;
 
 export function FoldLab({ lab, lang }: LabProps) {
   const t = say(lang), [folds, setFolds] = useState(5), [rows, setRows] = useState(100), [seed, setSeed] = useState(1);
-  const r = useMemo(() => spread(rows, seed), [rows, seed]);
-  const off = (j: number) => r.reduce((s, d) => s + Math.abs(d[j] - d[2]), 0) / r.length, low = Math.min(0.4, ...r.flat()), points = (n: number) => `${(n * 100).toFixed(1)}`;
+  const drawnRows = useDeferredValue(rows), drawnSeed = useDeferredValue(seed), r = useMemo(() => spread(drawnRows, drawnSeed), [drawnRows, drawnSeed]);
+  const off = (j: number) => r.reduce((s, d) => s + Math.abs(d[j] - d[2]), 0) / r.length, low = Math.min(0.4, ...r.flat()), points = (n: number) => `${fixed(n * 100, 1, lang)}`;
   return (
     <LabFrame lang={lang} intro={t("Above: who is graded when. Below: 24 small training sets were drawn. Each dot is the accuracy one of them reports.", "Atas: siapa yang dinilai dan kapan. Bawah: 24 data latih kecil diundi. Tiap titik adalah akurasi yang dilaporkan salah satunya.")} tries={lab.tries}
       picture={<><Folds lang={lang} rows={Array.from({ length: folds }, (_, f) => Array.from({ length: 40 }, (_, i) => (i % folds === f ? "test" : "train")))} />
@@ -63,7 +63,7 @@ export function TimeLab({ lab, lang }: LabProps) {
         <Key items={[[ONE, t("Graded", "Dinilai")], [ZERO, t("Known", "Diketahui")], [SAND, t("Hidden month", "Bulan tersembunyi"), "ring"]]} /></>}
       controls={<><div className={grid}><Slider id="lab-wander" label={t("How fast the level wanders", "Seberapa cepat levelnya bergeser")} shown={t(`${WANDER[at]} per day`, `${WANDER[at]} per hari`)} min={0} max={WANDER.length - 1} value={at} onChange={setAt} />
         <div className="col-span-2 grid"><Pick label={t("Your test", "Ujianmu")} value={how} options={[{ value: "random", label: t("Random days", "Hari acak") }, { value: "past", label: t("The last 28 known days", "28 hari terakhir yang diketahui") }]} onChange={setHow} /></div></div>
-        <div className="mt-6"><Gap lang={lang} values={WANDER} at={at} run={nearDays} format={(x) => x.toFixed(1)} xLabel={t("How fast the level wanders", "Seberapa cepat levelnya bergeser")} yLabel={t("Typical error", "Kesalahan umum")} names={[t("Random days", "Hari acak"), t("Last known month", "Bulan terakhir yang diketahui"), t("Hidden month", "Bulan tersembunyi")]} /></div></>} />
+        <div className="mt-6"><Gap lang={lang} values={WANDER} at={at} run={nearDays} format={(x) => fixed(x, 1, lang)} xLabel={t("How fast the level wanders", "Seberapa cepat levelnya bergeser")} yLabel={t("Typical error", "Kesalahan umum")} names={[t("Random days", "Hari acak"), t("Last known month", "Bulan terakhir yang diketahui"), t("Hidden month", "Bulan tersembunyi")]} /></div></>} />
   );
 }
 
@@ -72,7 +72,7 @@ export function TriesLab({ lab, lang }: LabProps) {
   const t = say(lang), [at, setAt] = useState(2), [inner, setInner] = useState(3);
   return (
     <LabFrame lang={lang} intro={t("Random settings of a simple model, all judged on the same 100 rows. The best one is kept and then meets new rows. Averaged over 60 competitions.", "Setelan acak dari model sederhana, semuanya dinilai di 100 baris yang sama. Yang terbaik disimpan lalu bertemu baris baru. Rata-rata dari 60 kompetisi.")} tries={lab.tries}
-      picture={<Gap lang={lang} values={TRIES} at={at} run={manyTries} format={(v) => `${(v * 100).toFixed(1)}%`} xLabel={t("Settings tried", "Setelan yang dicoba")} yLabel={t("Accuracy", "Akurasi")} names={[t("Best local score", "Skor lokal terbaik"), t("That model on new rows", "Model itu di baris baru")]} />}
+      picture={<Gap lang={lang} values={TRIES} at={at} run={manyTries} format={(v) => `${fixed(v * 100, 1, lang)}%`} xLabel={t("Settings tried", "Setelan yang dicoba")} yLabel={t("Accuracy", "Akurasi")} names={[t("Best local score", "Skor lokal terbaik"), t("That model on new rows", "Model itu di baris baru")]} />}
       controls={<><div className={grid}><Slider id="lab-tries" label={t("Settings tried", "Setelan yang dicoba")} shown={String(TRIES[at])} min={0} max={TRIES.length - 1} value={at} onChange={setAt} /><Slider id="lab-inner" label={t("Inner folds of a nested check", "Fold dalam untuk pemeriksaan bersarang")} shown={String(inner)} min={2} max={5} value={inner} onChange={setInner} /></div>
         <div className="mt-6"><p className="mb-2 text-sm text-soft">{t("One outer fold of a nested check: amber grades the search, the inner folds only choose", "Satu fold luar: kuning menilai pencarian, fold dalam hanya memilih")}</p><div className="space-y-1.5" aria-hidden="true">{Array.from({ length: inner }, (_, f) => <div key={f} className="flex h-6">{Array.from({ length: 40 }, (_, i) => <span key={i} className="ml-px flex-1 rounded-[1px]" style={{ background: i >= 32 ? ONE : i % inner === f ? SAND : ZERO }} />)}</div>)}</div><Key items={[[ONE, t("Grades", "Menilai")], [SAND, t("Chooses", "Memilih")], [ZERO, t("Trains", "Melatih")]]} /></div>
         <Facts rows={[[t("Trainings with 5 outer folds", "Latihan dengan 5 fold luar"), (5 * inner * TRIES[at]).toLocaleString(lang)]]} /></>} />
@@ -81,13 +81,13 @@ export function TriesLab({ lab, lang }: LabProps) {
 
 export function FilesLab({ lab, lang }: LabProps) {
   const t = say(lang), [shift, setShift] = useState(5), [weigh, setWeigh] = useState(false);
-  const r = useMemo(() => twoFiles(shift / 10), [shift]);
+  const moved = useDeferredValue(shift), r = useMemo(() => twoFiles(moved / 10), [moved]);
   const mine = weigh ? r.weighted : r.train, top = Math.max(...r.train, ...r.test, ...r.weighted);
   return (
     <LabFrame lang={lang} intro={t("One column in two files. A model tries to tell from this value which file a row came from.", "Satu kolom di dua file. Sebuah model mencoba menebak dari nilainya, dari file mana baris itu berasal.")} tries={lab.tries}
       picture={<><div className="flex h-56 items-end gap-1 border-b border-hair" role="img" aria-label={t("Values in train and test", "Nilai di train dan test")}>{mine.map((v, i) => <span key={i} className="flex h-full flex-1 items-end gap-px"><span className="flex-1 rounded-t-[2px] bg-one" style={{ height: `${(v / top) * 100}%` }} /><span className="flex-1 rounded-t-[2px] bg-zero" style={{ height: `${(r.test[i] / top) * 100}%` }} /></span>)}</div><Key items={[[ONE, weigh ? t("Train, weighted", "Train, berbobot") : "Train"], [ZERO, "Test"]]} /></>}
-      controls={<><div className={grid}><Slider id="lab-shift" label={t("How far the test file moved", "Seberapa jauh file test bergeser")} shown={(shift / 10).toFixed(1)} min={0} max={20} value={shift} onChange={setShift} /><Switch label={t("Count test-like training rows more", "Hitung baris latih yang mirip test lebih besar")} on={weigh} onChange={setWeigh} /></div>
-        <Facts rows={[[t("Train or test, AUC", "Train atau test, AUC"), r.auc.toFixed(2)], [t("Bars that differ, before and now", "Batang yang berbeda, sebelum dan kini"), [r.train, mine].map((b) => `${Math.round(b.reduce((s, v, i) => s + Math.abs(v - r.test[i]), 0) * 50)}%`).join(" / ")]]} /><p className="mt-5 leading-7 text-soft" aria-live="polite">{r.auc < 0.6 ? t("Close to guessing. Random folds are fine.", "Hampir seperti menebak. Fold acak aman.") : r.auc < 0.75 ? t("A visible shift. Look at the column before you trust it.", "Pergeseran yang terlihat. Periksa kolomnya sebelum dipercaya.") : t("The files hold different people. Weight your local score, or find out what changed.", "Kedua file berisi orang yang berbeda. Beri bobot pada skor lokalmu, atau cari tahu apa yang berubah.")}</p></>} />
+      controls={<><div className={grid}><Slider id="lab-shift" label={t("How far the test file moved", "Seberapa jauh file test bergeser")} shown={fixed(shift / 10, 1, lang)} min={0} max={20} value={shift} onChange={setShift} /><Switch label={t("Count test-like training rows more", "Hitung baris latih yang mirip test lebih besar")} on={weigh} onChange={setWeigh} /></div>
+        <Facts rows={[[t("Train or test, AUC", "Train atau test, AUC"), fixed(r.auc, 2, lang)], [t("Bars that differ, before and now", "Batang yang berbeda, sebelum dan kini"), [r.train, mine].map((b) => `${Math.round(b.reduce((s, v, i) => s + Math.abs(v - r.test[i]), 0) * 50)}%`).join(" / ")]]} /><p className="mt-5 leading-7 text-soft" aria-live="polite">{r.auc < 0.6 ? t("Close to guessing. Random folds are fine.", "Hampir seperti menebak. Fold acak aman.") : r.auc < 0.75 ? t("A visible shift. Look at the column before you trust it.", "Pergeseran yang terlihat. Periksa kolomnya sebelum dipercaya.") : t("The files hold different people. Weight your local score, or find out what changed.", "Kedua file berisi orang yang berbeda. Beri bobot pada skor lokalmu, atau cari tahu apa yang berubah.")}</p></>} />
   );
 }
 
@@ -95,10 +95,10 @@ export function LeakLab({ lab, lang }: LabProps) {
   const t = say(lang), [on, setOn] = useState<Leak[]>(["copies"]);
   const [say1, real] = useMemo(() => leaks(on), [on]);
   const names: [Leak, string][] = [["scaler", t("Scale with all rows before splitting", "Scaling dengan semua baris sebelum membagi")], ["choice", t("Pick the best 4 of 200 noise columns on all rows", "Pilih 4 terbaik dari 200 kolom noise di semua baris")], ["copies", t("Half the rows were pasted twice", "Separuh baris ditempel dua kali")], ["future", t("Keep a column that is filled in afterwards", "Simpan kolom yang diisi belakangan")]];
-  const bar = (name: string, v: number, color: string) => <div><p className="flex justify-between gap-4"><span className="text-soft">{name}</span><span className="text-xl font-medium tabular-nums">{v.toFixed(2)}</span></p><div className="mt-2 h-5 rounded-r-[4px] bg-field"><span className="block h-full rounded-r-[4px] transition-transform duration-200" style={{ background: color, transformOrigin: "left", transform: `scaleX(${Math.max(0, (v - 0.5) / 0.5)})` }} /></div></div>;
+  const bar = (name: string, v: number, color: string) => <div><p className="flex justify-between gap-4"><span className="text-soft">{name}</span><span className="text-xl font-medium tabular-nums">{fixed(v, 2, lang)}</span></p><div className="mt-2 h-5 rounded-r-[4px] bg-field"><span className="block h-full rounded-r-[4px] transition-transform duration-200" style={{ background: color, transformOrigin: "left", transform: `scaleX(${Math.max(0, (v - 0.5) / 0.5)})` }} /></div></div>;
   return (
     <LabFrame lang={lang} intro={t("100 training rows, two useful columns. Switch the mistakes on and off. Both scores are trained live and averaged over 12 draws.", "100 baris latih, dua kolom berguna. Nyalakan dan matikan kesalahannya. Kedua skor dilatih langsung dan dirata-ratakan dari 12 undian.")} tries={lab.tries}
-      picture={<div className="space-y-8" aria-live="polite">{bar(t("What your folds promise", "Janji fold-mu"), say1, ONE)}{bar(t("What new rows give", "Hasil di baris baru"), real, ZERO)}<p className="text-sm text-muted">{t("AUC. The bars start at 0.5, which is guessing.", "AUC. Batangnya mulai dari 0,5, yaitu menebak.")}</p><p className="text-lg leading-8">{say1 - real > 0.04 ? t(`You would be fooled by ${(say1 - real).toFixed(2)}.`, `Kamu akan tertipu sebesar ${(say1 - real).toFixed(2)}.`) : t("The promise holds, apart from luck.", "Janjinya terpenuhi, di luar keberuntungan.")}</p></div>}
+      picture={<div className="space-y-8" aria-live="polite">{bar(t("What your folds promise", "Janji fold-mu"), say1, ONE)}{bar(t("What new rows give", "Hasil di baris baru"), real, ZERO)}<p className="text-sm text-muted">{t("AUC. The bars start at 0.5, which is guessing.", "AUC. Batangnya mulai dari 0,5, yaitu menebak.")}</p><p className="text-lg leading-8">{say1 - real > 0.04 ? t(`You would be fooled by ${fixed(say1 - real, 2, lang)}.`, `Kamu akan tertipu sebesar ${fixed(say1 - real, 2, lang)}.`) : t("The promise holds, apart from luck.", "Janjinya terpenuhi, di luar keberuntungan.")}</p></div>}
       controls={<fieldset><legend className="mb-2 text-sm text-soft">{t("Mistakes", "Kesalahan")}</legend><div className="grid grid-cols-2">{names.map(([k, name]) => <Switch key={k} label={name} on={on.includes(k)} onChange={(v) => setOn(v ? [...on, k] : on.filter((x) => x !== k))} />)}</div></fieldset>} />
   );
 }

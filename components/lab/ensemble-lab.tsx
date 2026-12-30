@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { LineChart } from "@/components/charts/line-chart";
 import { ONE, Pick, ZERO } from "@/components/sim/lab-ui";
 import data from "@/content/lab/ensemble.json";
-import type { Lang, Localized } from "@/lib/i18n";
+import { fixed, type Lang, type Localized } from "@/lib/i18n";
 import { scale } from "@/lib/scale";
 import { climb, error, honest, nextStep, pool, together, type Pool } from "@/lib/sim/blend";
 
@@ -36,7 +36,7 @@ export function EnsembleLab({ lang }: { lang: Lang }) {
   const g = useMemo(() => pool(p), [p]);
   const path = useMemo(() => climb(g).slice(1), [g]);
   const fair = useMemo(() => honest(p), [p]);
-  const show = (v: number) => (set === "diabetes" ? v.toFixed(2) : v.toFixed(4)), solo = g.map((r, i) => Math.sqrt(r[i])), best = solo.indexOf(Math.min(...solo)), any = copies.some(Boolean);
+  const show = (v: number) => (set === "diabetes" ? fixed(v, 2, lang) : fixed(v, 4, lang)), solo = g.map((r, i) => Math.sqrt(r[i])), best = solo.indexOf(Math.min(...solo)), any = copies.some(Boolean);
   const mine = any ? error(g, copies) : null, next = nextStep(g, copies), wins = any ? p.folds.filter((f) => error(f, copies) < Math.sqrt(f[best][best])).length : 0;
   const curve = { cv: path.map((w) => error(g, w)), test: path.map((w) => error(p.test, w)) }, axis = scale([...curve.cv, ...(open ? curve.test : [])], 4);
   const button = "min-h-11 cursor-pointer rounded-lg bg-surface px-4 py-2 text-sm text-paper transition-colors hover:bg-[#2c241c] disabled:cursor-not-allowed disabled:opacity-50", small = "size-11 cursor-pointer rounded-lg text-xl text-soft transition-colors hover:bg-surface hover:text-paper disabled:cursor-not-allowed disabled:opacity-30";
@@ -89,14 +89,14 @@ export function EnsembleLab({ lang }: { lang: Lang }) {
       </section>
       <section className="grid gap-12 lg:grid-cols-2 lg:gap-16">
         <div className="min-w-0"><h2 className="mb-5 text-2xl font-medium">{t.chart}</h2>
-          {path.length > 1 && <LineChart x={path.map((_, i) => i + 1)} even percent={false} range={axis.range} ticks={axis.ticks} xLabel={t.x} yLabel={t.chart} series={[{ name: t.cv, color: ONE, values: curve.cv }, ...(open ? [{ name: t.hidden, color: ZERO, values: curve.test, dashed: true }] : [])]} />}
+          {path.length > 1 && <LineChart lang={lang} x={path.map((_, i) => i + 1)} even percent={false} range={axis.range} ticks={axis.ticks} xLabel={t.x} yLabel={t.chart} series={[{ name: t.cv, color: ONE, values: curve.cv }, ...(open ? [{ name: t.hidden, color: ZERO, values: curve.test, dashed: true }] : [])]} />}
         </div>
         <div className="min-w-0"><h2 className="text-2xl font-medium">{t.alike}</h2><p className="mb-5 mt-2 max-w-[58ch] leading-7 text-soft">{t.alikeText}</p>
           <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label={t.alike}>
             <table className="text-xs tabular-nums"><thead><tr><td />{names.map((n, i) => <th key={n} scope="col" className="pb-1 text-center font-normal text-muted"><span aria-hidden="true">{i + 1}</span><span className="sr-only">{n}</span></th>)}</tr></thead><tbody>{p.models.map((m, i) => (
               <tr key={m}><th scope="row" className="whitespace-nowrap pr-3 text-right font-normal text-muted">{names[i]} <span aria-hidden="true" className="ml-1 inline-block w-4">{i + 1}</span></th>{p.models.map((n, j) => {
                 const r = together(g, i, j);
-                return <td key={n} title={`${names[i]}, ${names[j]}`} className="size-10 border-2 border-room text-center" style={i === j ? undefined : { background: `rgb(201 138 43 / ${(Math.max(0, r - 0.2) * 0.62).toFixed(2)})` }}>{i === j ? "" : r.toFixed(2).replace("0.", ".")}</td>;
+                return <td key={n} title={`${names[i]}, ${names[j]}`} className="size-10 border-2 border-room text-center" style={i === j ? undefined : { background: `rgb(201 138 43 / ${(Math.max(0, r - 0.2) * 0.62).toFixed(2)})` }}>{i === j ? "" : fixed(r, 2, lang).replace(/0([.,])/, "$1")}</td>;
               })}</tr>
             ))}</tbody></table>
           </div>

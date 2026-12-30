@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { LineChart } from "@/components/charts/line-chart";
-import type { Lang } from "@/lib/i18n";
+import { fixed, type Lang } from "@/lib/i18n";
 import { curve, makeRows, neighbours, vote, type Metric, type Row, type Shape, type Weights } from "@/lib/sim/knn";
 
 const MAX_K = 60;
@@ -93,7 +93,9 @@ export function KnnLab({ lang }: { lang: Lang }) {
       neighbours(rows, centre(i % GRID), -centre(Math.floor(i / GRID)), { metric, xScale }).slice(0, MAX_K),
     );
   }, [rows, metric, xScale]);
-  const scores = useMemo(() => curve(rows, { weights, metric, xScale }, MAX_K), [rows, weights, metric, xScale]);
+  // The curve is the slow part, so it follows a moment after the slider.
+  const later = useDeferredValue(useMemo(() => ({ rows, weights, metric, xScale }), [rows, weights, metric, xScale]));
+  const scores = useMemo(() => curve(later.rows, later, MAX_K), [later]);
   const near = useMemo(() => neighbours(rows, query.x, query.y, { metric, xScale }).slice(0, k), [rows, query, metric, xScale, k]);
   const says = vote(near, k, weights) > 0.5 ? 1 : 0;
   const agree = near.filter((n) => n.row.label === says).length;
@@ -188,7 +190,7 @@ export function KnnLab({ lang }: { lang: Lang }) {
               <input id="lab-k" type="range" min={1} max={MAX_K} value={k} onChange={(e) => setK(+e.target.value)} className="h-8 w-full cursor-pointer accent-lamp" />
             </div>
             <div className="col-span-2">
-              <div className="flex justify-between"><label htmlFor="lab-noise">{t.noise}</label><output htmlFor="lab-noise" className="text-base font-medium tabular-nums text-paper">{noise.toFixed(2)}</output></div>
+              <div className="flex justify-between"><label htmlFor="lab-noise">{t.noise}</label><output htmlFor="lab-noise" className="text-base font-medium tabular-nums text-paper">{fixed(noise, 2, lang)}</output></div>
               <input id="lab-noise" type="range" min={0.04} max={0.4} step={0.02} value={noise} onChange={(e) => setNoise(+e.target.value)} className="h-8 w-full cursor-pointer accent-lamp" />
             </div>
             <label>{t.shape}
@@ -214,6 +216,7 @@ export function KnnLab({ lang }: { lang: Lang }) {
           </div>
           <h3 className="mb-2 mt-6 font-medium">{t.chart}</h3>
           <LineChart
+ lang={lang}
             x={scores.cv.map((_, i) => i + 1)}
             series={[
               { name: t.cv, color: ONE, values: scores.cv },
@@ -221,7 +224,7 @@ export function KnnLab({ lang }: { lang: Lang }) {
             ]}
             xLabel="k" yLabel={t.accuracy} range={[0.5, 1]} ticks={[0.5, 0.6, 0.7, 0.8, 0.9, 1]} marker={k}
           />
-          <p className="mt-1 text-sm tabular-nums text-soft">{t.best(bestK, `${(scores.cv[bestK - 1] * 100).toFixed(1)}%`)}</p>
+          <p className="mt-1 text-sm tabular-nums text-soft">{t.best(bestK, `${fixed(scores.cv[bestK - 1] * 100, 1, lang)}%`)}</p>
         </div>
       </div>
       <h3 className="mt-8 font-medium">{t.tryTitle}</h3>

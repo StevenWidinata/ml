@@ -40,7 +40,7 @@ export function CutLab({ lab, lang }: LabProps) {
   const pieces = keepWords(words.length, room, how, share / 100), shown = how === "windows" ? [pieces[Math.min(at, pieces.length - 1)]] : pieces, inside = (i: number) => shown.some(([a, b]) => i >= a && i < b);
   return (
     <LabFrame lang={lang} intro={t("A review with a complaint at the start and a verdict at the end. The model has room for fewer words than that. Bright words are what it reads.", "Ulasan dengan keluhan di awal dan kesimpulan di akhir. Ruang model lebih kecil dari itu. Kata yang terang adalah yang dibacanya.")} tries={lab.tries}
-      picture={<p className="text-lg leading-8">{words.map((w, i) => <span key={i} className={inside(i) ? "text-paper" : "text-[#6f6656]"}>{w} </span>)}</p>}
+      picture={<p className="text-lg leading-8">{words.map((w, i) => <span key={i} className={inside(i) ? "text-paper" : "text-muted"}>{w} </span>)}</p>}
       controls={<><div className={grid}>
         <div className="col-span-2 grid"><Pick label={t("Keep", "Simpan")} value={how} options={[{ value: "head", label: t("The start", "Bagian awal") }, { value: "tail", label: t("The end", "Bagian akhir") }, { value: "ends", label: t("Start and end", "Awal dan akhir") }, { value: "windows", label: t("Everything, in overlapping windows", "Semuanya, dalam jendela bertumpuk") }]} onChange={setHow} /></div>
         <Slider id="lab-room" label={t("Room for words", "Ruang untuk kata")} shown={String(room)} min={10} max={words.length} value={room} onChange={setRoom} />

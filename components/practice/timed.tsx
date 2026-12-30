@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { Lang } from "@/lib/i18n";
+import { fixed, type Lang } from "@/lib/i18n";
 import { useStored } from "@/lib/stored";
 import { problemText, reveal, Upload, type Scored } from "./upload";
 
@@ -111,7 +111,7 @@ export function Timed({ slug, metric, higher, rivals, lang }: { slug: string; me
       {end ? (
         <section aria-live="polite">
           <h2 className="text-4xl font-medium leading-tight md:text-5xl">{finalPlace ? t.result(finalPlace, field) : t.notRanked}</h2>
-          {finalPlace && <p className="mt-5 max-w-[62ch] text-lg leading-8 text-soft">{t.from(publicPlace!, finalPlace)} {bestMissed >= 0 ? t.missed(list[bestMissed].file, end.mine[bestMissed].toFixed(4)) : t.good}</p>}
+          {finalPlace && <p className="mt-5 max-w-[62ch] text-lg leading-8 text-soft">{t.from(publicPlace!, finalPlace)} {bestMissed >= 0 ? t.missed(list[bestMissed].file, fixed(end.mine[bestMissed], 4, lang)) : t.good}</p>}
           <div className="mt-6 flex flex-wrap gap-3"><Link href={`/practice/${slug}#solution`} className={`${strong} inline-flex items-center`}>{t.next}</Link><button type="button" onClick={again} className={quiet}>{t.again}</button></div>
         </section>
       ) : (
@@ -140,7 +140,7 @@ export function Timed({ slug, metric, higher, rivals, lang }: { slug: string; me
                   <thead className="text-muted"><tr><th className="py-2 font-normal">{t.file}</th><th className="w-24 text-right font-normal">{t.pub}</th><th className="w-28 text-right font-normal">{t.pick}</th></tr></thead>
                   <tbody>{list.map((e) => (
                     <tr key={e.at} className="border-t border-hair">
-                      <td className="truncate pr-3 text-soft">{e.file}</td><td className="text-right tabular-nums">{e.public.toFixed(4)}</td>
+                      <td className="truncate pr-3 text-soft">{e.file}</td><td className="text-right tabular-nums">{fixed(e.public, 4, lang)}</td>
                       <td><label className="ml-auto flex size-11 cursor-pointer items-center justify-end"><input type="checkbox" aria-label={`${t.pick}: ${e.file}`} checked={run.picks.includes(e.at)} disabled={!run.picks.includes(e.at) && run.picks.length >= 2} onChange={(x) => { const on = x.target.checked; change((r) => ({ picks: on ? [...r.picks, e.at] : r.picks.filter((p) => p !== e.at) })); }} className="size-5 cursor-pointer accent-lamp disabled:cursor-not-allowed" /></label></td>
                     </tr>
                   ))}</tbody>
@@ -162,7 +162,7 @@ export function Timed({ slug, metric, higher, rivals, lang }: { slug: string; me
                   <td className="py-2.5 pl-2 tabular-nums text-muted">{i + 1}</td>
                   <td className="py-2.5 pr-3">{r.me ? <>{r.name}{r.did && <span className="font-normal text-soft [overflow-wrap:anywhere]">, {r.did}</span>}</> : <span className="text-soft">{r.did ?? r.name}</span>}</td>
                   {end && <td className="text-right tabular-nums text-muted">{up > 0 ? `+${up}` : up < 0 ? `−${-up}` : "0"}</td>}
-                  <td className="pr-2 text-right tabular-nums">{r.score.toFixed(4)}</td>
+                  <td className="pr-2 text-right tabular-nums">{fixed(r.score, 4, lang)}</td>
                 </tr>
               );
             })}</tbody>

@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { LineChart } from "@/components/charts/line-chart";
 import type { CurveLab as Config } from "@/content/lessons/labs";
-import type { Lang } from "@/lib/i18n";
+import { decimal, fixed, type Lang } from "@/lib/i18n";
 import { curveError, fitCurve, makePoints, type Truth } from "@/lib/sim/curves";
 import { LabFrame, labText, ONE, Pick, Slider, ZERO } from "./lab-ui";
 import { useScores } from "./use-scores";
@@ -63,8 +63,8 @@ export function CurveLab({ lab, lang }: { lab: Config; lang: Lang }) {
       controls={
         <>
           <div className="grid grid-cols-2 gap-x-5 gap-y-4 text-sm text-soft">
-            <Slider id="lab-main" label={lab.label[lang]} shown={String(lab.values[at])} min={0} max={lab.values.length - 1} value={at} onChange={setAt} />
-            <Slider id="lab-noise" label={t.noise} shown={noise.toFixed(2)} min={0.02} max={0.4} step={0.02} value={noise} onChange={setNoise} />
+            <Slider id="lab-main" label={lab.label[lang]} shown={decimal(lab.values[at], lang)} min={0} max={lab.values.length - 1} value={at} onChange={setAt} />
+            <Slider id="lab-noise" label={t.noise} shown={fixed(noise, 2, lang)} min={0.02} max={0.4} step={0.02} value={noise} onChange={setNoise} />
             {lab.mix && <Pick label={t.mix} value={mix} options={[0.1, 0.5, 0.9].map((v, i) => ({ value: v, label: t.mixes[i] }))} onChange={setMix} />}
             <Pick label={t.shape} value={truth} options={(["wave", "line", "bend"] as const).map((s) => ({ value: s, label: t[s] }))} onChange={setTruth} />
             <button type="button" onClick={() => setSeed((s) => s + 1)} className="h-11 cursor-pointer self-end rounded-lg border border-hair px-3 text-paper transition-colors hover:bg-white/5">{t.shuffle}</button>
@@ -72,8 +72,8 @@ export function CurveLab({ lab, lang }: { lab: Config; lang: Lang }) {
           {scores ? (
             <div className={stale ? "opacity-50" : undefined} aria-busy={stale}>
               <h3 className="mb-2 mt-6 font-medium">{t.chart}</h3>
-              <LineChart x={lab.values} even percent={false} marker={lab.values[at]} series={[{ name: t.cv, color: ONE, values: scores.map((s) => Math.min(cap, s.cv)) }, { name: t.train, color: ZERO, values: scores.map((s) => Math.min(cap, s.train)), dashed: true }]} xLabel={lab.label[lang]} yLabel={t.error} range={[0, cap]} ticks={[0, 0.2, 0.4, 0.6]} />
-              <p className="mt-1 text-sm tabular-nums text-soft">{t.best(String(lab.values[best]), scores[best].cv.toFixed(3))}</p>
+              <LineChart lang={lang} x={lab.values} even percent={false} marker={lab.values[at]} series={[{ name: t.cv, color: ONE, values: scores.map((s) => Math.min(cap, s.cv)) }, { name: t.train, color: ZERO, values: scores.map((s) => Math.min(cap, s.train)), dashed: true }]} xLabel={lab.label[lang]} yLabel={t.error} range={[0, cap]} ticks={[0, 0.2, 0.4, 0.6]} />
+              <p className="mt-1 text-sm tabular-nums text-soft">{t.best(decimal(lab.values[best], lang), fixed(scores[best].cv, 3, lang))}</p>
             </div>
           ) : <p className="mt-6 min-h-40 text-sm text-muted">{t.computing}</p>}
         </>

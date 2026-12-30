@@ -1,4 +1,4 @@
-import type { Localized } from "@/lib/i18n";
+import { decimal, type Localized } from "@/lib/i18n";
 import type { ClusterKind, Scene } from "@/lib/sim/cluster";
 import type { CurveKind, Truth } from "@/lib/sim/curves";
 import type { Shape } from "@/lib/sim/knn";
@@ -16,7 +16,7 @@ export type TextLab = { type: "words" | "mask" | "filter" | "boxes" | "factors" 
 export type ForecastLab = { type: "forecast"; method: Method; label: Localized; values: number[]; start: number; tries: Localized[] };
 export type Lab = MapLab | CurveLab | ClusterLab | PictureLab | TextLab | ForecastLab;
 
-const n = (value: number) => ({ value, label: l(String(value), String(value)) });
+const n = (value: number) => ({ value, label: l(String(value), decimal(value, "id")) });
 const trees = l("Trees", "Pohon"), depth = l("Depth of each tree", "Kedalaman tiap pohon"), rate = l("Learning rate", "Learning rate");
 const minLeaf: Choice = { key: "minLeaf", label: l("Smallest leaf", "Daun terkecil"), options: [1, 5, 10].map(n) };
 const deep: Choice = { key: "depth", label: depth, options: [2, 5, 30].map(n) };

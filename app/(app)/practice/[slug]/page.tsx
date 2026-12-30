@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LineChart } from "@/components/charts/line-chart";
+import { fixed } from "@/lib/i18n";
 import { CopyCode } from "@/components/lesson/parts";
 import { ChartNotes } from "@/components/practice/chart-notes";
 import { Explorer } from "@/components/practice/explorer";
@@ -51,7 +52,7 @@ export default async function CasePage({ params }: Props) {
   const h2 = "text-3xl font-medium";
   const link = "underline decoration-1 underline-offset-4 hover:text-paper";
   const Code = (code: string) => <pre tabIndex={0} className="mt-4 max-h-[36rem] overflow-auto rounded-2xl bg-field p-5 text-sm leading-6 text-soft md:p-6"><code translate="no">{code}</code></pre>;
-  const scored = (name: "baseline" | "solution") => t.scored(scriptScores[c.slug][name].public.toFixed(4), scriptScores[c.slug][name].private.toFixed(4));
+  const scored = (name: "baseline" | "solution") => t.scored(fixed(scriptScores[c.slug][name].public, 4, lang), fixed(scriptScores[c.slug][name].private, 4, lang));
   return (
     <article className="mx-auto max-w-6xl space-y-20 px-5 pb-28 pt-10 md:space-y-28 md:px-8 lg:pt-16">
       <header className="grid gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16">
@@ -128,7 +129,7 @@ export default async function CasePage({ params }: Props) {
                       <p className="font-medium">{s.title[lang]}</p>
                       <p className="mt-1 max-w-[58ch] text-soft">{s.text[lang]}</p>
                       <p className="mt-2 flex flex-wrap gap-x-6 text-sm tabular-nums text-muted">
-                        {([[local, steps[i].cv], [t.public, steps[i].public], [t.private, steps[i].private]] as const).map(([n, v]) => <span key={n}>{n} <span className="text-paper">{v === null ? t.none : v.toFixed(4)}</span></span>)}
+                        {([[local, steps[i].cv], [t.public, steps[i].public], [t.private, steps[i].private]] as const).map(([n, v]) => <span key={n}>{n} <span className="text-paper">{v === null ? t.none : fixed(v, 4, lang)}</span></span>)}
                       </p>
                     </div>
                   </div>
@@ -137,7 +138,7 @@ export default async function CasePage({ params }: Props) {
             </ol>
             <div className="self-start rounded-2xl bg-panel p-5 md:p-6 lg:sticky lg:top-24">
               <p className="mb-4 text-sm text-muted">{t.chart(local)}</p>
-              <LineChart x={measured.map((_, i) => i + 1)} even percent={false} range={axis.range} ticks={axis.ticks} xLabel={t.step} yLabel={metric.label} series={[{ name: local, color: "#c98a2b", values: measured.map((s) => s.cv!) }, { name: t.private, color: "#4f93d8", values: measured.map((s) => s.private), dashed: true }]} />
+              <LineChart lang={lang} x={measured.map((_, i) => i + 1)} even percent={false} range={axis.range} ticks={axis.ticks} xLabel={t.step} yLabel={metric.label} series={[{ name: local, color: "#c98a2b", values: measured.map((s) => s.cv!) }, { name: t.private, color: "#4f93d8", values: measured.map((s) => s.private), dashed: true }]} />
             </div>
           </div>
           <div className="mt-10 flex flex-wrap items-end justify-between gap-2"><h3 className="text-xl font-medium">{t.full}</h3><CopyCode code={solution} lang={lang} /></div>

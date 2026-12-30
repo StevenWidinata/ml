@@ -76,7 +76,7 @@ def sales():
     c = key + ["dow", "month", "promo", "holiday"]; m = lambda k: make_pipeline(OneHotEncoder(handle_unknown="ignore"), k); q = a.assign(si=a.store + a["item"]); w = b.assign(si=b.store + b["item"])
     o[("Ridge on the calendar, raw sales", "Ridge pada kalender, penjualan mentah")] = m(Ridge(1)).fit(a[c], a.sales).predict(b[c]); o[("Ridge on the calendar, log sales", "Ridge pada kalender, log penjualan")] = np.expm1(m(Ridge(1)).fit(q[c + ["si"]], np.log1p(q.sales)).predict(w[c + ["si"]]))
     r = q.date > end - pd.Timedelta(days=120); o[("Ridge on the last 120 days only", "Ridge hanya pada 120 hari terakhir")] = np.expm1(m(Ridge(1)).fit(q[r][c + ["si"]], np.log1p(q[r].sales)).predict(w[c + ["si"]])); k = list(o)
-    o[("Average of last weeks and ridge", "Rata-rata minggu lalu dan ridge")] = np.expm1((np.log1p(np.maximum(o[k[3]], 0)) + np.log1p(np.maximum(o[k[7]], 0))) / 2); return rmsle, o
+    o[("Average of last weeks and ridge", "Rata-rata minggu-minggu terakhir dan ridge")] = np.expm1((np.log1p(np.maximum(o[k[3]], 0)) + np.log1p(np.maximum(o[k[7]], 0))) / 2); return rmsle, o
 def classes(A, B, y, o, name=("", "")):
     C, z = np.unique(y, return_inverse=True)  # numbers, because early stopping in MLPClassifier fails on text labels
     def go(en, id, m): o[(en + name[0], id + name[1])] = C[m.fit(A, z).predict(B)]; gc.collect()

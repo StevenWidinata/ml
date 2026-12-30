@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { ClusterLab as Config } from "@/content/lessons/labs";
-import type { Lang } from "@/lib/i18n";
+import { decimal, fixed, type Lang } from "@/lib/i18n";
 import { score } from "@/lib/score";
 import { bestKMeans, dbscan, hdbscan, hierarchical, isolationForest, kMeans, lof, makeScene, mixture, randomStart, type Linkage, type Scene } from "@/lib/sim/cluster";
 import { LabFrame, labText, Pick, Slider } from "./lab-ui";
@@ -47,10 +47,10 @@ export function ClusterLab({ lab, lang }: { lab: Config; lang: Lang }) {
   const groups = steps?.[shown].labels ?? mix?.labels ?? labels ?? undefined;
   const ari = groups ? score("ari", truth, groups) : 0;
   const facts: [string, string][] = raw
-    ? [[t.auc, score("auc", strays.map(Number), raw).toFixed(2)]]
+    ? [[t.auc, fixed(score("auc", strays.map(Number), raw), 2, lang)]]
     : [
-        [t.ari, ari.toFixed(2)],
-        ...(steps ? ([[t.spread, steps[shown].labels.reduce((s, l, i) => s + (points[i][0] - steps[shown].centres[l][0]) ** 2 + (points[i][1] - steps[shown].centres[l][1]) ** 2, 0).toFixed(2)]] as [string, string][]) : []),
+        [t.ari, fixed(ari, 2, lang)],
+        ...(steps ? ([[t.spread, fixed(steps[shown].labels.reduce((s, l, i) => s + (points[i][0] - steps[shown].centres[l][0]) ** 2 + (points[i][1] - steps[shown].centres[l][1]) ** 2, 0), 2, lang)]] as [string, string][]) : []),
         ...(labels ? ([[t.found, String(new Set(labels.filter((l) => l >= 0)).size)]] as [string, string][]) : []),
         ...(lab.kind === "dbscan" || lab.kind === "hdbscan" ? ([[t.stray, String(labels!.filter((l) => l < 0).length)]] as [string, string][]) : []),
         ...(mix ? ([[t.sure, String(mix.sure.filter((v) => v < 0.9).length)]] as [string, string][]) : []),
@@ -65,7 +65,7 @@ export function ClusterLab({ lab, lang }: { lab: Config; lang: Lang }) {
       </>}
       controls={<>
         <div className="grid grid-cols-2 gap-x-5 gap-y-4 text-sm text-soft">
-          <Slider id="lab-main" label={lab.label[lang]} shown={String(value)} min={0} max={lab.values.length - 1} value={at} onChange={(v) => { setAt(v); setRound(0); }} />
+          <Slider id="lab-main" label={lab.label[lang]} shown={decimal(value, lang)} min={0} max={lab.values.length - 1} value={at} onChange={(v) => { setAt(v); setRound(0); }} />
           {lab.kind === "hierarchical" && <div className="col-span-2 grid"><Pick label={t.link} value={link} options={LINKS.map((v, i) => ({ value: v, label: t.links[i] }))} onChange={setLink} /></div>}
           {lab.kind === "dbscan" && <Slider id="lab-min" label={t.min} shown={String(min)} min={2} max={20} value={min} onChange={setMin} />}
           {lab.kind === "gmm" && <Pick label={t.form} value={circles} options={t.forms.map((label, value) => ({ value, label }))} onChange={setCircles} />}
@@ -80,7 +80,7 @@ export function ClusterLab({ lab, lang }: { lab: Config; lang: Lang }) {
         <dl className="mt-6 space-y-3" aria-live="polite">
           {facts.map(([name, v]) => <div key={name} className="flex items-baseline justify-between gap-6 border-t border-hair pt-3"><dt className="text-sm text-soft">{name}</dt><dd className="text-xl font-medium tabular-nums">{v}</dd></div>)}
         </dl>
-        {!odd && <p className="mt-3 text-sm leading-6 text-muted">{t.ariNote}{steps && ` ${lang === "en" ? "Ten careful starts reach" : "Sepuluh awal yang hati-hati mencapai"} ${best.toFixed(2)}.`}</p>}
+        {!odd && <p className="mt-3 text-sm leading-6 text-muted">{t.ariNote}{steps && ` ${lang === "en" ? "Ten careful starts reach" : "Sepuluh awal yang hati-hati mencapai"} ${fixed(best, 2, lang)}.`}</p>}
       </>}
     />
   );

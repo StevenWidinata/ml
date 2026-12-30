@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Lang } from "@/lib/i18n";
+import { fixed, type Lang } from "@/lib/i18n";
 import { useStored } from "@/lib/stored";
 import { problemText, reveal, Upload } from "./upload";
 
@@ -50,8 +50,8 @@ export function Submit({ slug, metric, higher, lang }: { slug: string; metric: s
               {board.list.map((e) => (
                 <tr key={e.at} className="border-t border-hair">
                   <td className="max-w-40 truncate py-3 pr-3 text-soft">{e.file}</td>
-                  <td className={`text-right ${e.public === best("public") ? "text-lamp" : ""}`}>{e.public.toFixed(4)}</td>
-                  <td className={`text-right ${board.ended && e.private === best("private") ? "text-lamp" : ""}`}>{board.ended && e.private !== undefined ? e.private.toFixed(4) : <span className="text-muted">{t.hidden}</span>}</td>
+                  <td className={`text-right ${e.public === best("public") ? "text-lamp" : ""}`}>{fixed(e.public, 4, lang)}</td>
+                  <td className={`text-right ${board.ended && e.private === best("private") ? "text-lamp" : ""}`}>{board.ended && e.private !== undefined ? fixed(e.private, 4, lang) : <span className="text-muted">{t.hidden}</span>}</td>
                 </tr>
               ))}
             </tbody>

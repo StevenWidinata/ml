@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { TextLab } from "@/content/lessons/labs";
-import type { Lang } from "@/lib/i18n";
+import { fixed, type Lang } from "@/lib/i18n";
 import { cosine, tfidf } from "@/lib/sim/signals";
 import guesses from "@/research/lab/guesses.json";
 import { LabFrame, ONE, Pick } from "./lab-ui";
@@ -39,10 +39,10 @@ export function WordsLab({ lab, lang }: { lab: TextLab; lang: Lang }) {
         <label className="block">{t.yours}<textarea value={review} maxLength={300} rows={3} onChange={(e) => setReview(e.target.value)} className="mt-1 w-full rounded-lg border border-hair bg-field p-3 text-base leading-6 text-paper" /></label>
         <div className="mt-4 grid"><Pick label={t.by} value={by} options={[{ value: "words", label: t.words }, { value: "characters", label: t.characters }]} onChange={setBy} /></div>
         <p className="mt-6 font-medium text-paper">{t.alike}</p>
-        <Bars rows={OTHERS.map((name, i) => { const v = cosine(table[0], table[i + 1]); return { name: String(i + 1), value: v, shown: v.toFixed(2) }; })} />
+        <Bars rows={OTHERS.map((name, i) => { const v = cosine(table[0], table[i + 1]); return { name: String(i + 1), value: v, shown: fixed(v, 2, lang) }; })} />
         <ol className="mt-3 list-decimal space-y-1 pl-5 leading-6 text-muted">{OTHERS.map((o) => <li key={o}>{o}</li>)}</ol>
       </div>}
-      controls={<div aria-live="polite"><p className="font-medium">{t.weight}</p>{table[0].length ? <Bars rows={table[0].slice(0, 10).map((p) => ({ name: visible(p.piece), note: t.times(p.count) + t.in(p.docs), value: p.weight, shown: p.weight.toFixed(2) }))} /> : <p className="mt-3 text-sm text-muted">{t.empty}</p>}</div>}
+      controls={<div aria-live="polite"><p className="font-medium">{t.weight}</p>{table[0].length ? <Bars rows={table[0].slice(0, 10).map((p) => ({ name: visible(p.piece), note: t.times(p.count) + t.in(p.docs), value: p.weight, shown: fixed(p.weight, 2, lang) }))} /> : <p className="mt-3 text-sm text-muted">{t.empty}</p>}</div>}
     />
   );
 }
@@ -63,7 +63,7 @@ export function MaskLab({ lab, lang }: { lab: TextLab; lang: Lang }) {
       </div>}
       controls={<div aria-live="polite">
         <p className="font-medium">{t.guess}</p>
-        <Bars rows={all[at].map(([name, p]) => ({ name: String(name), note: name === words[at] ? t.real : undefined, value: +p, shown: `${(+p * 100).toFixed(+p < 0.1 ? 1 : 0)}%` }))} />
+        <Bars rows={all[at].map(([name, p]) => ({ name: String(name), note: name === words[at] ? t.real : undefined, value: +p, shown: `${fixed(+p * 100, +p < 0.1 ? 1 : 0, lang)}%` }))} />
       </div>}
     />
   );

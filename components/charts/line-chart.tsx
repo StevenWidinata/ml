@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { decimal, fixed, type Lang } from "@/lib/i18n";
 
 /** A value of NaN leaves a gap. */
 export type Series = { name: string; color: string; values: number[]; dashed?: boolean };
 type Props = {
+  lang: Lang;
   /** Text labels need `even`. */
   x: (number | string)[];
   series: Series[];
@@ -21,7 +23,7 @@ type Props = {
 const H = 260;
 const EDGE = { right: 16, top: 14, bottom: 44 };
 
-export function LineChart({ x, series, xLabel, yLabel, range, ticks, marker, percent = true, even }: Props) {
+export function LineChart({ lang, x, series, xLabel, yLabel, range, ticks, marker, percent = true, even }: Props) {
   const [hover, setHover] = useState<number | null>(null);
   // Drawn at its real width, so the text stays readable on a phone.
   const [W, setWidth] = useState(560);
@@ -33,14 +35,14 @@ export function LineChart({ x, series, xLabel, yLabel, range, ticks, marker, per
     return () => observer.disconnect();
   }, []);
   const digits = Math.max(...ticks.map((v) => String(v).split(".")[1]?.length ?? 0));
-  const marks = ticks.map((v) => (percent ? `${Math.round(v * 100)}%` : v.toFixed(digits)));
+  const marks = ticks.map((v) => (percent ? `${Math.round(v * 100)}%` : fixed(v, digits, lang)));
   const PAD = { ...EDGE, left: Math.max(48, 14 + 8.5 * Math.max(...marks.map((m) => m.length))) };
   const px = (i: number) => {
     const share = even ? i / (x.length - 1) : (Number(x[i]) - Number(x[0])) / (Number(x[x.length - 1]) - Number(x[0]));
     return PAD.left + share * (W - PAD.left - PAD.right);
   };
   const py = (v: number) => PAD.top + ((range[1] - v) / (range[1] - range[0])) * (H - PAD.top - PAD.bottom);
-  const show = (v: number) => (percent ? `${(v * 100).toFixed(1)}%` : v.toFixed(3));
+  const show = (v: number) => (percent ? `${fixed(v * 100, 1, lang)}%` : fixed(v, 3, lang));
   const markerIndex = marker === undefined ? -1 : x.indexOf(marker);
   const active = hover ?? (markerIndex >= 0 ? markerIndex : null);
 
@@ -54,6 +56,18 @@ export function LineChart({ x, series, xLabel, yLabel, range, ticks, marker, per
     setHover(best);
   }
   const step = Math.ceil(x.length / (W < 420 ? 5 : 8));
+  const names = x.map((v) => (typeof v === "number" ? decimal(v, lang) : v));
+  // A label is dropped when it would touch the one before it, as long values do on a phone.
+  let taken = -Infinity;
+  const labels = names.map((name, i) => {
+    if (i % step && !(even && x.length <= 13)) return null;
+    const end = typeof x[i] === "string" && i === x.length - 1;
+    const at = px(i) + (end ? 14 : 0), wide = name.length * 7.4;
+    const left = at - (end ? wide : wide / 2);
+    if (left < taken + 4) return null;
+    taken = left + wide;
+    return { name, at, anchor: end ? ("end" as const) : ("middle" as const) };
+  });
 
   return (
     <figure ref={figure}>
@@ -69,7 +83,7 @@ export function LineChart({ x, series, xLabel, yLabel, range, ticks, marker, per
         ))}
         {active !== null && (
           <span className="tabular-nums text-muted">
-            {xLabel}: {x[active]}
+            {xLabel}: {names[active]}
           </span>
         )}
       </figcaption>
@@ -82,12 +96,12 @@ export function LineChart({ x, series, xLabel, yLabel, range, ticks, marker, per
             </text>
           </g>
         ))}
-        {x.map((value, i) =>
-          i % step === 0 || (even && x.length <= 13) ? (
-            <text key={i} x={px(i) + (typeof value === "string" && i === x.length - 1 ? 14 : 0)} y={H - PAD.bottom + 20} textAnchor={typeof value === "string" && i === x.length - 1 ? "end" : "middle"} fontSize="13" fill="var(--color-muted)" className="tabular-nums">
-              {value}
+        {labels.map((label, i) =>
+          label && (
+            <text key={i} x={label.at} y={H - PAD.bottom + 20} textAnchor={label.anchor} fontSize="13" fill="var(--color-muted)" className="tabular-nums">
+              {label.name}
             </text>
-          ) : null,
+          ),
         )}
         <text x={(PAD.left + W - PAD.right) / 2} y={H - 4} textAnchor="middle" fontSize="13" fill="var(--color-muted)">
           {xLabel}

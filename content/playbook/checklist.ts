@@ -47,7 +47,7 @@ export const stages: Stage[] = [
     { text: l("Check the file: row count, ids, no empty values, sensible range", "Periksa file: jumlah baris, id, tidak ada nilai kosong, rentang masuk akal") },
     { text: l("Pick final one: the best local score", "Pilih submission akhir pertama: skor lokal terbaik"), href: "/learn/leaderboard", winner: "709" },
     { text: l("Pick final two: a safer or clearly different blend, not a near copy", "Pilih submission akhir kedua: blend yang lebih aman atau jelas berbeda, bukan salinan"), href: "/learn/leaderboard" },
-    { text: l("Select both files on the site yourself. Some sites otherwise take your best public ones", "Pilih kedua file itu sendiri di situs. Sebagian situs kalau tidak mengambil yang publiknya terbaik") },
+    { text: l("Select both files on the site yourself. Some sites otherwise take your best public ones", "Pilih kedua file itu sendiri di situs. Kalau tidak, sebagian situs memakai yang skor publiknya terbaik") },
     { text: l("Finish hours before the deadline, since notebooks fail and queues grow", "Selesai beberapa jam sebelum tenggat, karena notebook bisa gagal dan antrean memanjang") },
   ] },
   { slug: "after", title: l("Afterwards", "Sesudahnya"), goal: l("This is where the next result comes from.", "Dari sinilah hasil berikutnya datang."), from: 1, to: 1, items: [

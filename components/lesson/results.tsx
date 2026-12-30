@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { LineChart } from "@/components/charts/line-chart";
 import { RangeDots } from "@/components/charts/range-dots";
 import type { Lesson } from "@/content/lessons/types";
-import { text, type Lang, type Localized } from "@/lib/i18n";
+import { decimal, fixed, text, type Lang, type Localized } from "@/lib/i18n";
 import { scale } from "@/lib/scale";
 import bench from "@/research/lessons/bench.json";
 import neural from "@/research/lessons/neural.json";
@@ -59,7 +59,7 @@ export function Numbers({ lang, head, rows }: { lang: Lang; head: string[]; rows
       <summary className="cursor-pointer py-2 text-muted hover:text-paper">{text[lang].showTable}</summary>
       <div className="overflow-x-auto">
         <table className="w-full text-left tabular-nums text-soft">
-          <thead className="text-muted"><tr>{head.map((h, i) => <th key={i} className="py-1 pr-4 font-normal">{h}</th>)}</tr></thead>
+          <thead className="text-muted"><tr>{head.map((h, i) => (h ? <th key={i} className="py-1 pr-4 font-normal">{h}</th> : <td key={i} />))}</tr></thead>
           <tbody>{rows.map((r) => <tr key={r.join()} className="border-t border-hair">{r.map((c, i) => <td key={i} className="py-1 pr-4">{c}</td>)}</tr>)}</tbody>
         </table>
       </div>
@@ -76,7 +76,7 @@ const downward: Record<string, Localized> = {
 const better = (metric: string, lang: Lang) => (upward[metric] ? upward[metric][lang] : downward[metric] ? downward[metric][lang] : metric === "AUC" ? copy[lang].higher : metric.includes("log") ? copy[lang].lowerLog : copy[lang].lower);
 
 function Chart({ sweep, only, lang }: { sweep: Sweep; only?: string[]; lang: Lang }) {
-  const show = (v: number) => (v >= 10 ? v.toFixed(1) : v.toFixed(3));
+  const show = (v: number) => (v >= 10 ? fixed(v, 1, lang) : fixed(v, 3, lang));
   const foot = <p className="mt-3 text-sm text-muted">{datasets[sweep.data]?.[lang] ?? names[sweep.data]?.[lang]}. {better(sweep.metric, lang)}</p>;
   if (sweep.type === "lines") {
     // The honest score comes first, so it has the same colour as in the simulators.
@@ -88,9 +88,9 @@ function Chart({ sweep, only, lang }: { sweep: Sweep; only?: string[]; lang: Lan
     const axis = axes[sweep.xLabel]?.[lang] ?? sweep.xLabel;
     return (
       <>
-        <LineChart x={sweep.x} even percent={false} range={range} ticks={ticks} xLabel={axis} yLabel={better(sweep.metric, lang)} series={series.map(([key, v], i) => ({ name: label(key, lang), color: COLORS[i], values: v.map((n) => Math.min(n, range[1])), dashed: i > 0 }))} />
+        <LineChart lang={lang} x={sweep.x} even percent={false} range={range} ticks={ticks} xLabel={axis} yLabel={better(sweep.metric, lang)} series={series.map(([key, v], i) => ({ name: label(key, lang), color: COLORS[i], values: v.map((n) => Math.min(n, range[1])), dashed: i > 0 }))} />
         {foot}
-        <Numbers lang={lang} head={[axis, ...series.map(([k]) => label(k, lang))]} rows={sweep.x.map((x, i) => [String(x), ...series.map(([, v]) => show(v[i]))])} />
+        <Numbers lang={lang} head={[axis, ...series.map(([k]) => label(k, lang))]} rows={sweep.x.map((x, i) => [decimal(x, lang), ...series.map(([, v]) => show(v[i]))])} />
       </>
     );
   }
@@ -102,7 +102,7 @@ function Chart({ sweep, only, lang }: { sweep: Sweep; only?: string[]; lang: Lan
   const rows = [...groups.values()].flat(), { range, ticks } = scale(rows.flatMap((r) => [r.min, r.max]));
   return (
     <>
-      <RangeDots groups={[...groups].map(([g, list]) => ({ title: g && label(g, lang), rows: list }))} range={range} ticks={ticks} format="decimal" axis="" />
+      <RangeDots lang={lang} groups={[...groups].map(([g, list]) => ({ title: g && label(g, lang), rows: list }))} range={range} ticks={ticks} format="decimal" axis="" />
       {foot}
       <Numbers lang={lang} head={["", "min", "mean", "max"]} rows={rows.map((r) => [r.label, show(r.min), show(r.mean), show(r.max)])} />
     </>
@@ -154,16 +154,16 @@ export function Results({ lesson, lang }: { lesson: Lesson; lang: Lang }) {
                     <span className="absolute inset-x-0 top-1/2 h-px bg-hair" />
                     {[...order].sort(([a], [b]) => +(a === mine) - +(b === mine)).map(([k, r]) => {
                       const at = (r.mean - lo) / (hi - lo);
-                      return <span key={k} title={`${label(k, lang)} ${r.mean.toFixed(digits)}`} className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-panel ${k === mine ? "size-4 bg-lamp" : "size-2.5 bg-[#6f6656]"}`} style={{ left: `${(auc ? at : 1 - at) * 100}%` }} />;
+                      return <span key={k} title={`${label(k, lang)} ${fixed(r.mean, digits, lang)}`} className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-panel ${k === mine ? "size-4 bg-lamp" : "size-2.5 bg-[#6f6656]"}`} style={{ left: `${(auc ? at : 1 - at) * 100}%` }} />;
                     })}
                   </div>
-                  <p className="mt-1 flex justify-between text-sm tabular-nums text-muted"><span>{(auc ? lo : hi).toFixed(digits)}</span><span className="text-lamp">{models[mine].mean.toFixed(digits)}</span><span>{(auc ? hi : lo).toFixed(digits)} {label(order[0][0], lang)}</span></p>
+                  <p className="mt-1 flex justify-between text-sm tabular-nums text-muted"><span>{fixed(auc ? lo : hi, digits, lang)}</span><span className="text-lamp">{fixed(models[mine].mean, digits, lang)}</span><span>{fixed(auc ? hi : lo, digits, lang)} {label(order[0][0], lang)}</span></p>
                   <p className="sr-only">{better(auc ? "AUC" : set === "prices" ? "log" : "", lang)}</p>
                 </div>
               );
             })}
           </div>
-          <Numbers lang={lang} head={[t.all, ...sets.map(([s]) => datasets[s][lang].split(" (")[0])]} rows={[...new Set(sets.flatMap(([, m]) => Object.keys(m)))].map((k) => [label(k, lang), ...sets.map(([s, m]) => (m[k] ? m[k].mean.toFixed(s === "diabetes" ? 1 : 3) : "–"))])} />
+          <Numbers lang={lang} head={[t.all, ...sets.map(([s]) => datasets[s][lang].split(" (")[0])]} rows={[...new Set(sets.flatMap(([, m]) => Object.keys(m)))].map((k) => [label(k, lang), ...sets.map(([s, m]) => (m[k] ? fixed(m[k].mean, s === "diabetes" ? 1 : 3, lang) : "–"))])} />
         </Block>
       )}
       <p className="text-sm text-muted">{t.code}</p>

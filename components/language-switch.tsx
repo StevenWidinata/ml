@@ -6,7 +6,8 @@ const names: Record<Lang, string> = { en: "English", id: "Indonesia" };
 /** A form, so a tap on a slow phone still counts before the scripts have loaded. */
 export function LanguageSwitch({ lang }: { lang: Lang }) {
   return (
-    <form action={setLang} role="group" aria-label={text[lang].language} className="flex">
+    <form action={setLang}>
+      <div role="group" aria-label={text[lang].language} className="flex">
       {LANGS.map((code) => (
         <button
           key={code}
@@ -19,6 +20,7 @@ export function LanguageSwitch({ lang }: { lang: Lang }) {
           {names[code]}
         </button>
       ))}
+      </div>
     </form>
   );
 }

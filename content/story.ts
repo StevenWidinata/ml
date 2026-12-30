@@ -16,7 +16,7 @@ export const story: { title: Localized; body: Localized }[] = [
     },
   },
   {
-    title: { en: "Hide a fifth from yourself", id: "Sembunyikan seperlima dari dirimu" },
+    title: { en: "Hide a fifth from yourself", id: "Sisihkan seperlima, jangan diintip" },
     body: {
       en: "Cut the rows into five folds. Train on four, score on the raised one, then rotate. This is the score you trust when the leaderboard says something else.",
       id: "Bagi baris menjadi lima fold. Latih di empat, nilai di yang terangkat, lalu bergiliran. Inilah skor yang kamu percaya saat leaderboard berkata lain.",

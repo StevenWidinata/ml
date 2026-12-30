@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cases, realData, recorded } from "@/content/practice/cases";
 import { requireSession } from "@/lib/auth/require-session";
-import { text } from "@/lib/i18n";
+import { fixed, text } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n/server";
 import { metrics } from "@/lib/score";
 
@@ -33,7 +33,7 @@ export default async function PracticePage() {
                 <Link href={`/practice/${c.slug}`} className="text-lamp decoration-1 underline-offset-4 after:absolute after:inset-0 group-hover:underline">{c.name[lang]}</Link>
               </h3>
               <div><p className="max-w-[60ch] leading-7 text-soft">{c.story[lang]}</p><Link href={`/practice/${c.slug}/timed`} className="relative z-10 mt-1 inline-flex min-h-11 items-center text-sm text-soft underline underline-offset-4 hover:text-paper">{t.timed}<span className="sr-only">: {c.name[lang]}</span></Link></div>
-              <p className="text-sm leading-6 text-muted md:text-right">{m.label}<span className="block">{t.goal} <span className="tabular-nums text-paper">{goal.toFixed(3)}</span>, {m.higher ? t.higher : t.lower}</span></p>
+              <p className="text-sm leading-6 text-muted md:text-right">{m.label}<span className="block">{t.goal} <span className="tabular-nums text-paper">{fixed(goal, 3, lang)}</span>, {m.higher ? t.higher : t.lower}</span></p>
             </li>
           );
         })}

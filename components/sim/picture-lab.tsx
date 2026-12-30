@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PictureLab as Config } from "@/content/lessons/labs";
-import type { Lang } from "@/lib/i18n";
+import { fixed, type Lang } from "@/lib/i18n";
 import data from "@/research/lessons/pictures.json";
 import { LabFrame, Slider } from "./lab-ui";
 import { Points } from "./points";
@@ -71,7 +71,7 @@ export function PictureLab({ lab, lang }: { lab: Config; lang: Lang }) {
       </div>}
       controls={<div className="text-sm text-soft">
         <Slider id="lab-main" label={t.saved} shown={`${data.ranks[at]} / 64`} min={0} max={data.ranks.length - 1} value={at} onChange={setAt} />
-        <dl className="mt-5 flex items-baseline justify-between border-t border-hair pt-3"><dt>{t.error}</dt><dd className="text-xl font-medium tabular-nums text-paper" aria-live="polite">{step.error.toFixed(3)}</dd></dl>
+        <dl className="mt-5 flex items-baseline justify-between border-t border-hair pt-3"><dt>{t.error}</dt><dd className="text-xl font-medium tabular-nums text-paper" aria-live="polite">{fixed(step.error, 3, lang)}</dd></dl>
         {method.parts && <><p className="mb-2 mt-6 max-w-[46ch] leading-6">{t.parts}</p><div className="grid grid-cols-8 gap-1.5">{method.parts.map((v, i) => <Tile key={i} values={v} signed label={`${i + 1}`} />)}</div></>}
       </div>}
     />

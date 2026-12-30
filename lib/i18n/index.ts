@@ -2,6 +2,9 @@ export const LANGS = ["en", "id"] as const;
 export type Lang = (typeof LANGS)[number];
 export const LANG_COOKIE = "lang";
 export type Localized = Record<Lang, string>;
+/** Indonesian writes a comma where English writes a point, and 3.000 there means three thousand. */
+export const decimal = (value: number | string, lang: Lang) => (lang === "id" ? String(value).replace(".", ",") : String(value));
+export const fixed = (value: number, digits: number, lang: Lang) => decimal(value.toFixed(digits), lang);
 
 export const text = {
   en: {

@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import { LineChart } from "@/components/charts/line-chart";
 import raw from "@/content/lessons/digits.json";
 import type { TextLab } from "@/content/lessons/labs";
-import type { Lang } from "@/lib/i18n";
+import { fixed, type Lang } from "@/lib/i18n";
 import { scale } from "@/lib/scale";
 import { alarm, changed, clock, encoded, lookalikes, luckyColumns, missing, people, rulers, spectrogram, typedWrong, copies, wave, type Clock, type Cure, type Fill, type Ruler, type Sound } from "@/lib/sim/prep";
 import { Facts, Plane } from "./image-labs";
@@ -21,13 +21,13 @@ export function Switch({ label, on, onChange }: { label: string; on: boolean; on
 }
 
 /** What the local score says against what new rows give, for every position of one slider. `run` must be stable. */
-export function Gap({ lang, values, at, run, names, xLabel, yLabel, format = (v) => v.toFixed(2) }: { lang: Lang; values: number[]; at: number; run: (v: number) => number[]; names: string[]; xLabel: string; yLabel: string; format?: (v: number) => string }) {
+export function Gap({ lang, values, at, run, names, xLabel, yLabel, format = (v) => fixed(v, 2, lang) }: { lang: Lang; values: number[]; at: number; run: (v: number) => number[]; names: string[]; xLabel: string; yLabel: string; format?: (v: number) => string }) {
   const { scores, stale } = useScores(values, run);
   if (!scores) return <p className="flex h-[17.5rem] items-center justify-center text-sm text-muted">{labText[lang].computing}</p>;
   const { range, ticks } = scale(scores.flat());
   return (
     <div className={stale ? "opacity-60 transition-opacity" : "transition-opacity"}>
-      <LineChart x={values} even percent={false} range={range} ticks={ticks} marker={values[at]} xLabel={xLabel} yLabel={yLabel} series={names.map((name, i) => ({ name, color: [ONE, ZERO, SAND][i], values: scores.map((s) => s[i]), dashed: i > 0 }))} />
+      <LineChart lang={lang} x={values} even percent={false} range={range} ticks={ticks} marker={values[at]} xLabel={xLabel} yLabel={yLabel} series={names.map((name, i) => ({ name, color: [ONE, ZERO, SAND][i], values: scores.map((s) => s[i]), dashed: i > 0 }))} />
       <Facts rows={names.map((name, i) => [name, format(scores[at][i])])} />
     </div>
   );
@@ -44,7 +44,7 @@ export function MissingLab({ lab, lang }: LabProps) {
         <Slider id="lab-share" label={t("Empty cells", "Sel kosong")} shown={`${share}%`} min={0} max={60} step={5} value={share} onChange={setShare} />
         <Slider id="lab-tells" label={t("How much more often defaulters leave it empty", "Seberapa lebih sering yang gagal bayar mengosongkannya")} shown={`${tells}%`} min={0} max={90} step={10} value={tells} onChange={setTells} />
         <div className="col-span-2 grid"><Pick label={t("What you do", "Yang kamu lakukan")} value={fill} options={[{ value: "drop", label: t("Train without those rows, guess the middle later", "Latih tanpa baris itu, tebak nilai tengah nanti") }, { value: "zero", label: t("Fill with zero", "Isi dengan nol") }, { value: "median", label: t("Fill with the median", "Isi dengan median") }, { value: "mark", label: t("Median, and mark the gap", "Median, dan tandai celahnya") }]} onChange={setFill} /></div>
-      </div><Facts rows={[[t("AUC on new customers", "AUC di pelanggan baru"), r.auc.toFixed(3)], [t("Default rate when empty, and when filled", "Tingkat gagal saat kosong, dan saat terisi"), `${Math.round(r.rate[0] * 100)}% / ${Math.round(r.rate[1] * 100)}%`], [t("Rows used for training", "Baris yang dipakai latihan"), String(r.kept)]]} /></>} />
+      </div><Facts rows={[[t("AUC on new customers", "AUC di pelanggan baru"), fixed(r.auc, 3, lang)], [t("Default rate when empty, and when filled", "Tingkat gagal saat kosong, dan saat terisi"), `${Math.round(r.rate[0] * 100)}% / ${Math.round(r.rate[1] * 100)}%`], [t("Rows used for training", "Baris yang dipakai latihan"), String(r.kept)]]} /></>} />
   );
 }
 
@@ -80,11 +80,11 @@ export function RulerLab({ lab, lang }: LabProps) {
   const near = new Set(r.order);
   return (
     <LabFrame lang={lang} intro={t("KNN looks for the five customers most like the white one, who earns 5,400 and paid late 4 times. The ruler decides who counts as near.", "KNN mencari lima pelanggan yang paling mirip dengan yang putih, berpenghasilan 5.400 dan telat bayar 4 kali. Penggarisnya menentukan siapa yang dianggap dekat.")} tries={lab.tries}
-      picture={<><Plot alt={t("Customers by income and late payments, neighbours in amber", "Pelanggan menurut penghasilan dan telat bayar, tetangga berwarna kuning")} x={[1000, 14000]} y={[-0.4, 6.4]} xTicks={[[2000, "2,000"], [6000, "6,000"], [10000, "10,000"], [14000, "14,000+"]]} yTicks={[0, 2, 4, 6].map((v) => [v, String(v)])} xLabel={t("Income (late payments upwards)", "Penghasilan (telat bayar ke atas)")} dots={r.rows.map(([a, b], i) => ({ x: a, y: b + (i ? (((i * 7) % 5) - 2) * 0.06 : 0), color: i === 0 ? "#f4ead9" : near.has(i) ? ONE : ZERO, ring: i === 0, size: near.has(i) || !i ? 7 : 4.5 }))} /><Key items={[["#f4ead9", t("Asked about", "Yang ditanyakan")], [ONE, t("Its five neighbours", "Lima tetangganya")]]} /></>}
+      picture={<><Plot alt={t("Customers by income and late payments, neighbours in amber", "Pelanggan menurut penghasilan dan telat bayar, tetangga berwarna kuning")} x={[1000, 14000]} y={[-0.4, 6.4]} xTicks={[[2000, t("2,000", "2.000")], [6000, t("6,000", "6.000")], [10000, t("10,000", "10.000")], [14000, t("14,000+", "14.000+")]]} yTicks={[0, 2, 4, 6].map((v) => [v, String(v)])} xLabel={t("Income (late payments upwards)", "Penghasilan (telat bayar ke atas)")} dots={r.rows.map(([a, b], i) => ({ x: a, y: b + (i ? (((i * 7) % 5) - 2) * 0.06 : 0), color: i === 0 ? "#f4ead9" : near.has(i) ? ONE : ZERO, ring: i === 0, size: near.has(i) || !i ? 7 : 4.5 }))} /><Key items={[["#f4ead9", t("Asked about", "Yang ditanyakan")], [ONE, t("Its five neighbours", "Lima tetangganya")]]} /></>}
       controls={<><div className={grid}>
         <div className="col-span-2 grid"><Pick label={t("Ruler", "Penggaris")} value={ruler} options={[{ value: "raw", label: t("Raw numbers", "Angka mentah") }, { value: "standard", label: t("Standard: average 0, spread 1", "Standar: rata-rata 0, sebaran 1") }, { value: "minmax", label: t("Lowest to highest: 0 to 1", "Terendah ke tertinggi: 0 sampai 1") }, { value: "rank", label: t("Rank in the queue", "Peringkat dalam antrean") }]} onChange={setRuler} /></div>
         <Switch label={t("Add one customer who earns 400,000", "Tambah satu pelanggan berpenghasilan 400.000")} on={rich} onChange={setRich} />
-      </div><Facts rows={[[t("Share of the distance decided by income", "Porsi jarak yang ditentukan penghasilan"), `${(r.income * 100).toFixed(r.income > 0.99 && r.income < 1 ? 2 : 0)}%`], [t("Late payments of the five neighbours", "Telat bayar lima tetangga"), r.order.map((i) => r.rows[i][1]).join(", ")]]} /></>} />
+      </div><Facts rows={[[t("Share of the distance decided by income", "Porsi jarak yang ditentukan penghasilan"), `${fixed(r.income * 100, r.income > 0.99 && r.income < 1 ? 2 : 0, lang)}%`], [t("Late payments of the five neighbours", "Telat bayar lima tetangga"), r.order.map((i) => r.rows[i][1]).join(", ")]]} /></>} />
   );
 }
 
@@ -93,7 +93,7 @@ type Code = "codes" | "onehot" | "counts" | "target";
 export function EncodingLab({ lab, lang }: LabProps) {
   const t = say(lang), [how, setHow] = useState<Code>("codes");
   const head = how === "onehot" ? CITIES.map((c) => `is_${c}`) : [{ codes: "city_code", counts: "city_count", target: "city_left", onehot: "" }[how]];
-  const cells = (i: number) => (how === "codes" ? [i < 0 ? "?" : String(i)] : how === "counts" ? [i < 0 ? "0" : String(COUNT[i])] : how === "target" ? [i < 0 ? "0.27" : ((COUNT[i] * LEFT[i] + 20 * 0.27) / (COUNT[i] + 20)).toFixed(2)] : CITIES.map((_, j) => String(+(i === j))));
+  const cells = (i: number) => (how === "codes" ? [i < 0 ? "?" : String(i)] : how === "counts" ? [i < 0 ? "0" : String(COUNT[i])] : how === "target" ? [i < 0 ? "0.27" : fixed((COUNT[i] * LEFT[i] + 20 * 0.27) / (COUNT[i] + 20), 2, lang)] : CITIES.map((_, j) => String(+(i === j))));
   const notes: Record<Code, string> = {
     codes: t("The model now believes Ubud is four times Jakarta. A tree can cut its way around that, a linear model cannot.", "Model sekarang percaya Ubud empat kali Jakarta. Pohon bisa memotong mengakalinya, model linear tidak bisa."),
     onehot: t("Honest, but one column per city. With 5,000 cities most columns hold a handful of ones.", "Jujur, tapi satu kolom per kota. Dengan 5.000 kota, sebagian besar kolom hanya berisi beberapa angka satu."),
@@ -133,7 +133,7 @@ export function PeopleLab({ lab, lang }: LabProps) {
     <LabFrame lang={lang} intro={t("Eight patients, twelve heart rates each. During a tremor the rate goes up by about 9. The white tick is each patient's median.", "Delapan pasien, masing-masing dua belas detak jantung. Saat tremor detaknya naik sekitar 9. Garis putih adalah median tiap pasien.")} tries={lab.tries}
       picture={<><Plot height={300} alt={t("Heart rate per patient, tremor in amber", "Detak jantung per pasien, tremor berwarna kuning")} x={own ? [-30, 40] : [30, 130]} y={[7.6, -0.6]} xTicks={(own ? [-20, 0, 20, 40] : [40, 70, 100, 130]).map((v) => [v, v > 0 && own ? `+${v}` : String(v)])} yTicks={Array.from({ length: 8 }, (_, i) => [i, `P${i + 1}`])} xLabel={own ? t("Beats above or below the patient's own median", "Detak di atas atau di bawah median pasien sendiri") : t("Beats per minute", "Detak per menit")} lines={r.middle.map((m, i) => ({ points: [[m, i - 0.34], [m, i + 0.34]], color: "#f4ead9" }))} dots={[...r.rows].sort((a, b) => a.event - b.event).map((d) => ({ x: d.value, y: d.who, color: d.event ? ONE : ZERO }))} /><Key items={[[ONE, t("Tremor", "Tremor")], [ZERO, t("Calm", "Tenang")]]} /></>}
       controls={<><div className={grid}><Slider id="lab-differ" label={t("How different the patients are", "Seberapa berbeda pasiennya")} shown={t(`about ${differ} beats`, `sekitar ${differ} detak`)} min={0} max={20} value={differ} onChange={setDiffer} /><Switch label={t("Subtract each patient's own median", "Kurangi dengan median pasien sendiri")} on={own} onChange={setOwn} /></div>
-        <Facts rows={[[t("AUC of this one column", "AUC satu kolom ini"), r.auc.toFixed(2)]]} /></>} />
+        <Facts rows={[[t("AUC of this one column", "AUC satu kolom ini"), fixed(r.auc, 2, lang)]]} /></>} />
   );
 }
 
@@ -143,9 +143,9 @@ export function ClockLab({ lab, lang }: LabProps) {
   const { range, ticks } = scale([...r.fit, ...r.truth]);
   return (
     <LabFrame lang={lang} intro={t("Bike rides per hour, with a rush in the morning and one in the evening. A linear model gets only the hour, in the form you choose.", "Sewa sepeda per jam, dengan jam sibuk pagi dan sore. Model linear hanya mendapat jamnya, dalam bentuk pilihanmu.")} tries={lab.tries}
-      picture={<LineChart x={Array.from({ length: 24 }, (_, i) => i)} percent={false} range={range} ticks={ticks} xLabel={t("Hour", "Jam")} yLabel={t("Rides", "Sewa")} series={[{ name: t("What the model learned", "Hasil belajar model"), color: ONE, values: r.fit }, { name: t("Truth", "Kenyataan"), color: ZERO, values: r.truth, dashed: true }]} />}
+      picture={<LineChart lang={lang} x={Array.from({ length: 24 }, (_, i) => i)} percent={false} range={range} ticks={ticks} xLabel={t("Hour", "Jam")} yLabel={t("Rides", "Sewa")} series={[{ name: t("What the model learned", "Hasil belajar model"), color: ONE, values: r.fit }, { name: t("Truth", "Kenyataan"), color: ZERO, values: r.truth, dashed: true }]} />}
       controls={<><div className="grid text-sm text-soft"><Pick label={t("The hour as", "Jam sebagai")} value={how} options={[{ value: "number", label: t("One number, 0 to 23", "Satu angka, 0 sampai 23") }, { value: "circle", label: t("One circle: sine and cosine", "Satu lingkaran: sinus dan kosinus") }, { value: "waves", label: t("Three circles: 24, 12 and 8 hours", "Tiga lingkaran: 24, 12, dan 8 jam") }, { value: "onehot", label: t("One column per hour", "Satu kolom per jam") }]} onChange={setHow} /></div>
-        <Facts rows={[[t("Typical error against the truth", "Kesalahan umum dari kenyataan"), r.miss.toFixed(1)], [t("Columns used", "Kolom terpakai"), String(r.columns)], [t("Jump from 23:00 to 0:00", "Lompatan dari 23.00 ke 0.00"), Math.abs(r.fit[23] - r.fit[0]).toFixed(0)]]} /></>} />
+        <Facts rows={[[t("Typical error against the truth", "Kesalahan umum dari kenyataan"), fixed(r.miss, 1, lang)], [t("Columns used", "Kolom terpakai"), String(r.columns)], [t("Jump from 23:00 to 0:00", "Lompatan dari 23.00 ke 0.00"), fixed(Math.abs(r.fit[23] - r.fit[0]), 0, lang)]]} /></>} />
   );
 }
 
@@ -167,9 +167,9 @@ export function AlarmLab({ lab, lang }: LabProps) {
     <LabFrame lang={lang} intro={t("1,000 payments, 20 of them fraud. The model gives each a probability. You choose from where on it raises the alarm.", "1.000 pembayaran, 20 di antaranya penipuan. Model memberi peluang untuk masing-masing. Kamu memilih mulai dari mana alarmnya berbunyi.")} tries={lab.tries}
       picture={<div className="grid grid-cols-2 gap-3" aria-live="polite">{box(r.caught, t("fraud, caught", "penipuan, tertangkap"), true)}{box(r.missed, t("fraud, missed", "penipuan, terlewat"), r.missed === 0)}{box(r.wrong, t("honest, but blocked", "jujur, tapi diblokir"), r.wrong === 0)}{box(r.quiet, t("honest, left alone", "jujur, dibiarkan"), true)}</div>}
       controls={<><div className={grid}>
-        <Slider id="lab-threshold" label={t("Alarm from a probability of", "Alarm mulai dari peluang")} shown={STEPS[at].toFixed(2)} min={0} max={STEPS.length - 1} value={at} onChange={setAt} />
+        <Slider id="lab-threshold" label={t("Alarm from a probability of", "Alarm mulai dari peluang")} shown={fixed(STEPS[at], 2, lang)} min={0} max={STEPS.length - 1} value={at} onChange={setAt} />
         <div className="col-span-2 grid"><Pick label={t("Class weight of fraud in training", "Bobot kelas penipuan saat latihan")} value={weight} options={[1, 10, 49].map((v) => ({ value: v, label: v === 1 ? t("1, untouched", "1, apa adanya") : v === 49 ? t("49, both classes equal", "49, kedua kelas setara") : String(v) }))} onChange={setWeight} /></div>
-      </div><Facts rows={[["F1", r.f1.toFixed(2)], [t("Precision and recall", "Precision dan recall"), `${r.precision.toFixed(2)} / ${r.recall.toFixed(2)}`], [t("Average precision, any threshold", "Average precision, ambang apa pun"), r.ap.toFixed(3)], [t("Mean probability (truth 0.02)", "Rata-rata peluang (aslinya 0,02)"), r.mean.toFixed(2)]]} /></>} />
+      </div><Facts rows={[["F1", fixed(r.f1, 2, lang)], [t("Precision and recall", "Precision dan recall"), `${fixed(r.precision, 2, lang)} / ${fixed(r.recall, 2, lang)}`], [t("Average precision, any threshold", "Average precision, ambang apa pun"), fixed(r.ap, 3, lang)], [t("Mean probability (truth 0.02)", "Rata-rata peluang (aslinya 0,02)"), fixed(r.mean, 2, lang)]]} /></>} />
   );
 }
 
@@ -210,6 +210,6 @@ export function SoundLab({ lab, lang }: LabProps) {
         <Slider id="lab-window" label={t("Window", "Jendela")} shown={t(`${n} values, ${n / 2} ms`, `${n} nilai, ${n / 2} ms`)} min={0} max={WINDOWS.length - 1} value={at} onChange={setAt} />
         <Slider id="lab-noise" label={labText[lang].noise} shown={String(noise)} min={0} max={10} value={noise} onChange={setNoise} />
         <Switch label={t("Take the log of the loudness", "Ambil log dari kerasnya suara")} on={log} onChange={setLog} />
-      </div><Facts rows={[[t("One row covers", "Satu baris mencakup"), `${(2000 / n).toFixed(1)} Hz`], [t("One column mixes", "Satu kolom mencampur"), `${n / 2} ms`]]} /></>} />
+      </div><Facts rows={[[t("One row covers", "Satu baris mencakup"), `${fixed(2000 / n, 1, lang)} Hz`], [t("One column mixes", "Satu kolom mencampur"), `${n / 2} ms`]]} /></>} />
   );
 }

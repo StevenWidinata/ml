@@ -1,4 +1,4 @@
-import type { Localized } from "./i18n";
+import { decimal, type Localized } from "./i18n";
 
 export type Column = {
   name: string; type: string; missing: number[]; unique: number; empty: number | null;
@@ -32,7 +32,7 @@ export function advice(c: Column, average: number, split: boolean): Localized[] 
     else if (c.unique > 20) out.push({ en: `${c.unique} values, some of them rare. One-hot with a minimum count, or let CatBoost encode it.`, id: `${c.unique} nilai, sebagian jarang. One-hot dengan jumlah minimum, atau biarkan CatBoost yang meng-encode.` });
     else out.push({ en: "Few values, so one-hot is fine.", id: "Nilainya sedikit, jadi one-hot sudah cukup." });
   }
-  if (c.range && c.range[2] > 12 * Math.max(c.range[1], 1e-9) && c.range[1] > 0) out.push({ en: `The largest value, ${c.range[2]}, is far above the middle, ${c.range[1]}. Look at those rows. If they are real, a log helps linear models.`, id: `Nilai terbesar, ${c.range[2]}, jauh di atas nilai tengah, ${c.range[1]}. Periksa baris itu. Kalau memang nyata, log membantu model linear.` });
+  if (c.range && c.range[2] > 12 * Math.max(c.range[1], 1e-9) && c.range[1] > 0) out.push({ en: `The largest value, ${c.range[2]}, is far above the middle, ${c.range[1]}. Look at those rows. If they are real, a log helps linear models.`, id: `Nilai terbesar, ${decimal(c.range[2], "id")}, jauh di atas nilai tengah, ${decimal(c.range[1], "id")}. Periksa baris itu. Kalau memang nyata, log membantu model linear.` });
   if (known.length > 2) {
     const total = known.reduce((s, p) => s + p.w, 0), mean = known.reduce((s, p) => s + p.w * p.v, 0) / total;
     const spread = Math.sqrt(known.reduce((s, p) => s + p.w * (p.v - mean) ** 2, 0) / total) / Math.abs(average);
@@ -59,7 +59,7 @@ export function spreadAdvice(c: Column): Localized[] {
   if (flat) return [{ en: "Spread evenly with no peak. That is typical of a code or an id. Its distances mean nothing, so leave it out.", id: "Tersebar rata tanpa puncak. Itu ciri kode atau id. Jaraknya tidak berarti, jadi jangan dipakai." }];
   if (c.unique <= 12) return [{ en: `Only ${c.unique} different values. Ask if the step from one to the next is a real amount. If it is just a name, leave it out.`, id: `Hanya ${c.unique} nilai berbeda. Tanyakan apakah langkah antar nilai memang jumlah nyata. Kalau hanya nama, jangan dipakai.` }];
   const out: Localized[] = [];
-  if (lo >= 0 && hi > 4 * mid && hi > 1) out.push({ en: `The largest value, ${hi}, is far above the middle, ${mid}. Take the log before scaling.`, id: `Nilai terbesar, ${hi}, jauh di atas nilai tengah, ${mid}. Ambil log sebelum menyamakan skala.` });
+  if (lo >= 0 && hi > 4 * mid && hi > 1) out.push({ en: `The largest value, ${hi}, is far above the middle, ${mid}. Take the log before scaling.`, id: `Nilai terbesar, ${decimal(hi, "id")}, jauh di atas nilai tengah, ${decimal(mid, "id")}. Ambil log sebelum menyamakan skala.` });
   out.push({ en: "Scale it, so that it counts as much as the other columns.", id: "Samakan skalanya, supaya bobotnya sama dengan kolom lain." });
   return out;
 }

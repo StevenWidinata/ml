@@ -1,13 +1,13 @@
 import { LineChart } from "@/components/charts/line-chart";
 import { RangeDots } from "@/components/charts/range-dots";
-import { text, type Lang } from "@/lib/i18n";
+import { fixed, text, type Lang } from "@/lib/i18n";
 import results from "@/research/knn/results.json";
 
 const { scaling, noise, blend, versions } = results;
-const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
+const pct = (v: number, lang: Lang = "en") => `${fixed(v * 100, 1, lang)}%`;
 const [wine, cancer] = scaling;
 const last = noise[noise.length - 1];
-const loss = (data: number, model: number) => blend[data].models[model].logLoss.mean.toFixed(3);
+const loss = (data: number, model: number, lang: Lang = "en") => fixed(blend[data].models[model].logLoss.mean, 3, lang);
 
 const copy = {
   en: {
@@ -33,16 +33,16 @@ const copy = {
     title: "Tiga eksperimen di data nyata",
     intro: `Ini hasil rekaman, bukan langsung. Setiap perbandingan memakai fold yang sama untuk tiap pilihan. Batang menunjukkan pengulangan terburuk sampai terbaik. Data: wine, breast cancer, dan digits bawaan scikit-learn ${versions["scikit-learn"]}.`,
     a: "1. Apakah scaling berpengaruh?",
-    aText: `Ya. Pada wine, akurasi naik dari ${pct(wine.raw.mean)} ke ${pct(wine.scaled.mean)}. Scaling menang di ${wine.scaledWins} dari ${wine.repeats} pengulangan pada kedua dataset.`,
+    aText: `Ya. Pada wine, akurasi naik dari ${pct(wine.raw.mean, "id")} ke ${pct(wine.scaled.mean, "id")}. Scaling menang di ${wine.scaledWins} dari ${wine.repeats} pengulangan pada kedua dataset.`,
     aDo: "Scale dulu. Atur k belakangan.",
     raw: "Kolom mentah", scaled: "Di-scale", wine: "Wine", "breast cancer": "Breast cancer", digits: "Angka tulisan tangan",
     aAxis: "Akurasi, 5 fold, 20 pengulangan",
     b: "2. Apa akibat kolom yang tidak berguna?",
-    bText: `Kami menambahkan kolom berisi noise acak ke wine. Dengan 200 kolom, KNN turun ke ${pct(last.knn.mean)}, sedangkan random forest tetap ${pct(last.forest.mean)}. Pohon bisa mengabaikan kolom. Jarak tidak bisa.`,
+    bText: `Kami menambahkan kolom berisi noise acak ke wine. Dengan 200 kolom, KNN turun ke ${pct(last.knn.mean, "id")}, sedangkan random forest tetap ${pct(last.forest.mean, "id")}. Pohon bisa mengabaikan kolom. Jarak tidak bisa.`,
     bDo: "Beri KNN daftar kolom yang pendek, dan pilih daftarnya di dalam tiap fold.",
     bAxis: "Kolom noise yang ditambahkan", acc: "Akurasi", forest: "Random forest",
     c: "3. Bisakah model lemah memperbaiki model kuat?",
-    cText: `KNN sendirian punya log loss lebih buruk daripada LightGBM di kedua dataset. Rata-rata sederhana keduanya mengalahkan LightGBM di semua ${blend[0].repeats} pengulangan, di keduanya: ${loss(0, 0)} ke ${loss(0, 2)} pada breast cancer, ${loss(1, 0)} ke ${loss(1, 2)} pada digits.`,
+    cText: `KNN sendirian punya log loss lebih buruk daripada LightGBM di kedua dataset. Rata-rata sederhana keduanya mengalahkan LightGBM di semua ${blend[0].repeats} pengulangan, di keduanya: ${loss(0, 0, "id")} ke ${loss(0, 2, "id")} pada breast cancer, ${loss(1, 0, "id")} ke ${loss(1, 2, "id")} pada digits.`,
     cDo: "Nilai sebuah model dari tambahannya ke blend, bukan dari skornya sendiri.",
     cNote: "Sebagian kenaikan ini datang karena rata-rata melunakkan jawaban LightGBM yang terlalu yakin. Datasetnya kecil dan LightGBM-nya tidak di-tuning, jadi uji di fold-mu sendiri.",
     cAxis: "Log loss, makin rendah makin baik", average: "Rata-rata keduanya",
@@ -73,7 +73,7 @@ export function KnnExperiments({ lang }: { lang: Lang }) {
       <summary className="cursor-pointer py-2 text-muted hover:text-paper">{text[lang].showTable}</summary>
       <div className="overflow-x-auto">
         <table className="w-full text-left tabular-nums text-soft">
-          <thead className="text-muted"><tr>{head.map((h) => <th key={h} className="py-1 pr-4 font-normal">{h}</th>)}</tr></thead>
+          <thead className="text-muted"><tr>{head.map((h) => (h ? <th key={h} className="py-1 pr-4 font-normal">{h}</th> : <td key={h} />))}</tr></thead>
           <tbody>{rows.map((r) => <tr key={r.join()} className="border-t border-hair">{r.map((c, i) => <td key={i} className="py-1 pr-4">{c}</td>)}</tr>)}</tbody>
         </table>
       </div>
@@ -85,25 +85,28 @@ export function KnnExperiments({ lang }: { lang: Lang }) {
       <p className="mb-8 mt-3 max-w-[70ch] leading-7 text-soft">{t.intro}</p>
       <Experiment title={t.a} body={t.aText} action={t.aDo} label={t.do}>
         <RangeDots
+ lang={lang}
           groups={[wine, cancer].map((d) => ({ title: names[d.data], rows: [{ label: t.raw, ...d.raw }, { label: t.scaled, ...d.scaled, strong: true }] }))}
           range={[0.6, 1]} ticks={[0.6, 0.7, 0.8, 0.9, 1]} format="percent" axis={t.aAxis}
         />
-        {numbers(["", "min", "mean", "max"], [wine, cancer].flatMap((d) => (["raw", "scaled"] as const).map((key) => [`${names[d.data]}, ${t[key]}`, pct(d[key].min), pct(d[key].mean), pct(d[key].max)])))}
+        {numbers(["", "min", "mean", "max"], [wine, cancer].flatMap((d) => (["raw", "scaled"] as const).map((key) => [`${names[d.data]}, ${t[key]}`, pct(d[key].min, lang), pct(d[key].mean, lang), pct(d[key].max, lang)])))}
       </Experiment>
       <Experiment title={t.b} body={t.bText} action={t.bDo} label={t.do}>
         <LineChart
+ lang={lang}
           x={noise.map((n) => n.extra)} even
           series={[{ name: "KNN", color: "#c98a2b", values: noise.map((n) => n.knn.mean) }, { name: t.forest, color: "#4f93d8", values: noise.map((n) => n.forest.mean), dashed: true }]}
           xLabel={t.bAxis} yLabel={t.acc} range={[0.6, 1]} ticks={[0.6, 0.7, 0.8, 0.9, 1]}
         />
-        {numbers([t.bAxis, "KNN", t.forest], noise.map((n) => [String(n.extra), pct(n.knn.mean), pct(n.forest.mean)]))}
+        {numbers([t.bAxis, "KNN", t.forest], noise.map((n) => [String(n.extra), pct(n.knn.mean, lang), pct(n.forest.mean, lang)]))}
       </Experiment>
       <Experiment title={t.c} body={t.cText} action={t.cDo} label={t.do} note={t.cNote}>
         <RangeDots
+ lang={lang}
           groups={blend.map((d) => ({ title: names[d.data], rows: d.models.map((m) => ({ label: model[m.name] ?? m.name, ...m.logLoss, strong: m.name === "Average" })) }))}
           range={[0, 0.35]} ticks={[0, 0.1, 0.2, 0.3]} format="decimal" axis={t.cAxis}
         />
-        {numbers(["", "log loss", t.acc], blend.flatMap((d) => d.models.map((m) => [`${names[d.data]}, ${model[m.name] ?? m.name}`, m.logLoss.mean.toFixed(3), pct(m.accuracy.mean)])))}
+        {numbers(["", "log loss", t.acc], blend.flatMap((d) => d.models.map((m) => [`${names[d.data]}, ${model[m.name] ?? m.name}`, fixed(m.logLoss.mean, 3, lang), pct(m.accuracy.mean, lang)])))}
       </Experiment>
       <p className="text-sm text-muted">{t.code}</p>
     </section>

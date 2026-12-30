@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { LineChart } from "@/components/charts/line-chart";
 import network from "@/content/cases/network.json";
 import type { ForecastLab as ForecastConfig, TextLab } from "@/content/lessons/labs";
-import type { Lang } from "@/lib/i18n";
+import { decimal, fixed, type Lang } from "@/lib/i18n";
 import { scale } from "@/lib/scale";
 import { factorise, flow, forecast, makeSeries, MAZE, qLearn, rankScores, rmse } from "@/lib/sim/signals";
 import { Facts } from "./image-labs";
@@ -40,15 +40,15 @@ export function ForecastLab({ lab, lang }: { lab: ForecastConfig; lang: Lang }) 
   const { range, ticks } = scale([...all, ...guess]);
   return (
     <LabFrame lang={lang} intro={t.series} tries={lab.tries}
-      picture={<LineChart x={all.map((_, i) => i + 1)} marker={84} percent={false} range={range} ticks={ticks} xLabel={t.day} yLabel={t.sold} series={[{ name: t.real, color: ZERO, values: all }, { name: t.guess, color: ONE, values: all.map((_, i) => (i < 84 ? NaN : guess[i - 84])) }]} />}
+      picture={<LineChart lang={lang} x={all.map((_, i) => i + 1)} marker={84} percent={false} range={range} ticks={ticks} xLabel={t.day} yLabel={t.sold} series={[{ name: t.real, color: ZERO, values: all }, { name: t.guess, color: ONE, values: all.map((_, i) => (i < 84 ? NaN : guess[i - 84])) }]} />}
       controls={<>
         <div className="grid grid-cols-2 gap-x-5 gap-y-4 text-sm text-soft">
-          <Slider id="lab-main" label={lab.label[lang]} shown={String(lab.values[at])} min={0} max={lab.values.length - 1} value={at} onChange={setAt} />
+          <Slider id="lab-main" label={lab.label[lang]} shown={decimal(lab.values[at], lang)} min={0} max={lab.values.length - 1} value={at} onChange={setAt} />
           <Slider id="lab-noise" label={labText[lang].noise} shown={String(noise)} min={0} max={8} value={noise} onChange={setNoise} />
           <Pick label={t.trend} value={turn} options={t.trends.map((label, value) => ({ value, label }))} onChange={setTurn} />
           <button type="button" onClick={() => setSeed(seed + 1)} className={quiet}>{labText[lang].shuffle}</button>
         </div>
-        <Facts rows={[[t.miss, rmse(guess, future).toFixed(1)], [t.naive, rmse(future.map((_, i) => past[77 + (i % 7)]), future).toFixed(1)]]} />
+        <Facts rows={[[t.miss, fixed(rmse(guess, future), 1, lang)], [t.naive, fixed(rmse(future.map((_, i) => past[77 + (i % 7)]), future), 1, lang)]]} />
       </>}
     />
   );
@@ -63,14 +63,14 @@ export function FactorLab({ lab, lang }: { lab: TextLab; lang: Lang }) {
   const [size, setSize] = useState(1);
   const [epochs, setEpochs] = useState(60);
   const guess = useMemo(() => factorise(FULL.map((r, u) => r.map((v, i) => (EMPTY.has(u * 6 + i) || HIDDEN.has(u * 6 + i) ? null : v))), size, epochs, 3), [size, epochs]);
-  const error = (keep: (c: number) => boolean) => { const cells = FULL.flat().map((v, c) => [v, guess[Math.floor(c / 6)][c % 6], c]).filter((x) => keep(x[2])); return rmse(cells.map((c) => c[0]), cells.map((c) => c[1])).toFixed(2); };
+  const error = (keep: (c: number) => boolean) => { const cells = FULL.flat().map((v, c) => [v, guess[Math.floor(c / 6)][c % 6], c]).filter((x) => keep(x[2])); return fixed(rmse(cells.map((c) => c[0]), cells.map((c) => c[1])), 2, lang); };
   return (
     <LabFrame lang={lang} intro={t.table} tries={lab.tries}
       picture={<>
         <table className="w-full table-fixed border-separate border-spacing-1 text-center tabular-nums">
           <thead><tr><td />{FILMS.map((_, i) => <th key={i} scope="col" className="text-xs font-normal text-muted"><span className="sr-only">{t.film} </span>{"ABCDEF"[i]}</th>)}</tr></thead>
           <tbody>{FULL.map((r, u) => <tr key={u}><th scope="row" className="text-xs font-normal text-muted"><span className="sr-only">{t.person} </span>{u + 1}</th>{r.map((v, i) => { const c = u * 6 + i, g = guess[u][i], w = Math.max(0, Math.min(1, (g - 1) / 4)); return (
-            <td key={i} className={`h-12 rounded-lg ${HIDDEN.has(c) ? "outline-2 -outline-offset-2 outline-paper" : ""}`} style={{ background: `color-mix(in oklab, ${ONE} ${Math.round(w * 78)}%, #15110d)` }}><span className="block text-base font-medium leading-5">{EMPTY.has(c) ? "·" : v}</span><span className="block text-xs leading-4">{g.toFixed(1)}</span></td>
+            <td key={i} className={`h-12 rounded-lg ${HIDDEN.has(c) ? "outline-2 -outline-offset-2 outline-paper" : ""}`} style={{ background: `color-mix(in oklab, ${ONE} ${Math.round(w * 58)}%, #15110d)` }}><span className="block text-base font-medium leading-5">{EMPTY.has(c) ? "·" : v}</span><span className="block text-xs leading-4">{fixed(g, 1, lang)}</span></td>
           ); })}</tr>)}</tbody>
         </table>
         <p className="mt-3 text-sm text-muted">{t.legend}</p>
@@ -99,7 +99,7 @@ export function RankLab({ lab, lang }: { lab: TextLab; lang: Lang }) {
           {i > 0 && <button type="button" aria-label={`${t.up} ${t.item} ${"ABCDEFGHIJ"[item]}`} onClick={() => setOrder(order.with(i, order[i - 1]).with(i - 1, item))} className="h-9 cursor-pointer rounded-md px-3 text-sm hover:underline">{t.up}</button>}
         </li>
       ))}</ol>}
-      controls={<><Facts rows={t.scores.map((n, i) => [n, values[i].toFixed(3)])} /><button type="button" onClick={() => setOrder(START)} className={`${quiet} mt-6`}>{t.reset}</button></>}
+      controls={<><Facts rows={t.scores.map((n, i) => [n, fixed(values[i], 3, lang)])} /><button type="button" onClick={() => setOrder(START)} className={`${quiet} mt-6`}>{t.reset}</button></>}
     />
   );
 }
@@ -164,8 +164,8 @@ export function MazeLab({ lab, lang }: { lab: TextLab; lang: Lang }) {
           <Slider id="lab-explore" label={t.explore} shown={`${explore}%`} min={0} max={60} step={5} value={explore} onChange={setExplore} />
           <button type="button" onClick={() => setSeed(seed + 1)} className={`${quiet} col-span-2`}>{lang === "en" ? "New random moves" : "Gerakan acak baru"}</button>
         </div>
-        <Facts rows={[[t.way, reached ? t.yes : t.no], ...(reached ? ([[t.steps, String(path.length - 1)]] as [string, string][]) : []), [t.games50, (totals.slice(-20).reduce((a, b) => a + b, 0) / Math.min(20, totals.length)).toFixed(0)]]} />
-        <div className="mt-6"><LineChart x={long.map((_, i) => (i + 1) * 20)} percent={false} marker={GAMES[at]} range={range} ticks={ticks} xLabel={t.games} yLabel={t.games50} series={[{ name: t.games50, color: ONE, values: long }]} /></div>
+        <Facts rows={[[t.way, reached ? t.yes : t.no], ...(reached ? ([[t.steps, String(path.length - 1)]] as [string, string][]) : []), [t.games50, fixed(totals.slice(-20).reduce((a, b) => a + b, 0) / Math.min(20, totals.length), 0, lang)]]} />
+        <div className="mt-6"><LineChart lang={lang} x={long.map((_, i) => (i + 1) * 20)} percent={false} marker={GAMES[at]} range={range} ticks={ticks} xLabel={t.games} yLabel={t.games50} series={[{ name: t.games50, color: ONE, values: long }]} /></div>
       </>}
     />
   );

@@ -40,7 +40,7 @@ export default async function NotebooksPage() {
               <dl className="mt-4 space-y-1 text-soft">
                 <div><dt className="inline text-muted">{t.change}: </dt><dd className="inline">{n.change[lang]}</dd></div>
                 <div><dt className="inline text-muted">{t.needs}: </dt><dd className="inline">{n.needs[lang]}</dd></div>
-                <div><dt className="inline text-muted">{t.works}: </dt><dd className="inline"><Link href={`/practice/${c.slug}`} className="text-lamp underline-offset-4 hover:underline">{c.name[lang]}</Link></dd></div>
+                <div><dt className="inline text-muted">{t.works}: </dt><dd className="inline"><Link href={`/practice/${c.slug}`} className="text-lamp underline decoration-lamp/50 underline-offset-4 hover:decoration-lamp">{c.name[lang]}</Link></dd></div>
               </dl>
               <details className="mt-4">
                 <summary className="flex min-h-11 w-fit cursor-pointer items-center text-soft underline underline-offset-4 hover:text-paper">{t.show}</summary>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LineChart } from "@/components/charts/line-chart";
+import { fixed, type Lang } from "@/lib/i18n";
 import { Explorer, type Row } from "@/components/winners/explorer";
 import data from "@/content/winners/data.json";
 import { habits, practices, tools } from "@/content/winners/habits";
@@ -66,7 +67,7 @@ const words = {
   },
 };
 
-const points = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v * 100).toFixed(1)}`;
+const points = (v: number, lang: Lang) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${fixed(Math.abs(v * 100), 1, lang)}`;
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
 export default async function WinnersPage() {
@@ -90,7 +91,7 @@ export default async function WinnersPage() {
     <div className="overflow-x-auto">
       <table className="mt-3 w-full min-w-md text-left text-sm">
         <thead className="text-muted">
-          <tr>{head.map((h) => <th key={h} className={`${cell} font-normal`}>{h}</th>)}</tr>
+          <tr>{head.map((h) => (h ? <th key={h} className={`${cell} font-normal`}>{h}</th> : <td key={h} className={cell} />))}</tr>
         </thead>
         <tbody>
           {body.map((r) => (
@@ -101,9 +102,9 @@ export default async function WinnersPage() {
     </div>
   );
   const trend = (part: { posts: number[]; share: Record<string, number[]> }, title: string, note: string, a: string, b: string, more: string[]) => (
-    <div className="rounded-2xl bg-panel p-5 md:p-7">
+    <div className="min-w-0 rounded-2xl bg-panel p-5 md:p-7">
       <h3 className="mb-4 text-xl font-medium">{title}</h3>
-      <LineChart x={x} even xLabel={t.period} yLabel={t.share} range={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} series={[{ name: tools[a], color: "#c98a2b", values: part.share[a] }, { name: tools[b], color: "#4f93d8", values: part.share[b], dashed: true }]} />
+      <LineChart lang={lang} x={x} even xLabel={t.period} yLabel={t.share} range={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} series={[{ name: tools[a], color: "#c98a2b", values: part.share[a] }, { name: tools[b], color: "#4f93d8", values: part.share[b], dashed: true }]} />
       <p className="mt-4 leading-7 text-soft">{note}</p>
       <details className="mt-3">
         <summary className="cursor-pointer py-3 text-sm text-muted hover:text-paper">{t.moreTools}</summary>
@@ -114,13 +115,13 @@ export default async function WinnersPage() {
 
   return (
     <article className="mx-auto max-w-6xl space-y-24 px-5 pb-28 pt-10 md:space-y-32 md:px-8 lg:pt-16">
-      <header className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
+      <header className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
         <div>
           <h1 className="text-4xl font-medium leading-[1.06] md:text-6xl">{t.title}</h1>
           <p className="mt-7 max-w-[60ch] text-lg leading-8 text-soft">{t.intro}</p>
           <p className="mt-5 max-w-[60ch] text-lg leading-8 text-paper">{t.intro2}</p>
         </div>
-        <figure className="self-start rounded-2xl bg-panel p-5 md:p-7">
+        <figure className="min-w-0 self-start rounded-2xl bg-panel p-5 md:p-7">
           <figcaption className="text-lg font-medium">{t.gapTitle}</figcaption>
           <div className="mt-4 text-sm">
             {gaps.map((g) => (
@@ -131,7 +132,7 @@ export default async function WinnersPage() {
                   <span className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-white/20" style={{ left: at(g.low), right: `calc(100% - ${at(g.high)})` }} />
                   <span className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-lamp ring-2 ring-panel" style={{ left: at(g.difference) }} />
                 </span>
-                <span className="text-right tabular-nums text-paper">{points(g.difference)}</span>
+                <span className="text-right tabular-nums text-paper">{points(g.difference, lang)}</span>
               </div>
             ))}
             <div className="mt-2 flex justify-between pl-[7rem] text-muted sm:pl-[12.25rem] sm:pr-[3.75rem]">
@@ -142,7 +143,7 @@ export default async function WinnersPage() {
           <p className="mt-4 text-sm leading-6 text-muted">{t.gapNote}</p>
           <details className="mt-2">
             <summary className="cursor-pointer py-3 text-sm text-muted hover:text-paper">{t.all}</summary>
-            {table([t.name, t.first, t.lower, t.gap, t.range], comparison.tags.map((g) => [tools[g.tag], pct(g.first), pct(g.lower), points(g.difference), `${points(g.low)} … ${points(g.high)}`]))}
+            {table([t.name, t.first, t.lower, t.gap, t.range], comparison.tags.map((g) => [tools[g.tag], pct(g.first), pct(g.lower), points(g.difference, lang), `${points(g.low, lang)} … ${points(g.high, lang)}`]))}
           </details>
         </figure>
       </header>

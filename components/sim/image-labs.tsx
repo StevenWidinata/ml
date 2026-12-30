@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import images from "@/content/cases/images.json";
 import type { TextLab } from "@/content/lessons/labs";
-import type { Lang } from "@/lib/i18n";
+import { fixed, type Lang } from "@/lib/i18n";
 import { filter, overlap, suppress, type Box } from "@/lib/sim/signals";
 import { LabFrame, Pick, Slider } from "./lab-ui";
 
@@ -75,12 +75,12 @@ export function BoxLab({ lab, lang }: { lab: TextLab; lang: Lang }) {
     <LabFrame lang={lang} intro={t.box} tries={lab.tries}
       picture={<svg viewBox="0 0 100 64" role="img" aria-label={t.alt} className="w-full rounded-lg bg-field">
         {OBJECTS.map((o, i) => <g key={i}><ellipse cx={o.x + o.w / 2} cy={o.y + o.h * 0.66} rx={o.w / 2} ry={o.h * 0.34} fill="#4a4034" /><circle cx={o.x + o.w / 2} cy={o.y + o.h * 0.22} r={o.h * 0.22} fill="#5d5142" /><rect x={o.x} y={o.y} width={o.w} height={o.h} fill="none" stroke="#cdbfa9" strokeWidth="0.4" strokeDasharray="1.4 1" /></g>)}
-        {kept.map((i) => { const b = PROPOSED[i]; return <g key={i}><rect x={b.x} y={b.y} width={b.w} height={b.h} fill="none" stroke="#ffc873" strokeWidth="0.7" /><text x={b.x + 0.8} y={b.y - 0.9} fontSize="3.4" fill="#f4ead9">{b.score.toFixed(2)}</text></g>; })}
+        {kept.map((i) => { const b = PROPOSED[i]; return <g key={i}><rect x={b.x} y={b.y} width={b.w} height={b.h} fill="none" stroke="#ffc873" strokeWidth="0.7" /><text x={b.x + 0.8} y={b.y - 0.9} fontSize="3.4" fill="#f4ead9">{fixed(b.score, 2, lang)}</text></g>; })}
       </svg>}
       controls={<>
         <div className="grid grid-cols-2 gap-y-4 text-sm text-soft">
-          <Slider id="lab-main" label={t.sure} shown={sure.toFixed(2)} min={0} max={0.95} step={0.05} value={sure} onChange={setSure} />
-          <Slider id="lab-same" label={t.same} shown={same.toFixed(2)} min={0.05} max={0.95} step={0.05} value={same} onChange={setSame} />
+          <Slider id="lab-main" label={t.sure} shown={fixed(sure, 2, lang)} min={0} max={0.95} step={0.05} value={sure} onChange={setSure} />
+          <Slider id="lab-same" label={t.same} shown={fixed(same, 2, lang)} min={0.05} max={0.95} step={0.05} value={same} onChange={setSame} />
         </div>
         <Facts rows={facts} />
         <p className="mt-3 text-sm leading-6 text-muted">{t.note}</p>

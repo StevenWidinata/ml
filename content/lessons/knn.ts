@@ -134,7 +134,7 @@ for w in (0.0, 0.1, 0.3, 0.5, 1.0):
   ],
   sources: {
     sklearn: { title: "scikit-learn: Nearest neighbors", url: "https://scikit-learn.org/stable/modules/neighbors.html" },
-    otto: { title: "Otto Product Classification, 2nd place interview with Alexander Guschin", url: "https://aitopics.org/doc/news:40FE0E09" },
+    otto: { title: "Kaggle blog, Otto Product Classification: 2nd place interview with Alexander Guschin (archived)", url: "https://web.archive.org/web/20191216075005/http://blog.kaggle.com:80/2015/06/09/otto-product-classification-winners-interview-2nd-place-alexander-guschin/" },
     mlcontests: { title: "ML Contests: State of machine learning competitions 2025", url: "https://mlcontests.com/state-of-machine-learning-competitions-2025" },
   },
 };

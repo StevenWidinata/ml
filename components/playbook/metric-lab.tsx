@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { ONE, Pick, Slider, ZERO } from "@/components/sim/lab-ui";
 import { Plot } from "@/components/sim/plot";
-import type { Lang } from "@/lib/i18n";
+import { decimal, fixed, type Lang } from "@/lib/i18n";
 import { score } from "@/lib/score";
 
 // Eleven days of sales. One of them is a party.
@@ -41,16 +41,16 @@ export function MetricLab({ lang }: { lang: Lang }) {
   const p = useMemo(() => ROWS.map((r) => 1 / (1 + Math.exp(-r.odds * stretch))), [stretch]);
   const said = p.map((v) => +(v >= cut)), hit = said.reduce((s, v, i) => s + v * Y[i], 0), all = said.reduce((a, b) => a + b, 0);
   const bins = Array.from({ length: 20 }, (_, b) => [0, 1].map((y) => p.filter((v, i) => Y[i] === y && Math.min(19, Math.floor(v * 20)) === b).length)), high = Math.max(...bins.map(([a, b]) => a + b));
-  const line = (name: string, v: number) => <div key={name} className="flex justify-between border-t border-hair py-2.5"><dt>{name}</dt><dd className="tabular-nums text-paper">{v.toFixed(3)}</dd></div>;
+  const line = (name: string, v: number) => <div key={name} className="flex justify-between border-t border-hair py-2.5"><dt>{name}</dt><dd className="tabular-nums text-paper">{fixed(v, 3, lang)}</dd></div>;
   return (
     <div className="space-y-14 rounded-2xl bg-panel p-5 md:p-8">
       <section>
         <h2 className="text-2xl font-medium">{t.a}</h2><p className="mt-2 max-w-[65ch] leading-7 text-soft">{t.aText}</p>
         <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-12">
-          <Plot dots={[{ x: guess, y: errors[kind](guess), color: ONE, ring: true, size: 7 }]} lines={[{ points: GRID.map((g, i) => [g, curve[i]]), color: ONE }]} x={[0, 20]} y={[floor, top]} xTicks={[[0, "0"], [5, "5"], [10, "10"], [15, "15"], [20, "20"]]} yTicks={[[curve[low], curve[low].toFixed(1)], [top, top.toFixed(1)]]} xLabel={t.guess} alt={`${kind.toUpperCase()}, ${t.guess}`} height={240} />
+          <Plot dots={[{ x: guess, y: errors[kind](guess), color: ONE, ring: true, size: 7 }]} lines={[{ points: GRID.map((g, i) => [g, curve[i]]), color: ONE }]} x={[0, 20]} y={[floor, top]} xTicks={[[0, "0"], [5, "5"], [10, "10"], [15, "15"], [20, "20"]]} yTicks={[[curve[low], fixed(curve[low], 1, lang)], [top, fixed(top, 1, lang)]]} xLabel={t.guess} alt={`${kind.toUpperCase()}, ${t.guess}`} height={240} />
           <div className="text-sm text-soft">
-            <div className="grid grid-cols-2 gap-x-4 gap-y-5"><div className="col-span-2 max-w-52"><Pick label={t.metric} value={kind} options={[{ value: "rmse", label: "RMSE" }, { value: "mae", label: "MAE" }, { value: "rmsle", label: "RMSLE" }]} onChange={setKind} /></div><Slider id="metric-guess" label={t.guess} shown={guess.toFixed(1)} min={0} max={20} step={0.1} value={guess} onChange={setGuess} /></div>
-            <dl className="mt-4 text-base">{line(t.now, errors[kind](guess))}{line(`${t.best}, ${t.at(GRID[low].toFixed(1))}`, curve[low])}</dl>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-5"><div className="col-span-2 max-w-52"><Pick label={t.metric} value={kind} options={[{ value: "rmse", label: "RMSE" }, { value: "mae", label: "MAE" }, { value: "rmsle", label: "RMSLE" }]} onChange={setKind} /></div><Slider id="metric-guess" label={t.guess} shown={fixed(guess, 1, lang)} min={0} max={20} step={0.1} value={guess} onChange={setGuess} /></div>
+            <dl className="mt-4 text-base">{line(t.now, errors[kind](guess))}{line(`${t.best}, ${t.at(fixed(GRID[low], 1, lang))}`, curve[low])}</dl>
             <p className="mt-4 max-w-[52ch] text-base leading-7">{t.why[kind]}</p>
           </div>
         </div>
@@ -62,17 +62,17 @@ export function MetricLab({ lang }: { lang: Lang }) {
             <svg viewBox="0 0 480 220" className="w-full" role="img" aria-label={t.hist}>
               {bins.map(([no, yes], b) => { const x = 8 + b * 23.2, h = (n: number) => (n / high) * 165; return <g key={b}><rect x={x} width="20" y={180 - h(no)} height={h(no)} fill={ZERO} /><rect x={x} width="20" y={180 - h(no) - h(yes)} height={h(yes)} fill={ONE} /></g>; })}
               <line x1="8" x2="472" y1="180.5" y2="180.5" stroke="var(--color-hair)" /><line x1={8 + cut * 464} x2={8 + cut * 464} y1="6" y2="180" stroke="var(--color-paper)" strokeDasharray="4 4" />
-              {[0, 0.25, 0.5, 0.75, 1].map((v) => <text key={v} x={8 + v * 464} y="198" textAnchor={v === 0 ? "start" : v === 1 ? "end" : "middle"} fontSize="13" fill="var(--color-muted)">{v}</text>)}<text x="240" y="216" textAnchor="middle" fontSize="13" fill="var(--color-muted)">{t.hist}</text>
+              {[0, 0.25, 0.5, 0.75, 1].map((v) => <text key={v} x={8 + v * 464} y="198" textAnchor={v === 0 ? "start" : v === 1 ? "end" : "middle"} fontSize="13" fill="var(--color-muted)">{decimal(v, lang)}</text>)}<text x="240" y="216" textAnchor="middle" fontSize="13" fill="var(--color-muted)">{t.hist}</text>
             </svg>
             <p className="mt-2 flex gap-5 text-sm text-soft">{([[ZERO, t.no], [ONE, t.yes]] as const).map(([c, n]) => <span key={n} className="flex items-center gap-2"><span aria-hidden="true" className="size-3 rounded-full" style={{ background: c }} />{n}</span>)}</p>
           </div>
           <div className="text-sm text-soft">
-            <div className="grid grid-cols-2 gap-5"><Slider id="metric-stretch" label={t.stretch} shown={`× ${stretch.toFixed(1)}`} min={0.2} max={4} step={0.1} value={stretch} onChange={setStretch} /><Slider id="metric-cut" label={t.threshold} shown={cut.toFixed(2)} min={0.02} max={0.98} step={0.02} value={cut} onChange={setCut} /></div>
-            <dl className="mt-3 grid gap-x-8 text-base sm:grid-cols-2">
-              <div className="sm:col-span-2"><p className="mt-3 text-sm text-muted">{t.order}</p><div className="grid gap-x-8 sm:grid-cols-2">{line("ROC AUC", score("auc", Y, p))}{line("Average precision", score("ap", Y, p))}</div></div>
-              <div><p className="mt-3 text-sm text-muted">{t.prob}</p>{line("Log loss", score("logloss", Y, p))}</div>
-              <div><p className="mt-3 text-sm text-muted">{t.cut}</p>{line("F1", (2 * hit) / (all + 40))}{line("Accuracy", said.filter((v, i) => v === Y[i]).length / 200)}</div>
-            </dl>
+            <div className="grid grid-cols-2 gap-5"><Slider id="metric-stretch" label={t.stretch} shown={`× ${fixed(stretch, 1, lang)}`} min={0.2} max={4} step={0.1} value={stretch} onChange={setStretch} /><Slider id="metric-cut" label={t.threshold} shown={fixed(cut, 2, lang)} min={0.02} max={0.98} step={0.02} value={cut} onChange={setCut} /></div>
+            <div className="mt-3 grid gap-x-8 text-base sm:grid-cols-2">
+              <div className="sm:col-span-2"><p className="mt-3 text-sm text-muted">{t.order}</p><dl className="grid gap-x-8 sm:grid-cols-2">{line("ROC AUC", score("auc", Y, p))}{line("Average precision", score("ap", Y, p))}</dl></div>
+              <div><p className="mt-3 text-sm text-muted">{t.prob}</p><dl>{line("Log loss", score("logloss", Y, p))}</dl></div>
+              <div><p className="mt-3 text-sm text-muted">{t.cut}</p><dl>{line("F1", (2 * hit) / (all + 40))}{line("Accuracy", said.filter((v, i) => v === Y[i]).length / 200)}</dl></div>
+            </div>
           </div>
         </div>
         <h3 className="mt-8 font-medium">{t.predict}</h3><ol className="mt-2 list-decimal space-y-1 pl-5 leading-7 text-soft marker:text-lamp">{t.tryIt.map((x) => <li key={x}>{x}</li>)}</ol>

@@ -2,7 +2,7 @@
 
 A private study site for data science competitions, in English and Indonesian. Every page is behind one login.
 
-Phases 1 to 8 of 9 are done: the login, the 3D home page, the roadmap with saved progress, search, the winners page, 91 lessons (classic models, trees and ensembles, methods without labels, neural networks for tables, text, images, sound, time series, recommendations and networks, preprocessing and validation), twelve practice competitions with charts and a scored submission box, a cleaning desk for text and tables, a page that reads your own CSV in the browser and suggests a split, an experiment lab for seeds, epochs and repeated runs, and the winning playbook: a model picker, a dated competition checklist, a metric guide, six notebook templates, an ensembling lab and timed runs of every practice case against a board of real models.
+All nine phases are done: the login, the 3D home page, the roadmap with saved progress, search, the winners page, 91 lessons (classic models, trees and ensembles, methods without labels, neural networks for tables, text, images, sound, time series, recommendations and networks, preprocessing and validation), twelve practice competitions with charts and a scored submission box, a cleaning desk for text and tables, a page that reads your own CSV in the browser and suggests a split, an experiment lab for seeds, epochs and repeated runs, and the winning playbook: a model picker, a dated competition checklist, a metric guide, six notebook templates, an ensembling lab and timed runs of every practice case against a board of real models.
 
 ## Where things come from
 
