@@ -24,6 +24,7 @@ describe.each(Object.entries(simple))("%s", (slug, s) => {
     expect(s.steps).toHaveLength(5);
     expect(s.remember).toHaveLength(3);
     expect(s.check.length).toBeGreaterThanOrEqual(3);
+    expect([...s.steps, s.mission.text].some((t) => t.en.includes("[[")), "a word to tap").toBe(true);
     for (const q of s.check) expect(q.options[q.answer]).toBeDefined();
   });
   it("uses short sentences and only words from the glossary", () => {

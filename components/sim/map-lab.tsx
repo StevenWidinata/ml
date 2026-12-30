@@ -79,7 +79,7 @@ export function MapLab({ lab, lang }: { lab: Config; lang: Lang }) {
   const best = scores ? scores.reduce((b, s, i) => (s.cv > scores[b].cv ? i : b), 0) : 0;
   return (
     <LabFrame
-      lang={lang} intro={t.map} tries={lab.tries} now={{ shape, ...(scores && !stale && { best: at === best, ...scores[Math.min(at, scores.length - 1)] }) }}
+      lang={lang} intro={t.map} tries={lab.tries} now={{ shape, facts: params, ...(scores && !stale && { best: at === best, ...scores[Math.min(at, scores.length - 1)] }) }}
       picture={
         <>
           <canvas ref={canvas} role="img" aria-label={t.alt} className="aspect-square w-full rounded-lg" />

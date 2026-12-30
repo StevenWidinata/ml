@@ -1,14 +1,6 @@
-import { fixed, type Lang, type Localized } from "@/lib/i18n";
 import { bestLine, bestS, houses, jars, kicks, meanMiss, purple, sureDina, tea, trust, words } from "@/lib/sim/see";
+import { both, l, q } from "./make";
 import type { Simple } from "./types";
-
-const l = (en: string, id: string): Localized => ({ en, id });
-/** The same sentence in both languages around calculated numbers. */
-const both = (en: (n: (value: number, digits?: number) => string) => string, id: (n: (value: number, digits?: number) => string) => string): Localized => {
-  const n = (lang: Lang) => (value: number, digits = 0) => fixed(value, digits, lang).replace("-", "−");
-  return l(en(n("en")), id(n("id")));
-};
-const q = (question: Localized, options: Localized[], answer: number, hint: Localized, why: Localized) => ({ question, options, answer, hint, why });
 
 const line = bestLine(tea), flat = tea.reduce((s, p) => s + p.y, 0) / tea.length;
 const curve = bestS(kicks), straight = bestLine(kicks);

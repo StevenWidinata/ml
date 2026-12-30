@@ -12,6 +12,7 @@ import { BoardLab, FilesLab, FoldLab, LeakLab, StrangerLab, TimeLab, TriesLab } 
 import { KnnLab } from "@/components/sim/knn-lab";
 import { MapLab } from "@/components/sim/map-lab";
 import { FactorLab, FlowLab, ForecastLab, MazeLab, RankLab } from "@/components/sim/other-labs";
+import { OrderLab } from "@/components/sim/order-lab";
 import { PictureLab } from "@/components/sim/picture-lab";
 import { AlarmLab, ClockLab, CopiesLab, DigitLab, EncodingLab, LuckLab, MissingLab, OutlierLab, PeopleLab, RulerLab, SoundLab, TargetLab } from "@/components/sim/prep-labs";
 import { CleaningLab, CutLab, SlangLab } from "@/components/sim/text-labs";
@@ -24,7 +25,7 @@ import { requireSession } from "@/lib/auth/require-session";
 import { text } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n/server";
 
-const special = { words: WordsLab, mask: MaskLab, filter: FilterLab, boxes: BoxLab, factors: FactorLab, rank: RankLab, flow: FlowLab, maze: MazeLab,
+const special = { order: OrderLab, words: WordsLab, mask: MaskLab, filter: FilterLab, boxes: BoxLab, factors: FactorLab, rank: RankLab, flow: FlowLab, maze: MazeLab,
   missing: MissingLab, outlier: OutlierLab, copies: CopiesLab, ruler: RulerLab, encoding: EncodingLab, target: TargetLab, people: PeopleLab, clock: ClockLab, luck: LuckLab, alarm: AlarmLab, digit: DigitLab, sound: SoundLab, folds: FoldLab, strangers: StrangerLab, time: TimeLab, tries: TriesLab, files: FilesLab, leak: LeakLab, board: BoardLab, cleaning: CleaningLab, slang: SlangLab, cut: CutLab };
 type Props = { params: Promise<{ slug: string }> };
 const usageKey: Record<string, string> = { "linear-regression": "linear", "logistic-regression": "logistic", "decision-tree": "tree", "missing-values": "imputation", "class-imbalance": "smote", "adversarial-validation": "adversarial" };

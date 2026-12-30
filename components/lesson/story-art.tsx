@@ -1,11 +1,14 @@
 import type { ReactNode } from "react";
 import { tones as c } from "@/components/map/scenes";
+import { treesArt } from "./art/trees";
+import { validationArt } from "./art/validation";
 
 const Glass = ({ x, y }: { x: number; y: number }) => <g><path d={`M${x} ${y}h16l-3 24h-10Z`} fill="#c98f52" stroke={c.woodDark} strokeWidth="1.5" strokeLinejoin="round" /><path d={`M${x + 9} ${y}l4-9`} stroke={c.roof} strokeWidth="2.5" strokeLinecap="round" /><path d={`M${x + 4} ${y + 5}h5v5h-5Z`} fill="#fff" opacity="0.8" /></g>;
 const House = ({ x, y, s = 1, children }: { x: number; y: number; s?: number; children?: ReactNode }) => <g transform={`translate(${x} ${y}) scale(${s})`}><path d="M-19-22v22h38v-22Z" fill={c.cream} stroke={c.stoneDark} strokeWidth="1.5" /><path d="M-25-21 0-43 25-21Z" fill={c.roof} strokeLinejoin="round" stroke={c.roof} strokeWidth="2" /><rect x="-5" y="-15" width="10" height="15" fill={c.woodDark} />{children}</g>;
 const Flag = ({ fill }: { fill: string }) => <g><path d="M12-34v-20" stroke={c.woodDark} strokeWidth="2" /><path d="M12-54h16v10H12Z" fill={fill} /></g>;
 
 const art: Record<string, ReactNode> = {
+  ...validationArt, ...treesArt,
   "linear-regression": <>
     <circle cx="204" cy="28" r="13" fill={c.sun} /><path d="M0 92Q110 80 240 92V120H0Z" fill={c.grass} />
     <path d="M52 50v58M168 50v58" stroke={c.woodDark} strokeWidth="5" /><rect x="44" y="76" width="132" height="32" rx="3" fill={c.wood} /><rect x="40" y="71" width="140" height="8" rx="3" fill={c.woodDark} />

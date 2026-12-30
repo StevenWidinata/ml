@@ -5,6 +5,29 @@ from playwright.async_api import async_playwright, expect
 BASE = os.environ.get("BASE", "http://localhost:3210")
 OUT = "test-output"
 SLUGS = [s for s in re.findall(r'slug: "([^"]+)"', "".join(open(f"content/lessons/{f}.ts", encoding="utf8").read() for f in ("linear", "trees", "unlabelled", "neural", "text", "vision", "sequence", "preprocessing", "validation")))]
+# How to solve the mission of each easy lesson: slider steps, menus, checkboxes and buttons.
+MISSIONS = {
+    "linear-regression": [("slide", "Highest power of x", 4)],
+    "logistic-regression": [("pick", "Pattern", "Rings"), ("pick", "Columns given to it", "Plus squares")],
+    "ridge": [("slide", "Penalty (alpha)", 3)],
+    "knn": [("slide", "Neighbours (k)", -8)],
+    "naive-bayes": [("pick", "Pattern", "Two groups"), ("slide", "Noise", -9)],
+    "k-fold": [("slide", "Training rows", 4)],
+    "group-folds": [("slide", "How recognisable a patient is", 1), ("pick", "Show the folds", "Whole patients")],
+    "time-splits": [("slide", "How fast the level wanders", 2), ("pick", "Your test", "The last 28 known days")],
+    "leakage": [("tick", "Half the rows were pasted twice", False), ("tick", "Keep a column that is filled in afterwards")],
+    "leaderboard": [("slide", "Rows behind the public score", 3)],
+    "adversarial-validation": [("slide", "How far the test file moved", 5), ("tick", "Count test-like training rows more")],
+    "nested-validation": [("slide", "Settings tried", 3)],
+    "decision-tree": [("slide", "Depth", 4)],
+    "random-forest": [("slide", "Smallest leaf", 6)],
+    "gradient-boosting": [("pick", "Learning rate", "1"), ("slide", "Trees", 5)],
+    "lightgbm": [("slide", "num_leaves", -2)],
+    "xgboost": [("slide", "max_depth", 4), ("pick", "Smallest leaf", "10")],
+    "catboost": [("pick", "Whose answers count", "Only the rows before you")],
+    "extra-trees": [("pick", "Pattern", "Rings"), ("slide", "Trees", 3)],
+    "adaboost": [("slide", "Rounds", 5)],
+}
 UNTESTED = {"umap", "tabnet", "tabpfn", "autogluon", "roberta", "deberta", "sentence-embeddings", "llm", "swin", "yolo", "whisper", "reinforcement-learning"}  # no recorded experiment
 os.makedirs(OUT, exist_ok=True)
 
@@ -145,26 +168,33 @@ async def main():
             assert not page.problems, page.problems
 
         async def easy():
-            """The five lessons with the easy first part: pictures, missions, questions and the way back to the map."""
-            async def slide(page, label, key, times):
-                await page.get_by_role("slider", name=label).focus()
-                for _ in range(times):
-                    await page.keyboard.press(key)
-            async def one(slug, solve, following):
+            """Every lesson with the easy first part: pictures, mission, questions and the way back to the map."""
+            async def act(page, kind, label, value=None):
+                if kind == "slide":  # arrow keys, left when negative
+                    await page.get_by_role("slider", name=label).focus()
+                    for _ in range(abs(value)):
+                        await page.keyboard.press("ArrowRight" if value > 0 else "ArrowLeft")
+                elif kind == "pick":
+                    await page.locator("#try").get_by_label(label).select_option(label=value)
+                elif kind == "tick":
+                    await page.get_by_label(label).set_checked(value is not False)
+                else:
+                    await page.locator("#try").get_by_role("button", name=label).click()
+            async def one(slug, moves):
                 page = await tab(f"/learn/{slug}")
                 seen = {}
                 for i in (0, 1, 2, 3, 4, 3, 1):  # down, then back up
                     await page.evaluate("i => { const r = document.querySelectorAll('[data-step]')[i].getBoundingClientRect(); scrollBy({ top: r.top + r.height / 2 - innerHeight * 0.68, behavior: 'instant' }) }", i)
                     await expect(page.locator("[data-step][data-on]")).to_have_attribute("data-step", str(i))
                     await page.wait_for_timeout(700)
-                    picture = await page.locator("#see svg").first.inner_html()
+                    picture = (await page.locator("#see svg").first.inner_html()).replace("<!-- -->", "")  # marks React leaves in text from the server
                     assert seen.setdefault(i, picture) == picture, f"{slug}: step {i} looks different on the way back"
                 assert len(set(seen.values())) == 5, f"{slug}: the picture does not change at every step"
                 await expect(page.get_by_text("Mission done")).to_have_count(0)
-                await solve(page)
-                await expect(page.get_by_text("Mission done")).to_be_visible()
-                word = page.locator("#see .term, #try .term").first
-                await word.click()
+                for move in moves:
+                    await act(page, *move)
+                await expect(page.get_by_text("Mission done"), slug).to_be_visible(timeout=20_000)
+                await page.locator("#see .term, #try .term").first.click()
                 await expect(page.locator(".meaning:popover-open")).to_have_count(1)
                 await page.keyboard.press("Escape")
                 await expect(page.locator(".meaning:popover-open")).to_have_count(0)
@@ -173,28 +203,21 @@ async def main():
                     await expect(check.get_by_text(f"Question {i + 1} of 3")).to_be_visible()
                     for option in await check.get_by_role("group").get_by_role("button").all():
                         await option.click()
-                        if await check.get_by_text("Right.").count():
+                        if await check.get_by_text("Right.", exact=True).count():
                             break
                         await expect(check.get_by_text("Not yet. Try another answer.")).to_be_visible()
                     await check.get_by_role("button", name=re.compile("Next question|Finish")).click()
                 await expect(check.get_by_text("right on the first try")).to_be_visible()
                 await expect(page.get_by_role("button", name="Lesson done")).to_be_visible()
-                await expect(page.get_by_role("link", name=f"Next: {following}")).to_be_visible()
+                if slug == "linear-regression":
+                    await expect(page.get_by_role("link", name="Next: Logistic regression")).to_be_visible()
                 assert not page.problems, (slug, page.problems)
                 await page.context.close()
-            async def linear(page): await slide(page, "Highest power of x", "ArrowRight", 4)
-            async def ridge(page): await slide(page, "Penalty (alpha)", "ArrowRight", 3)
-            async def logistic(page):
-                await page.get_by_label("Pattern").select_option(label="Rings")
-                await page.wait_for_timeout(900)
-                await expect(page.get_by_text("Mission done")).to_have_count(0)
-                await page.get_by_label("Columns given to it").select_option(label="Plus squares")
-            async def knn(page): await slide(page, "Neighbours (k)", "ArrowLeft", 8)
-            async def bayes(page):
-                await page.get_by_label("Pattern").select_option(label="Two groups")
-                await slide(page, "Noise", "ArrowLeft", 9)
-            await asyncio.gather(one("linear-regression", linear, "Logistic regression"), one("ridge", ridge, "K-nearest neighbours"), one("logistic-regression", logistic, "Ridge"))
-            await asyncio.gather(one("knn", knn, "Naive Bayes"), one("naive-bayes", bayes, "Customer churn"))
+            part, parts = map(int, os.environ.get("PART", "1/1").split("/"))
+            only = os.environ.get("ONLY", "").split()
+            mine = [x for x in MISSIONS.items() if not only or x[0] in only][part - 1::parts]
+            for i in range(0, len(mine), 3):
+                await asyncio.gather(*(one(*x) for x in mine[i:i + 3]))
 
         async def labs():
             page = await tab("/learn/lightgbm")

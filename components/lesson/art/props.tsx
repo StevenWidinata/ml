@@ -1,0 +1,11 @@
+import type { ReactNode } from "react";
+import { tones as c } from "@/components/map/scenes";
+
+/* Things that appear in several story pictures. Every picture is 240 by 120, on a pale sky. */
+export const Table = ({ y = 90 }: { y?: number }) => <><rect y={y} width="240" height={120 - y} fill={c.wood} /><path d={`M0 ${y}h240`} stroke={c.woodDark} strokeWidth="3" /></>;
+export const Ground = () => <><path d="M0 84Q120 70 240 84V120H0Z" fill={c.grass} /><path d="M0 104Q120 94 240 104V120H0Z" fill={c.hill} /></>;
+export const Card = ({ x, y, turn = 0, w = 34, h = 44, children }: { x: number; y: number; turn?: number; w?: number; h?: number; children?: ReactNode }) => <g transform={`translate(${x} ${y}) rotate(${turn})`}><rect x={-w / 2} y={-h / 2} width={w} height={h} rx="4" fill="#fff" stroke={c.stoneDark} strokeWidth="1.5" />{children}</g>;
+export const Text = ({ x, y, size = 16, children }: { x: number; y: number; size?: number; children: ReactNode }) => <text x={x} y={y} textAnchor="middle" fontSize={size} fontWeight="650" fill={c.ink}>{children}</text>;
+export const Glass = ({ x, y, s = 1 }: { x: number; y: number; s?: number }) => <g transform={`translate(${x} ${y}) scale(${s})`}><path d="M0 0h16l-3 24H3Z" fill="#c98f52" stroke={c.woodDark} strokeWidth="1.5" strokeLinejoin="round" /><path d="m9 0 4-9" stroke={c.roof} strokeWidth="2.5" strokeLinecap="round" /><path d="M4 5h5v5H4Z" fill="#fff" opacity="0.8" /></g>;
+export const Tree = ({ x, y, s = 1 }: { x: number; y: number; s?: number }) => <g transform={`translate(${x} ${y}) scale(${s})`}><path d="M0 0v-26" stroke={c.woodDark} strokeWidth="6" strokeLinecap="round" /><circle cx="-11" cy="-34" r="13" fill={c.leafDark} /><circle cx="11" cy="-34" r="13" fill={c.leaf} /><circle cy="-46" r="14" fill={c.leaf} /></g>;
+export const Stall = ({ x, y, letter, fill = c.roof }: { x: number; y: number; letter: string; fill?: string }) => <g transform={`translate(${x} ${y})`}><path d="M-24-40V0M24-40V0" stroke={c.woodDark} strokeWidth="4" /><rect x="-28" y="-20" width="56" height="20" rx="2" fill={c.wood} /><path d="M-32-38-25-56h50l7 18Z" fill={fill} stroke={c.woodDark} strokeWidth="1.2" strokeLinejoin="round" /><rect x="-10" y="-18" width="20" height="16" rx="3" fill="#fff" /><Text x={0} y={-5} size={14}>{letter}</Text></g>;

@@ -12,7 +12,7 @@ export type MapLab = Base & { type: "map"; kind: Kind; key: string; fixed?: Para
 export type CurveLab = Base & { type: "curve"; kind: CurveKind; truth?: Truth; noise?: number; mix?: boolean };
 export type ClusterLab = Base & { type: "cluster"; kind: ClusterKind; scene: Scene };
 export type PictureLab = { type: "picture"; method: "pca" | "svd" | "nmf" | "autoencoder" | "tsne"; tries: Localized[] };
-export type TextLab = { type: "words" | "mask" | "filter" | "boxes" | "factors" | "rank" | "flow" | "maze" | "missing" | "outlier" | "copies" | "ruler" | "encoding" | "target" | "people" | "clock" | "luck" | "alarm" | "digit" | "sound" | "folds" | "strangers" | "time" | "tries" | "files" | "leak" | "board" | "cleaning" | "slang" | "cut"; tries: Localized[] };
+export type TextLab = { type: "order" | "words" | "mask" | "filter" | "boxes" | "factors" | "rank" | "flow" | "maze" | "missing" | "outlier" | "copies" | "ruler" | "encoding" | "target" | "people" | "clock" | "luck" | "alarm" | "digit" | "sound" | "folds" | "strangers" | "time" | "tries" | "files" | "leak" | "board" | "cleaning" | "slang" | "cut"; tries: Localized[] };
 export type ForecastLab = { type: "forecast"; method: Method; label: Localized; values: number[]; start: number; tries: Localized[] };
 export type Lab = MapLab | CurveLab | ClusterLab | PictureLab | TextLab | ForecastLab;
 
@@ -78,6 +78,9 @@ export const labs: Record<string, Lab> = {
   lightgbm: { type: "map", kind: "boosting", key: "leaves", label: l("num_leaves", "num_leaves"), values: [2, 3, 4, 6, 8, 12, 16, 31], start: 4, choices: [minLeaf, rates], fixed: { trees: 50, rate: 0.1 }, tries: [
     l("Set num_leaves to 31, the default. Is it too much for 160 rows?", "Atur num_leaves ke 31, nilai default. Apakah terlalu banyak untuk 160 baris?"),
     l("Which control rescues it best: fewer leaves or bigger leaves?", "Kontrol mana yang paling menolong: daun lebih sedikit atau lebih besar?")] },
+  catboost: { type: "order", tries: [
+    l("Go to 1 row per shop and count everybody. What does the training score say about a coin?", "Pindah ke 1 baris per toko dan hitung semuanya. Apa kata skor latih tentang sebuah koin?"),
+    l("With 25 rows per shop the two ways come close. Why?", "Dengan 25 baris per toko kedua cara berdekatan. Mengapa?")] },
   voting: { type: "map", kind: "vote", key: "soft", label: l("0 counts votes, 1 averages probabilities", "0 menghitung suara, 1 merata-ratakan peluang"), values: [0, 1], start: 0, tries: [
     l("Switch between 0 and 1. Which map has shades, and which has only steps?", "Ganti antara 0 dan 1. Peta mana yang punya gradasi, dan mana yang hanya bertingkat?"),
     l("Draw new rows several times. Does one of them win every time?", "Ambil baris baru beberapa kali. Apakah salah satunya selalu menang?")] },

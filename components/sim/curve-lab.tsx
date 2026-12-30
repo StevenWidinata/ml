@@ -36,7 +36,7 @@ export function CurveLab({ lab, lang }: { lab: Config; lang: Lang }) {
   const cap = 0.6;
   return (
     <LabFrame
-      lang={lang} intro={t.curve} tries={lab.tries} now={{ shape: truth, best: !!scores && !stale && at === best }}
+      lang={lang} intro={t.curve} tries={lab.tries} now={{ shape: truth, facts: { at: lab.values[at], mix, zeros: curve.weights?.filter((w) => w === 0).length ?? 0 }, best: !!scores && !stale && at === best }}
       picture={
         <>
           <svg viewBox="0 0 400 300" role="img" aria-label={`${t.truth}, ${t.fit}`} className="w-full rounded-lg bg-well">

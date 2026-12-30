@@ -14,6 +14,14 @@ export const glossary = {
   chance: w("chance", "peluang", "How likely something is, from 0% (never) to 100% (always).", "Seberapa mungkin sesuatu terjadi, dari 0% (tidak pernah) sampai 100% (selalu)."),
   noise: w("noise", "noise", "Random ups and downs that follow no rule.", "Naik turun acak yang tidak mengikuti aturan apa pun."),
   scale: w("scale", "skala", "The size of the numbers in a column. Metres and millimetres are different scales.", "Ukuran angka di sebuah kolom. Meter dan milimeter adalah skala yang berbeda."),
+  fold: w("fold", "fold", "One of the equal piles you cut your rows into. Each pile is the exam once.", "Salah satu tumpukan yang sama besar dari barismu. Tiap tumpukan menjadi ujian satu kali."),
+  leak: w("leak", "kebocoran", "Information the model has while learning, but will not have on the real day.", "Informasi yang dimiliki model saat belajar, tapi tidak ada saat dipakai sungguhan."),
+  score: w("score", "skor", "One number that says how good the guesses are.", "Satu angka yang menunjukkan seberapa bagus tebakannya."),
+  board: w("leaderboard", "papan peringkat", "The list of teams, ordered by score. During a contest it uses only a part of the exam.", "Daftar tim menurut skor. Selama kompetisi, papan ini hanya memakai sebagian ujian."),
+  setting: w("setting", "setelan", "A choice you make before the model learns, such as how many neighbours it asks.", "Pilihan yang kamu buat sebelum model belajar, misalnya berapa tetangga yang ditanya."),
+  tree: w("tree", "pohon", "A list of yes or no questions, one after the other, that ends in a guess.", "Daftar pertanyaan ya atau tidak, satu demi satu, yang berakhir dengan tebakan."),
+  leaf: w("leaf", "daun", "The end of a tree: a box of rows that all get the same guess.", "Ujung sebuah pohon: kotak berisi baris yang semuanya mendapat tebakan sama."),
+  round: w("round", "putaran", "One turn of learning, in which one more small helper is added.", "Satu giliran belajar, yaitu saat satu penolong kecil ditambahkan."),
   k: w("k", "k", "The number of neighbours you ask.", "Jumlah tetangga yang kamu tanya."),
 };
 export type Term = keyof typeof glossary;

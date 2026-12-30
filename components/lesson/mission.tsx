@@ -12,13 +12,16 @@ const Current = createContext<Mission | null>(null);
 export const WithMission = ({ mission, children }: { mission: Mission; children: ReactNode }) => <Current value={mission}>{children}</Current>;
 
 /** What the simulator shows right now. Leave the scores out while they are being worked out. */
-export type Now = { best?: boolean; shape?: string; cv?: number; train?: number };
+export type Now = { best?: boolean; shape?: string; cv?: number; train?: number; /** Anything else a goal may ask for, by name. */ facts?: Record<string, string | number | boolean> };
 const reached = (goal: Goal, now: Now) =>
   (!goal.best || now.best === true) &&
   (!goal.shape || now.shape === goal.shape) &&
   (goal.cv === undefined || (now.cv ?? -1) >= goal.cv) &&
   (goal.cvBelow === undefined || (now.cv ?? 2) < goal.cvBelow) &&
-  (goal.train === undefined || (now.train ?? -1) >= goal.train);
+  (goal.train === undefined || (now.train ?? -1) >= goal.train) &&
+  Object.entries(goal.is ?? {}).every(([k, v]) => now.facts?.[k] === v) &&
+  Object.entries(goal.min ?? {}).every(([k, v]) => Number(now.facts?.[k] ?? -Infinity) >= v) &&
+  Object.entries(goal.max ?? {}).every(([k, v]) => Number(now.facts?.[k] ?? Infinity) <= v);
 
 /** Sits beside the controls of a simulator, and notices when the goal is reached. Shows nothing in lessons without a mission. */
 export function MissionCard({ now, lang }: { now: Now; lang: Lang }) {
