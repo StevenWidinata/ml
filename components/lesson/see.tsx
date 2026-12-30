@@ -11,6 +11,7 @@ const areas: [ComponentType<Props & { slug: string }>, string][] = [
   [dynamic(() => import("./pictures/validation")), "k-fold group-folds time-splits leakage leaderboard adversarial-validation nested-validation"],
   [dynamic(() => import("./pictures/trees")), "decision-tree random-forest gradient-boosting lightgbm xgboost catboost extra-trees adaboost"],
   [dynamic(() => import("./pictures/features")), "missing-values outliers duplicates scaling encoding target-encoding group-statistics dates feature-selection class-imbalance"],
+  [dynamic(() => import("./pictures/shapes")), "lasso elastic-net svm lda-qda gam pca svd nmf autoencoder"],
 ];
 const files = Object.fromEntries(areas.flatMap(([file, slugs]) => slugs.split(" ").map((s) => [s, file])));
 

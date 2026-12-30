@@ -1,8 +1,9 @@
 import { linearSimple } from "./linear";
 import { featuresSimple } from "./features";
+import { shapesSimple } from "./shapes";
 import { treesSimple } from "./trees";
 import type { Simple } from "./types";
 import { validationSimple } from "./validation";
 
 /** Lessons with an easy first part. The others still show only the expert text. */
-export const simple: Record<string, Simple> = { ...linearSimple, ...validationSimple, ...treesSimple, ...featuresSimple };
+export const simple: Record<string, Simple> = { ...linearSimple, ...validationSimple, ...treesSimple, ...featuresSimple, ...shapesSimple };

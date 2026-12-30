@@ -37,6 +37,15 @@ MISSIONS = {
     "dates": [("pick", "The hour as", "Three circles: 24, 12 and 8 hours")],
     "feature-selection": [("slide", "Random columns to choose from", 2)],
     "class-imbalance": [("slide", "Alarm from a probability of", -5)],
+    "lasso": [("slide", "Penalty (alpha)", -1)],
+    "elastic-net": [("slide", "Penalty (alpha)", 1)],
+    "svm": [("slide", "gamma (reach of each row)", 4)],
+    "lda-qda": [("pick", "Pattern", "Rings"), ("pick", "Model", "QDA, a shape per class")],
+    "gam": [("slide", "Smoothness penalty", 2)],
+    "pca": [("slide", "Numbers kept per picture", 1)],
+    "svd": [("slide", "Numbers kept per picture", -3)],
+    "nmf": [("slide", "Numbers kept per picture", 2)],
+    "autoencoder": [("slide", "Numbers kept per picture", -2)],
 }
 UNTESTED = {"umap", "tabnet", "tabpfn", "autogluon", "roberta", "deberta", "sentence-embeddings", "llm", "swin", "yolo", "whisper", "reinforcement-learning"}  # no recorded experiment
 os.makedirs(OUT, exist_ok=True)

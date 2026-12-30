@@ -59,6 +59,7 @@ export function ClusterLab({ lab, lang }: { lab: Config; lang: Lang }) {
   return (
     <LabFrame
       lang={lang} intro={odd ? t.odd : t.intro} tries={lab.tries}
+      now={{ facts: { value, scene, link, min, circles, ari, ...(steps && { rounds: shown, done: shown === steps.length - 1 }), ...(raw && { auc: score("auc", strays.map(Number), raw) }), ...(labels && { groups: new Set(labels.filter((l) => l >= 0)).size }) } }}
       picture={<>
         <Points points={points} alt={t.alt} groups={groups} heat={heat} marked={odd ? strays : undefined} centres={steps?.[shown].centres} ellipses={mix?.parts} ring={lab.kind === "dbscan" ? value : undefined} />
         {lab.kind === "dbscan" && <p className="mt-3 text-sm text-muted">{t.ring}</p>}

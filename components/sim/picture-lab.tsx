@@ -51,7 +51,7 @@ export function PictureLab({ lab, lang }: { lab: Config; lang: Lang }) {
   const map = useMemo(() => fit(data.tsne.maps[key] as [number, number][]), [key]);
   if (lab.method === "tsne") {
     return (
-      <LabFrame lang={lang} intro={t.map} tries={lab.tries}
+      <LabFrame lang={lang} intro={t.map} tries={lab.tries} now={{ facts: { spread: Number(key) } }}
         picture={<Points points={map} groups={data.tsne.labels} alt={t.alt} />}
         controls={<div className="text-sm text-soft">
           <Slider id="lab-main" label="perplexity" shown={key} min={0} max={keys.length - 1} value={at} onChange={setAt} />
@@ -63,7 +63,7 @@ export function PictureLab({ lab, lang }: { lab: Config; lang: Lang }) {
     );
   }
   return (
-    <LabFrame lang={lang} intro={t.intro} tries={lab.tries}
+    <LabFrame lang={lang} intro={t.intro} tries={lab.tries} now={{ facts: { kept: data.ranks[at], error: step.error } }}
       picture={<div className="space-y-5 text-sm text-soft">
         {([[t.before, originals], [t.after, images]] as const).map(([name, list]) => (
           <div key={name}><p className="mb-2">{name}</p><div className="grid grid-cols-4 gap-2">{list.map((v, i) => <Tile key={i} values={v} label={`${name} ${i + 1}`} />)}</div></div>
