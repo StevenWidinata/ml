@@ -135,7 +135,7 @@ export default async function LessonPage({ params }: Props) {
         <Quiz quiz={lesson.quiz} lang={lang} />
         <div className="mt-10 flex flex-wrap items-center gap-4">
           <MarkDone slug={lesson.slug} lang={lang} />
-          <Link href="/roadmap" className="flex h-12 items-center rounded-lg px-3 text-soft hover:text-ink">{t.roadmap}</Link>
+          <Link href="/roadmap" className="btn-soft">{t.map.back}</Link>
         </div>
       </section>
 

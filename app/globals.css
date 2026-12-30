@@ -184,6 +184,32 @@
     border-radius: inherit;
   }
 
+  /* The card of one stop on the map. It rises a little, so you see it came from the stop. */
+  .stop-card::backdrop {
+    background: rgb(43 42 51 / 0.45);
+  }
+  .stop-card[open] {
+    animation: rise 180ms ease-out;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  .trail > summary {
+    list-style: none;
+  }
+  .trail > summary::-webkit-details-marker {
+    display: none;
+  }
+  .trail > summary > svg {
+    transition: transform 120ms ease-out;
+  }
+  .trail[open] > summary > svg {
+    transform: rotate(180deg);
+  }
+
   .link {
     color: var(--color-press);
     font-weight: 500;
@@ -241,7 +267,12 @@
   .btn,
   .btn-soft,
   .tile,
-  .option {
+  .option,
+  .stop span,
+  .trail > summary > svg {
     transition: none;
+  }
+  .stop-card[open] {
+    animation: none;
   }
 }

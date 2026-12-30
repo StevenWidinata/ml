@@ -20,7 +20,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     ...lessons.map((l) => ({ title: l.name, detail: l.headline[lang], href: `/learn/${l.slug}` })),
     ...cases.map((c) => ({ title: c.name[lang], detail: c.task[lang], href: `/practice/${c.slug}` })),
     ...realData.map((d) => ({ title: d.name[lang], detail: d.about[lang], href: `/practice/data/${d.slug}` })),
-    ...steps.map((s) => ({ title: s.title[lang], detail: s.learn[lang], href: `/roadmap#${s.slug}` })),
+    ...steps.map((s) => ({ title: s.title[lang], detail: s.learn[lang], href: `/roadmap?area=${s.slug}` })),
     ...habits.map((h) => ({ title: h.title[lang], detail: h.next[lang], href: `/winners#${h.slug}` })),
   ];
   items.push({ title: t.playbook, detail: t.playbookDetail, href: "/playbook" }, { title: t.checklist, detail: t.checklistDetail, href: "/playbook/checklist" }, { title: t.metricGuide, detail: t.metricGuideDetail, href: "/playbook/metrics" }, { title: t.notebooks, detail: t.notebooksDetail, href: "/playbook/notebooks" }, { title: t.ensembling, detail: t.ensemblingDetail, href: "/lab/ensembling" });

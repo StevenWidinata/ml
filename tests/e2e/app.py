@@ -70,18 +70,54 @@ async def main():
 
         async def roadmap():
             page = await tab("/roadmap")
-            boxes = page.locator("#foundations input[type=checkbox]")
+            await expect(page.get_by_role("heading", level=2, name="Foundation meadow")).to_be_visible()
+            await page.get_by_role("button", name="Checkpoint: Foundations").click()
+            card = page.get_by_role("dialog")
             for i in range(3):
-                await boxes.nth(i).check()
-            await expect(page.get_by_text("1 of 10 steps done")).to_be_visible()
-            await page.reload(wait_until="networkidle")
-            await expect(boxes.nth(2)).to_be_checked()
-            await expect(page.get_by_text("1 of 10 steps done")).to_be_visible()
+                await card.get_by_role("checkbox").nth(i).check()
+            await expect(card.get_by_text("Done", exact=True)).to_be_visible()
+            await card.get_by_role("button", name=re.compile("Next: Linear regression")).click()  # the stop after the one finished last
+            await expect(card.get_by_role("link", name="Start")).to_have_attribute("href", "/learn/linear-regression")
+            await page.keyboard.press("Escape")
+            await expect(card).to_have_count(0)
+            await page.get_by_role("button", name="Go to my next stop").click()
+            await expect(page).to_have_url(BASE + "/roadmap?area=first-submission")
+            await expect(page.locator("#my-spot")).to_be_in_viewport()
+            await expect(page.get_by_role("button", name="Go to my next stop")).to_have_count(0)
             await page.screenshot(path=f"{OUT}/roadmap.png")
+            await page.reload(wait_until="networkidle")
+            await expect(page.locator("#my-spot")).to_contain_text("Linear regression")
+            await page.go_back()
+            await expect(page.get_by_text("1 of 4 stops done")).to_be_visible()
+            # The server already knows the next stop, before any script runs.
+            html = await (await page.request.get(BASE + "/")).text()
+            assert re.search(r"<h1[^>]*>Linear regression</h1>", html), "home does not start with the next stop"
+            await page.goto(BASE + "/roadmap?area=track", wait_until="networkidle")
+            await page.get_by_role("button", name="Text", exact=True).click()
+            await expect(page.get_by_role("button", name="TF-IDF")).to_be_visible()
+            await page.get_by_role("button", name="List", exact=True).click()
+            await page.locator("summary", has_text="Tree forest").click()
+            await expect(page.get_by_role("button", name="AdaBoost")).to_be_visible()
             await page.keyboard.press("Control+k")
             await page.keyboard.type("neighb")
             await page.keyboard.press("Enter")
             await page.wait_for_url("**/learn/knn")
+            assert not page.problems, page.problems
+
+        async def quiz():
+            page = await tab("/quiz/neural-networks")
+            groups = page.get_by_role("group").filter(has=page.get_by_role("radio"))
+            count = await groups.count()
+            assert count == 6, count
+            for i in range(count):
+                for option in await groups.nth(i).get_by_role("radio").all():
+                    await option.check()
+                    if await groups.nth(i).get_by_text("Right.").count():
+                        break
+            await expect(page.get_by_text("6 of 6 right")).to_be_visible()
+            await page.get_by_role("link", name="Back to the map").click()
+            await page.wait_for_url("**/roadmap")
+            await expect(page.locator("#my-spot")).to_contain_text("Checkpoint")
             assert not page.problems, page.problems
 
         async def lesson():
@@ -385,12 +421,12 @@ async def main():
             assert not page.problems, page.problems
 
         async def phone():
-            for path in ("/playbook", "/playbook/checklist", "/playbook/metrics", "/playbook/notebooks", "/lab/ensembling", "/practice/churn/timed", "/roadmap", "/learn", "/learn/knn", "/learn/random-forest", "/learn/linear-regression", "/learn/k-means", "/learn/pca", "/learn/tfidf", "/learn/cnn", "/learn/lag-features", "/learn/graph-networks", "/learn/leakage", "/learn/time-splits", "/learn/scaling", "/learn/encoding", "/learn/text-cleanup", "/learn/leaderboard", "/lab", "/lab/cleaning", "/practice/your-data", "/practice/tremor", "/practice", "/practice/loan", "/practice/segments", "/practice/reviews", "/practice/images", "/practice/network", "/practice/data/cancer"):
+            for path in ("/playbook", "/playbook/checklist", "/playbook/metrics", "/playbook/notebooks", "/lab/ensembling", "/practice/churn/timed", "/", "/roadmap", "/roadmap?area=features", "/quiz/validation", "/learn", "/learn/knn", "/learn/random-forest", "/learn/linear-regression", "/learn/k-means", "/learn/pca", "/learn/tfidf", "/learn/cnn", "/learn/lag-features", "/learn/graph-networks", "/learn/leakage", "/learn/time-splits", "/learn/scaling", "/learn/encoding", "/learn/text-cleanup", "/learn/leaderboard", "/lab", "/lab/cleaning", "/practice/your-data", "/practice/tremor", "/practice", "/practice/loan", "/practice/segments", "/practice/reviews", "/practice/images", "/practice/network", "/practice/data/cancer"):
                 page = await tab(path, viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
                 wide = await page.evaluate("[...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('pre, .overflow-x-auto, .sr-only, [class*=sr-only]')).slice(0,3).map(e => e.outerHTML.slice(0,120))")
                 assert not wide, (path, wide)
                 assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth && innerWidth === 390"), f"{path} scrolls sideways"
-                await page.screenshot(path=f"{OUT}/phone{path.replace('/', '-')}.png", full_page=True)
+                await page.screenshot(path=f"{OUT}/phone{re.sub(r'[/?=]', '-', path)}.png", full_page=True)
                 assert not page.problems, page.problems
 
         async def indonesian():
@@ -405,6 +441,7 @@ async def main():
             "3d story": lambda: story("story"),
             "3d story, phone, reduced motion": lambda: story("pstory", viewport={"width": 390, "height": 844}, reduced_motion="reduce"),
             "roadmap, saved progress, search": lambda: roadmap(),
+            "quiz": lambda: quiz(),
             "winners": lambda: winners(),
             "lesson": lambda: lesson(),
             "every lesson": lambda: labs(),

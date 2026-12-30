@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { fixed, type Lang } from "@/lib/i18n";
+import { setDone } from "@/lib/progress";
 import { useStored } from "@/lib/stored";
 import { problemText, reveal, Upload } from "./upload";
 
@@ -40,7 +41,7 @@ export function Submit({ slug, metric, higher, lang }: { slug: string; metric: s
   const best = (key: "public" | "private") => (higher ? Math.max : Math.min)(...board.list.map((e) => e[key] ?? NaN));
   return (
     <div>
-      <Upload slug={slug} lang={lang} onScored={(e) => setBoard((b) => ({ list: [e, ...b.list].slice(0, 30), ended: false }))} />
+      <Upload slug={slug} lang={lang} onScored={(e) => { setBoard((b) => ({ list: [e, ...b.list].slice(0, 30), ended: false })); setDone(`stop:/practice/${slug}`, true); }} />
       <p className="max-w-[62ch] text-sm leading-6 text-muted">{t.hint}</p>
       {board.list.length > 0 && (
         <>

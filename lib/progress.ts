@@ -50,5 +50,3 @@ export function setDone(id: string, done: boolean) {
 }
 
 export const useProgress = () => useSyncExternalStore(subscribe, read, () => EMPTY);
-export const taskId = (step: string, index: number) => `${step}:${index}`;
-export const lessonId = (slug: string) => `lesson:${slug}`;

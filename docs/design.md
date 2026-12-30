@@ -20,6 +20,12 @@ Important numbers are bold ink, not coloured, because colour means "press" or "c
 
 **Controls.** Buttons have a darker lower edge that sinks when pressed. Press areas are at least 48 px. Icons always come with a word.
 
+**The map.** One area is open at a time, so a phone page stays short. A stop shows its kind with an icon, its name in words, and its state with a sign and a word. Nothing is locked: the next stop is the one after the stop you finished last.
+
+**Scenery.** Each place shows something true about its topic: the validation bridge has five spans with one kept aside, the trees split in two at every branch, three rivers join at ensembling. It uses pale natural colours, never the strong blue, orange, green or red that have a job.
+
+**Baku, the rhino.** Appears only beside a message: your next stop, a quiz result, a finished area. Never loops, never covers text.
+
 **Where the rules come from**
 
 - Weak "press me" cues cost 22% more time in a study of 71 people: [NN/g](https://www.nngroup.com/articles/flat-ui-less-attention-cause-uncertainty/).

@@ -176,13 +176,12 @@ export function ParticleStory({ slides, actions }: { slides: Slide[]; actions: {
       <div ref={holder} aria-hidden="true" className="pointer-events-none sticky top-16 h-[calc(100dvh-8rem)] w-full xl:h-[calc(100dvh-4rem)] [&>canvas]:size-full" />
       <div className="relative -mt-[calc(100dvh-8rem)] xl:-mt-[calc(100dvh-4rem)]">
         {slides.map((slide, i) => {
-          const Heading = i ? "h2" : "h1";
           return (
             <section key={slide.title} className="mx-auto flex min-h-[calc(100dvh-8rem)] max-w-7xl xl:min-h-[calc(100dvh-4rem)] items-end px-5 pb-10 md:px-8 lg:items-center lg:pb-0">
               <div className="lg:w-[40%]">
-                <Heading className={i ? "text-3xl font-medium leading-[1.05] md:text-5xl" : "text-3xl font-medium leading-[1.05] md:text-6xl"}>{slide.title}</Heading>
+                <h2 className="text-3xl font-medium leading-[1.05] md:text-5xl">{slide.title}</h2>
                 <p className="mt-4 max-w-[46ch] leading-7 md:mt-5 md:text-lg md:leading-8 text-soft">{slide.body}</p>
-                {(i === 0 || i === slides.length - 1) && (
+                {i === slides.length - 1 && (
                   <div className="mt-7 flex flex-wrap gap-3">
                     {actions.map((action, j) => (
                       <Link key={action.href} href={action.href} className={j ? "btn-soft" : "btn"}>
