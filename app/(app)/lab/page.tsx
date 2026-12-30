@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ExperimentLab } from "@/components/lab/experiment-lab";
 import { recipes } from "@/content/lab/text";
 import winners from "@/content/winners/data.json";
+import { WhatNow } from "@/components/ui/what-now";
 import { requireSession } from "@/lib/auth/require-session";
 import { text, type Localized } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n/server";
@@ -12,8 +13,8 @@ export const metadata: Metadata = { title: "Experiment lab" };
 
 const combos = Object.values(grids).reduce((n, g) => n + Object.keys(g.runs).length, 0);
 const copy = {
-  en: { intro: `Choose settings, then see how much of the score is skill and how much is the seed. All ${combos} combinations were trained for real, with 5 seeds each. Nothing here is estimated, and the test rows stay sealed until you ask for them.`, start: "Settings to start from", winners: "How winners repeat their runs", clean: "Cleaning desk", cleanText: "Paste a messy review or a table and watch each step change it." },
-  id: { intro: `Pilih setelan, lalu lihat seberapa besar skor itu berasal dari kemampuan dan seberapa besar dari seed. Semua ${combos} kombinasi benar-benar dilatih, masing-masing dengan 5 seed. Tidak ada yang diperkirakan, dan baris test tetap tersegel sampai kamu membukanya.`, start: "Setelan untuk memulai", winners: "Cara para juara mengulang run", clean: "Meja pembersihan", cleanText: "Tempel ulasan atau tabel yang berantakan dan lihat tiap langkah mengubahnya." },
+  en: { intro: `Is a better score real, or just luck? Here you can find out. We trained all ${combos} combinations for real, each one five times.`, steps: ["Choose a model and its [[setting|settings]].", "Look at the five dots. Only the luck of the start changed between them.", "Add two choices to your log, guess which is better, then open the [[hidden|sealed rows]]."], start: "Settings to start from", winners: "How winners repeat their runs", clean: "Cleaning desk", cleanText: "Paste a messy review or a table and watch each step change it." },
+  id: { intro: `Apakah skor yang lebih baik itu nyata atau kebetulan? Di sini kamu bisa mencari tahu. Semua ${combos} kombinasi benar-benar kami latih, masing-masing lima kali.`, steps: ["Pilih model dan [[setting|setelannya]].", "Lihat lima titiknya. Yang berubah hanya keberuntungan di awal.", "Tambahkan dua pilihan ke catatan, tebak mana yang lebih baik, lalu buka [[hidden|baris tersegel]]."], start: "Setelan untuk memulai", winners: "Cara para juara mengulang run", clean: "Meja pembersihan", cleanText: "Tempel ulasan atau tabel yang berantakan dan lihat tiap langkah mengubahnya." },
 };
 const habits: [id: string, text: Localized][] = [
   ["623", { en: "Ran every idea with 10 seeds and kept it only when a paired t-test agreed.", id: "Menjalankan tiap ide dengan 10 seed dan menyimpannya hanya kalau paired t-test setuju." }],
@@ -30,7 +31,8 @@ export default async function LabPage() {
     <div className="mx-auto max-w-6xl px-5 pb-28 pt-12 md:px-8 lg:pt-20">
       <h1 className="text-4xl font-medium leading-[1.05] md:text-6xl">{text[lang].lab}</h1>
       <p className="mt-6 max-w-[66ch] leading-7 text-soft">{t.intro}</p>
-      <p className="mb-12 mt-4 max-w-[66ch] leading-7 text-soft"><Link href="/lab/cleaning" className="link">{t.clean}</Link>. {t.cleanText}</p>
+      <WhatNow steps={t.steps} lang={lang} className="mt-8" />
+      <p className="mb-12 mt-8 max-w-[66ch] leading-7 text-soft"><Link href="/lab/cleaning" className="link">{t.clean}</Link>. {t.cleanText}</p>
       <p className="-mt-8 mb-12 max-w-[66ch] leading-7 text-soft"><Link href="/lab/ensembling" className="link">{text[lang].ensembling}</Link>. {text[lang].ensemblingDetail}.</p>
       <ExperimentLab lang={lang} />
       <section className="mt-20 md:mt-28">

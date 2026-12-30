@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CopyCode } from "@/components/lesson/parts";
 import { notebooks } from "@/content/playbook/notebooks";
 import { findCase } from "@/content/practice/cases";
+import { WhatNow } from "@/components/ui/what-now";
 import { requireSession } from "@/lib/auth/require-session";
 import { text } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n/server";
@@ -12,8 +13,8 @@ import { toNotebook } from "@/lib/notebook";
 
 export const metadata: Metadata = { title: "Notebook templates" };
 const copy = {
-  en: { intro: "Each notebook runs as it is on a practice case. Download it, put the case files next to it, run all cells, then change it for your own competition. The notes inside follow the language of this site.", download: "Download", change: "What to change", needs: "Needs", works: "Set up for", show: "Read the code here" },
-  id: { intro: "Tiap notebook langsung jalan di satu kasus latihan. Unduh, taruh file kasusnya di folder yang sama, jalankan semua sel, lalu ubah untuk kompetisimu sendiri. Catatan di dalamnya mengikuti bahasa situs ini.", download: "Unduh", change: "Yang perlu diubah", needs: "Butuh", works: "Disiapkan untuk", show: "Baca kodenya di sini" },
+  en: { intro: "A notebook is a page with code, results and notes together. These six work right away on our practice contests. The notes follow the language of this site.", steps: ["Download a notebook and the files of its practice contest into one folder.", "Open it in Jupyter or VS Code and run it from top to bottom.", "Then change it for your own contest. Each one says what to change."], download: "Download", change: "What to change", needs: "Needs", works: "Set up for", show: "Read the code here" },
+  id: { intro: "Notebook adalah halaman berisi kode, hasil, dan catatan sekaligus. Enam notebook ini langsung jalan di kompetisi latihan kami. Catatannya mengikuti bahasa situs ini.", steps: ["Unduh satu notebook dan file kompetisi latihannya ke satu folder.", "Buka di Jupyter atau VS Code dan jalankan dari atas ke bawah.", "Lalu ubah untuk kompetisimu sendiri. Tiap notebook menjelaskan apa yang diubah."], download: "Unduh", change: "Yang perlu diubah", needs: "Butuh", works: "Disiapkan untuk", show: "Baca kodenya di sini" },
 };
 
 export default async function NotebooksPage() {
@@ -26,7 +27,8 @@ export default async function NotebooksPage() {
   return (
     <div className="mx-auto max-w-6xl px-5 pb-28 pt-12 md:px-8 lg:pt-20">
       <h1 className="text-4xl font-medium leading-[1.05] md:text-6xl">{text[lang].notebooks}</h1>
-      <p className="mb-12 mt-6 max-w-[62ch] leading-7 text-soft">{t.intro}</p>
+      <p className="mt-6 max-w-[62ch] leading-7 text-soft">{t.intro}</p>
+      <WhatNow steps={t.steps} lang={lang} className="mb-12 mt-8" />
       {list.map((n) => {
         const c = findCase(n.practice)!;
         return (

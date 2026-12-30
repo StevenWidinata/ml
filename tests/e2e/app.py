@@ -259,6 +259,97 @@ async def main():
             await answer_all(box, 10)
             assert not page.problems, page.problems
 
+        async def secrets():
+            """Every clue leads to its stop, and every game can be finished."""
+            src = open("content/secrets.ts", encoding="utf8").read()
+            areas = re.findall(r'^  "?([a-z-]+)"?: \{\n    title: l\("([^"]+)"', src, re.M)
+            assert len(areas) == 10, areas
+            async def play(page, area):
+                box = page.locator("main")
+                async def tap(name):
+                    await box.get_by_role("button", name=re.compile(name)).first.click()
+                async def slide(name, value):
+                    await box.get_by_label(name, exact=True).fill(str(value))
+                if area == "foundations":
+                    for name in ("^Tulip", "^Poppy", "^Lily"):
+                        await tap("^Buttercup|^Tulip Tuesday")
+                        await expect(box.get_by_text("Not this one.")).to_be_visible()
+                        await tap(name)
+                        if name != "^Lily":
+                            await tap("Next round")
+                elif area == "validation":
+                    for i, name in enumerate(("Medicine", "Reason for leaving", "Shots in the match")):
+                        await tap(name)
+                        if i < 2:
+                            await tap("Next round")
+                elif area == "first-submission":
+                    await slide("Your one number", 3)
+                    await expect(box.get_by_text("This is the lowest total.")).to_be_visible()
+                    await tap("times itself")
+                    await slide("Your one number", 5)
+                elif area == "trees-and-boosting":
+                    for name in ("a cat", "sea", "eggs", "heavier", "trunk", "feathers"):
+                        if await box.get_by_text("You needed").count():
+                            break
+                        await tap(name)
+                    await expect(box.get_by_text(re.compile("You needed [456] questions"))).to_be_visible()
+                    await tap("Start again")
+                    for name in ("sea", "eggs", "heavier"):
+                        await tap(name)
+                elif area == "neural-networks":
+                    for i, limit in enumerate((1, 2)):
+                        await slide("It lights from this total on", limit)
+                        await tap("Next round")
+                    await tap("It cannot be done")
+                elif area == "tuning":
+                    for _ in range(3):
+                        await tap("^Flip ten|^Play again")
+                        await tap("^Everybody flips")
+                elif area == "ensembling":
+                    for name in "ABC":
+                        await tap(f"^Model {name}")
+                    await expect(box.get_by_text(re.compile("[4-7] of 8 right"))).to_be_visible()
+                    await tap("^Model B")
+                    await tap("^Model E")
+                else:
+                    await box.locator("[role=group] button").last.click()
+                    await expect(box.get_by_role("link", name=re.compile(", 20"))).to_have_attribute("href", re.compile("^https://www.kaggle.com/"))
+                await expect(box.get_by_role("heading", name="What this shows")).to_be_visible()
+            page = await tab("/roadmap?area=foundations")
+            for i, (area, title) in enumerate(areas):
+                await page.goto(f"{BASE}/roadmap?area={area}", wait_until="networkidle")
+                await page.get_by_role("button", name="Look closer").click()
+                look = page.get_by_role("dialog")
+                places = look.get_by_role("group").get_by_role("button")
+                await places.nth(1).click()
+                await expect(look.get_by_text("Not here.")).to_be_visible()
+                await places.nth(0).click()
+                await expect(look.get_by_text("You found it.")).to_be_visible()
+                await look.get_by_role("link", name="Open the hidden stop").click()
+                await page.wait_for_url(f"**/secret/{area}")
+                await expect(page.get_by_role("heading", level=1, name=title)).to_be_visible()
+                await play(page, area)
+            await page.goto(BASE + "/roadmap?area=foundations", wait_until="networkidle")
+            await expect(page.get_by_text("10 of 10 hidden stops found")).to_be_visible()
+            await expect(page.get_by_text("0 of 5 stops done")).to_be_visible()  # a hidden stop never counts for the path
+            assert (await page.request.get(BASE + "/secret/constructor")).status == 404
+            assert not page.problems, page.problems
+
+        async def words():
+            page = await tab("/glossary")
+            find = page.get_by_label("Find a word")
+            await find.fill("overfit")
+            await expect(page.get_by_text("1 word", exact=True)).to_be_visible()
+            await page.get_by_role("link", name="Decision tree").click()
+            await page.wait_for_url("**/learn/decision-tree")
+            await page.goto(BASE + "/glossary", wait_until="networkidle")
+            await find.fill("zzzz")
+            await expect(page.get_by_text("No word matches. Try a shorter one.")).to_be_visible()
+            for path in ("/practice", "/lab", "/lab/cleaning", "/lab/ensembling", "/playbook", "/playbook/checklist", "/playbook/metrics", "/playbook/notebooks", "/winners"):
+                await page.goto(BASE + path, wait_until="networkidle")
+                await expect(page.get_by_role("heading", name="What do I do here?"), path).to_be_visible()
+            assert not page.problems, page.problems
+
         async def lesson():
             page = await tab("/learn/knn")
             k = page.get_by_label("Neighbours (k)")
@@ -610,7 +701,7 @@ async def main():
             assert not page.problems, page.problems
 
         async def phone():
-            for path in ("/playbook", "/playbook/checklist", "/playbook/metrics", "/playbook/notebooks", "/lab/ensembling", "/practice/churn/timed", "/", "/roadmap", "/roadmap?area=features", "/quiz/validation", "/review", "/learn", "/learn/knn", "/learn/ridge", "/learn/naive-bayes", "/learn/logistic-regression", "/learn/random-forest", "/learn/linear-regression", "/learn/k-means", "/learn/pca", "/learn/tfidf", "/learn/cnn", "/learn/lag-features", "/learn/graph-networks", "/learn/leakage", "/learn/time-splits", "/learn/scaling", "/learn/encoding", "/learn/text-cleanup", "/learn/leaderboard", "/lab", "/lab/cleaning", "/practice/your-data", "/practice/tremor", "/practice", "/practice/loan", "/practice/segments", "/practice/reviews", "/practice/images", "/practice/network", "/practice/data/cancer"):
+            for path in ("/playbook", "/playbook/checklist", "/playbook/metrics", "/playbook/notebooks", "/lab/ensembling", "/practice/churn/timed", "/", "/roadmap", "/roadmap?area=features", "/quiz/validation", "/review", "/glossary", "/secret/validation", "/secret/ensembling", "/learn", "/learn/knn", "/learn/ridge", "/learn/naive-bayes", "/learn/logistic-regression", "/learn/random-forest", "/learn/linear-regression", "/learn/k-means", "/learn/pca", "/learn/tfidf", "/learn/cnn", "/learn/lag-features", "/learn/graph-networks", "/learn/leakage", "/learn/time-splits", "/learn/scaling", "/learn/encoding", "/learn/text-cleanup", "/learn/leaderboard", "/lab", "/lab/cleaning", "/practice/your-data", "/practice/tremor", "/practice", "/practice/loan", "/practice/segments", "/practice/reviews", "/practice/images", "/practice/network", "/practice/data/cancer"):
                 page = await tab(path, viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
                 wide = await page.evaluate("[...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('pre, .overflow-x-auto, .sr-only, [class*=sr-only]')).slice(0,3).map(e => e.outerHTML.slice(0,120))")
                 assert not wide, (path, wide)
@@ -632,7 +723,7 @@ async def main():
             "3d story": lambda: story("story"),
             "3d story, phone, reduced motion": lambda: story("pstory", viewport={"width": 390, "height": 844}, reduced_motion="reduce"),
             "roadmap, saved progress, search": lambda: roadmap(),
-            "quiz": lambda: quiz(),
+            "quiz": lambda: quiz(), "hidden stops": lambda: secrets(), "word list": lambda: words(),
             "winners": lambda: winners(),
             "lesson": lambda: lesson(),
             "easy lessons": lambda: easy(),

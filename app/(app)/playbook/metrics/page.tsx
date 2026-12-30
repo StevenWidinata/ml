@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Rich } from "@/components/lesson/rich";
 import { MetricLab } from "@/components/playbook/metric-lab";
 import { metricGroups } from "@/content/playbook/metrics";
 import { findCase } from "@/content/practice/cases";
+import { WhatNow } from "@/components/ui/what-now";
 import { requireSession } from "@/lib/auth/require-session";
 import { text } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n/server";
 
 export const metadata: Metadata = { title: "Metric guide" };
 const copy = {
-  en: { intro: "The metric decides what a good model is. Read its entry before you train anything, because it changes the loss, the last step and even the best guess when you know nothing.", constant: "Best single answer", train: "Train with", end: "Last step", trap: "Watch out", practise: "Practise it on" },
-  id: { intro: "Metrik menentukan model seperti apa yang bagus. Baca bagiannya sebelum melatih apa pun, karena metrik mengubah loss, langkah terakhir, bahkan tebakan terbaik saat kamu belum tahu apa-apa.", constant: "Satu jawaban terbaik", train: "Latih dengan", end: "Langkah terakhir", trap: "Hati-hati", practise: "Latihan di" },
+  en: { intro: "A metric is the rule that turns guesses into a [[score]]. Another rule can mean another winner, so read it before you train anything.", steps: ["Play with the small table. Change a guess and watch each metric react.", "Find the metric of your contest below.", "Read what to train with and what to do as the last step."], constant: "Best single answer", train: "Train with", end: "Last step", trap: "Watch out", practise: "Practise it on" },
+  id: { intro: "Metrik adalah aturan yang mengubah tebakan menjadi [[score|skor]]. Aturan lain bisa berarti juara lain, jadi baca dulu sebelum melatih apa pun.", steps: ["Mainkan tabel kecilnya. Ubah satu tebakan dan lihat reaksi tiap metrik.", "Cari metrik kompetisimu di bawah.", "Baca dengan apa melatihnya dan apa langkah terakhirnya."], constant: "Satu jawaban terbaik", train: "Latih dengan", end: "Langkah terakhir", trap: "Hati-hati", practise: "Latihan di" },
 };
 
 export default async function MetricsPage() {
@@ -19,7 +21,8 @@ export default async function MetricsPage() {
   return (
     <div className="mx-auto max-w-6xl px-5 pb-28 pt-12 md:px-8 lg:pt-20">
       <h1 className="text-4xl font-medium leading-[1.05] md:text-6xl">{text[lang].metricGuide}</h1>
-      <p className="mb-12 mt-6 max-w-[62ch] leading-7 text-soft">{t.intro}</p>
+      <p className="mt-6 max-w-[62ch] leading-7 text-soft"><Rich lang={lang}>{t.intro}</Rich></p>
+      <WhatNow steps={t.steps} lang={lang} className="mb-12 mt-8" />
       <MetricLab lang={lang} />
       {metricGroups.map((g) => (
         <section key={g.slug} className="mt-20">

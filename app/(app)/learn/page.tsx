@@ -14,7 +14,7 @@ export default async function LessonsPage() {
   return (
     <div className="mx-auto max-w-6xl px-5 pb-28 pt-12 md:px-8 lg:pt-20">
       <h1 className="text-4xl font-medium leading-[1.05] md:text-6xl">{t.lessons}</h1>
-      <p className="mt-6 max-w-[60ch] leading-7 text-soft">{t.lessonsIntro}</p>
+      <p className="mt-6 max-w-[60ch] leading-7 text-soft">{t.lessonsIntro} <Link href="/glossary" className="link">{t.words.title}</Link></p>
       <dl className="mt-12">
         {library.map((group) => (
           <div key={group.en} className="grid gap-3 border-t border-hair py-6 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-8">

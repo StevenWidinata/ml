@@ -26,6 +26,10 @@ Important numbers are bold ink, not coloured, because colour means "press" or "c
 
 **Questions.** A question is a chance to learn, so a wrong answer gets a hint, and later the reason. Only the first try counts for the review. A right answer a few minutes after a miss does not count, because it proves little. "Predict the chart" shows the measured curve afterwards, with its data and metric. Marks on "find the mistake" carry words, since a tick on a wrong step would be unclear. A topic is judged only after five answers. The review stop appears only while questions wait, and it never replaces the next stop. The wait times (1, 3, 7, 21 days) are our choice, not a measured optimum. That testing yourself helps memory is from [Roediger and Karpicke, 2006](https://psychology.ecu.edu/wp-content/pv-uploads/sites/216/2019/03/Roediger-Karpicke-2006.pdf).
 
+**Hidden stops.** The riddle is always in text and every place in the picture has a name, so it can be solved without seeing the picture. A wrong place costs nothing. A hidden stop never counts for the path, and the map only shows how many were found. Each game teaches one idea that the lessons of its area use, and what it shows is said in words at the end. Made-up numbers are called made up, and a winner's trick links to the winner's own report.
+
+**What do I do here?** Each section page has two or three steps that start with a verb. If a page needs more than three, it does too much.
+
 **Scenery.** Each place shows something true about its topic: the validation bridge has five spans with one kept aside, the trees split in two at every branch, three rivers join at ensembling. It uses pale natural colours, never the strong blue, orange, green or red that have a job.
 
 **Baku, the rhino.** Appears only beside a message: your next stop, a quiz result, a finished area. Never loops, never covers text.

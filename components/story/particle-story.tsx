@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { STAGES, buildShapes } from "./shapes";
 
-type Slide = { title: string; body: string };
+type Slide = { title: string; body: string; /** Words fixed to a place in the picture. */ labels: { text: string; at: [number, number, number] }[] };
 
 const vertex = /* glsl */ `
   attribute vec3 p1, p2, p3, p4, p5;
@@ -52,6 +52,7 @@ const fragment = /* glsl */ `
 export function ParticleStory({ slides, actions }: { slides: Slide[]; actions: { href: string; label: string }[] }) {
   const holder = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
+  const words = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let stopped = false;
@@ -67,7 +68,9 @@ export function ParticleStory({ slides, actions }: { slides: Slide[]; actions: {
       } catch {
         return; // Without WebGL the text still tells the whole story.
       }
-      box.append(renderer.domElement);
+      box.prepend(renderer.domElement);
+      const labels = [...words.current!.children].map((el) => ({ el: el as HTMLElement, slide: +(el as HTMLElement).dataset.slide!, at: new THREE.Vector3(...((el as HTMLElement).dataset.at!.split(",").map(Number) as [number, number, number])) }));
+      const spot = new THREE.Vector3();
       const calm = matchMedia("(prefers-reduced-motion: reduce)");
       const small = innerWidth < 768;
       const { positions, traits } = buildShapes(small ? 3600 : 9000);
@@ -99,9 +102,9 @@ export function ParticleStory({ slides, actions }: { slides: Slide[]; actions: {
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         const wide = w >= 1024;
-        camera.position.z = wide ? 8.6 : 7.6 + 4.6 / Math.max(0.45, camera.aspect);
+        camera.position.z = wide ? 8.6 : Math.max(16.8, 7.6 + 4.6 / Math.max(0.45, camera.aspect));
         // Move the picture beside the text on wide screens and above it on narrow ones.
-        camera.setViewOffset(w, h, wide ? -w * 0.21 : 0, wide ? 0 : h * 0.33, w, h);
+        camera.setViewOffset(w, h, wide ? -w * 0.21 : 0, wide ? 0 : h * 0.26, w, h);
         camera.updateProjectionMatrix();
         material.uniforms.uSize.value = h * ratio * (small ? 0.042 : 0.036);
         wake();
@@ -133,6 +136,14 @@ export function ParticleStory({ slides, actions }: { slides: Slide[]; actions: {
         cloud.rotation.set(turn.x, turn.y, 0);
         material.uniforms.uStage.value = stage;
         renderer.render(scene, camera);
+        for (const { el, slide, at } of labels) {
+          const strength = Math.max(0, 1 - Math.abs(stage - slide) * 4);
+          el.style.opacity = String(strength);
+          if (!strength) continue;
+          spot.copy(at).applyEuler(cloud.rotation).project(camera);
+          const half = el.offsetWidth / 2 + 8, y = Math.max(20, ((1 - spot.y) / 2) * box.clientHeight), x = Math.max(half, Math.min(box.clientWidth - half, ((spot.x + 1) / 2) * box.clientWidth));
+          el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+        }
         const still = Math.abs(goal - stage) + Math.abs(wanted.x - turn.x) + Math.abs(wanted.y - turn.y) < 0.0008;
         frame = still ? 0 : requestAnimationFrame(draw);
       }
@@ -173,7 +184,11 @@ export function ParticleStory({ slides, actions }: { slides: Slide[]; actions: {
 
   return (
     <div ref={track} className="relative">
-      <div ref={holder} aria-hidden="true" className="pointer-events-none sticky top-16 h-[calc(100dvh-8rem)] w-full xl:h-[calc(100dvh-4rem)] [&>canvas]:size-full" />
+      <div ref={holder} aria-hidden="true" className="pointer-events-none sticky top-16 h-[calc(100dvh-8rem)] w-full xl:h-[calc(100dvh-4rem)] [&>canvas]:size-full">
+        <div ref={words}>
+          {slides.flatMap((slide, i) => slide.labels.map((x) => <span key={`${i}${x.text}`} data-slide={i} data-at={x.at.join()} className="absolute left-0 top-0 whitespace-nowrap rounded-lg bg-card px-2.5 py-1 text-sm font-semibold opacity-0">{x.text}</span>))}
+        </div>
+      </div>
       <div className="relative -mt-[calc(100dvh-8rem)] xl:-mt-[calc(100dvh-4rem)]">
         {slides.map((slide, i) => {
           return (

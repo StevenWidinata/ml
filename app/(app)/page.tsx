@@ -18,7 +18,7 @@ export default async function HomePage() {
   return (
     <>
       <Continue areas={areas} spot={(await cookies()).get(SPOT_COOKIE)?.value} waiting={waiting((await cookies()).get(DUE_COOKIE)?.value)} lang={lang} />
-      <ParticleStory slides={story.map((s) => ({ title: s.title[lang], body: s.body[lang] }))} actions={[{ href: "/roadmap", label: text[lang].map.seeMap }]} />
+      <ParticleStory slides={story.map((s) => ({ title: s.title[lang], body: s.body[lang], labels: s.labels.map((x) => ({ text: x.text[lang], at: x.at })) }))} actions={[{ href: "/roadmap", label: text[lang].map.seeMap }]} />
     </>
   );
 }

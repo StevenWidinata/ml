@@ -4,6 +4,7 @@ import { fixed, type Lang } from "@/lib/i18n";
 import { Explorer, type Row } from "@/components/winners/explorer";
 import data from "@/content/winners/data.json";
 import { habits, practices, tools } from "@/content/winners/habits";
+import { WhatNow } from "@/components/ui/what-now";
 import { requireSession } from "@/lib/auth/require-session";
 import { getLang } from "@/lib/i18n/server";
 
@@ -15,16 +16,17 @@ const HIDDEN = new Set(["leak", "error-analysis", "trust-cv", "feature-engineeri
 const words = {
   en: {
     title: "Winners use the same tools as the rest of the top 20",
-    intro: `We compared ${comparison.pairs} pairs of write-ups from ${comparison.competitions} Kaggle competitions: 1st place against places 5 to 20 in the same competition. None of the ${comparison.tags.length} tools and techniques we checked was clearly more common among winners.`,
-    intro2: "So knowing the tools gets you into the race. The write-ups suggest that places are decided by how you use them.",
+    intro: `After a contest on Kaggle, teams explain how they worked. We compared ${comparison.pairs} pairs of such reports: first place against places 5 to 20 in the same contest. We checked ${comparison.tags.length} tools and tricks. None was clearly more common among winners.`,
+    intro2: "So the tools get you into the race. The reports suggest that how you use them decides your place.",
+    steps: ["Read the six habits below. Each one ends with something you can do.", "Search for a contest like yours, by type of data.", "Open two or three reports of those winners before you start."],
     gapTitle: "How much more often winners mention it",
-    gapNote: "The dot is the measured gap and the bar is its 95% range. Every bar touches or nearly touches zero, and no gap survives a correction for testing this many at once.",
+    gapNote: "The dot is the gap we measured. The bar shows where the true gap could be. Every bar touches zero or nearly does, so no tool stands out. For experts: these are 95% ranges, and no gap survives a correction for testing this many at once.",
     fewer: "less often", more: "more often", all: `All ${comparison.tags.length} gaps`, name: "Technique", first: "1st place", lower: "5th to 20th", gap: "Gap", range: "95% range",
-    habits: "Six habits to copy", habitsIntro: `From close notes on ${read} first-place write-ups. The count is how many of them show the habit.`, of: "of", next: "In your next competition", see: "Examples",
-    explorer: "Find a winner like your competition", explorerIntro: "Search for your data type or metric before you start. Read two or three winners of similar contests first.",
-    trends: "What changed over the years", trendsIntro: "Share of write-ups from the top 20 that mention each tool.",
-    text: "Text: LLMs replaced DeBERTa", textNote: "Distillation rose with them: 47% of the 2025-26 posts mention teaching a small model from a large one.",
-    table: "Tables: XGBoost now has company", tableNote: "Neural networks made for tables, such as TabM and RealMLP, went from rare to common. Most recent posts come from Kaggle's Playground series, which allows long runs and large blends.",
+    habits: "Six habits to copy", habitsIntro: `We took close notes on ${read} first-place reports. The number says how many of them show the habit.`, of: "of", next: "In your next competition", see: "Examples",
+    explorer: "Find a winner like your competition", explorerIntro: "Choose your type of data, or search for a word such as a metric.",
+    trends: "What changed over the years", trendsIntro: "How many of the top 20 mention each tool in their report.",
+    text: "Text: LLMs replaced DeBERTa", textNote: "A trick rose with them: 47% of the 2025-26 reports mention a large model that teaches a small one. This is called distillation.",
+    table: "Tables: XGBoost now has company", tableNote: "Neural networks made for tables, such as TabM and RealMLP, went from rare to common. Most recent reports come from Kaggle's Playground series, which allows long training and large mixes.",
     moreTools: "Compare more tools", until: "to 2019", period: "Year", posts: "Write-ups", share: "Share",
     method: "How we know, and what we don't",
     methodItems: [
@@ -41,16 +43,17 @@ const words = {
   },
   id: {
     title: "Juara memakai alat yang sama dengan 20 besar lainnya",
-    intro: `Kami membandingkan ${comparison.pairs} pasang tulisan solusi dari ${comparison.competitions} kompetisi Kaggle: juara 1 melawan peringkat 5 sampai 20 di kompetisi yang sama. Dari ${comparison.tags.length} alat dan teknik yang diperiksa, tidak ada yang jelas lebih sering dipakai juara.`,
-    intro2: "Jadi, menguasai alat membuatmu bisa ikut bersaing. Tulisan para juara menunjukkan bahwa peringkat ditentukan oleh cara memakainya.",
+    intro: `Setelah kompetisi di Kaggle, tim menjelaskan cara kerjanya. Kami membandingkan ${comparison.pairs} pasang laporan seperti itu: juara 1 melawan peringkat 5 sampai 20 di kompetisi yang sama. Kami memeriksa ${comparison.tags.length} alat dan trik. Tidak ada yang jelas lebih sering dipakai juara.`,
+    intro2: "Jadi, alat membuatmu bisa ikut bersaing. Laporan mereka menunjukkan bahwa cara memakainya yang menentukan peringkatmu.",
+    steps: ["Baca enam kebiasaan di bawah. Masing-masing diakhiri hal yang bisa kamu lakukan.", "Cari kompetisi yang mirip milikmu, menurut jenis datanya.", "Buka dua atau tiga laporan juara itu sebelum mulai."],
     gapTitle: "Seberapa sering juara lebih banyak menyebutnya",
-    gapNote: "Titik adalah selisih terukur dan batang adalah rentang 95%. Semua batang menyentuh atau hampir menyentuh nol, dan tidak ada selisih yang bertahan setelah koreksi untuk pengujian sebanyak ini.",
+    gapNote: "Titik adalah selisih yang kami ukur. Batang menunjukkan di mana selisih sebenarnya mungkin berada. Semua batang menyentuh nol atau hampir, jadi tidak ada alat yang menonjol. Untuk ahli: ini rentang 95%, dan tidak ada selisih yang bertahan setelah koreksi untuk pengujian sebanyak ini.",
     fewer: "lebih jarang", more: "lebih sering", all: `Semua ${comparison.tags.length} selisih`, name: "Teknik", first: "Juara 1", lower: "Peringkat 5-20", gap: "Selisih", range: "Rentang 95%",
-    habits: "Enam kebiasaan untuk ditiru", habitsIntro: `Dari catatan atas ${read} tulisan juara 1. Angkanya menunjukkan berapa juara yang punya kebiasaan itu.`, of: "dari", next: "Di kompetisimu berikutnya", see: "Contoh",
-    explorer: "Cari juara yang mirip kompetisimu", explorerIntro: "Cari jenis data atau metrikmu sebelum mulai. Baca dulu dua atau tiga juara dari lomba serupa.",
-    trends: "Yang berubah dari tahun ke tahun", trendsIntro: "Porsi tulisan dari 20 besar yang menyebut tiap alat.",
-    text: "Teks: LLM menggantikan DeBERTa", textNote: "Distilasi ikut naik: 47% tulisan 2025-26 menyebut model besar yang mengajari model kecil.",
-    table: "Tabel: XGBoost kini punya teman", tableNote: "Jaringan saraf khusus tabel, seperti TabM dan RealMLP, berubah dari langka menjadi umum. Sebagian besar tulisan terbaru berasal dari seri Playground Kaggle, yang memungkinkan latihan lama dan campuran besar.",
+    habits: "Enam kebiasaan untuk ditiru", habitsIntro: `Kami membuat catatan teliti dari ${read} laporan juara 1. Angkanya menunjukkan berapa laporan yang punya kebiasaan itu.`, of: "dari", next: "Di kompetisimu berikutnya", see: "Contoh",
+    explorer: "Cari juara yang mirip kompetisimu", explorerIntro: "Pilih jenis datamu, atau cari kata seperti nama metrik.",
+    trends: "Yang berubah dari tahun ke tahun", trendsIntro: "Berapa banyak dari 20 besar yang menyebut tiap alat di laporannya.",
+    text: "Teks: LLM menggantikan DeBERTa", textNote: "Satu trik ikut naik: 47% laporan 2025-26 menyebut model besar yang mengajari model kecil. Namanya distilasi.",
+    table: "Tabel: XGBoost kini punya teman", tableNote: "Jaringan saraf khusus tabel, seperti TabM dan RealMLP, berubah dari langka menjadi umum. Sebagian besar laporan terbaru berasal dari seri Playground Kaggle, yang memungkinkan pelatihan lama dan campuran besar.",
     moreTools: "Bandingkan alat lain", until: "s.d. 2019", period: "Tahun", posts: "Tulisan", share: "Porsi",
     method: "Dari mana kami tahu, dan apa yang belum",
     methodItems: [
@@ -107,7 +110,7 @@ export default async function WinnersPage() {
       <LineChart lang={lang} x={x} even xLabel={t.period} yLabel={t.share} range={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} series={[{ name: tools[a], color: "#5b1f57", values: part.share[a] }, { name: tools[b], color: "#0f9488", values: part.share[b], dashed: true }]} />
       <p className="mt-4 leading-7 text-soft">{note}</p>
       <details className="mt-3">
-        <summary className="cursor-pointer py-3 text-sm text-muted hover:text-ink">{t.moreTools}</summary>
+        <summary className="cursor-pointer py-3.5 text-sm text-muted hover:text-ink">{t.moreTools}</summary>
         {table(["", ...x], [[t.posts, ...part.posts.map(String)], ...[a, b, ...more].map((k) => [tools[k], ...part.share[k].map(pct)])])}
       </details>
     </div>
@@ -120,6 +123,7 @@ export default async function WinnersPage() {
           <h1 className="text-4xl font-medium leading-[1.06] md:text-6xl">{t.title}</h1>
           <p className="mt-7 max-w-[60ch] text-lg leading-8 text-soft">{t.intro}</p>
           <p className="mt-5 max-w-[60ch] text-lg leading-8 text-ink">{t.intro2}</p>
+          <WhatNow steps={t.steps} lang={lang} className="mt-8" />
         </div>
         <figure className="min-w-0 self-start rounded-2xl bg-card p-5 md:p-7">
           <figcaption className="text-lg font-medium">{t.gapTitle}</figcaption>
@@ -142,7 +146,7 @@ export default async function WinnersPage() {
           </div>
           <p className="mt-4 text-sm leading-6 text-muted">{t.gapNote}</p>
           <details className="mt-2">
-            <summary className="cursor-pointer py-3 text-sm text-muted hover:text-ink">{t.all}</summary>
+            <summary className="cursor-pointer py-3.5 text-sm text-muted hover:text-ink">{t.all}</summary>
             {table([t.name, t.first, t.lower, t.gap, t.range], comparison.tags.map((g) => [tools[g.tag], pct(g.first), pct(g.lower), points(g.difference, lang), `${points(g.low, lang)} … ${points(g.high, lang)}`]))}
           </details>
         </figure>

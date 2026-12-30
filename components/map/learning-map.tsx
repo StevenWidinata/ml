@@ -2,9 +2,11 @@
 
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { ClueCard } from "@/components/secret/clue";
 import { Icon } from "@/components/ui/icons";
 import { text, type Lang } from "@/lib/i18n";
 import { isDone, mainStops, sideTrails, withReview, type Area, type Stop } from "@/lib/map";
+import type { Clue } from "@/lib/secrets";
 import { Baku } from "./baku";
 import { Path, Rows } from "./path";
 import { Scene, groundOf } from "./scenes";
@@ -28,7 +30,7 @@ function AreaLink({ slug, onGo, ...rest }: { slug: string; onGo: (slug: string) 
 
 type View = "path" | "all" | "list";
 
-export function LearningMap({ areas, spot, waiting, lang }: { areas: Area[]; spot?: string; waiting: number; lang: Lang }) {
+export function LearningMap({ areas, clues, spot, waiting, lang }: { areas: Area[]; clues: Clue[]; spot?: string; waiting: number; lang: Lang }) {
   const t = text[lang], m = t.map;
   const { progress, track, setTrack, next, review } = useMap(areas, lang, spot, waiting);
   const asked = useSearchParams().get("area");
@@ -142,6 +144,8 @@ export function LearningMap({ areas, spot, waiting, lang }: { areas: Area[]; spo
               </div>
             )}
           </section>
+
+          <ClueCard key={shown.slug} clue={clues.find((c) => c.area === shown.slug)!} all={clues} progress={progress} lang={lang} />
 
           {sideTrails(shown, track).length > 0 && (
             <section className="mt-6">

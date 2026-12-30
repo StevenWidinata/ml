@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useRef, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/ui/icons";
 
-export type NavItem = { href: string; label: string; /** For the narrow bar on phones. */ short: string; icon: IconName };
+export type NavItem = { href: string; label: string; /** For the narrow bar on phones. */ short: string; icon: IconName; /** The header has no room for it below 1440 px. */ wideOnly?: boolean };
 
 function useHere() {
   const path = usePathname();
@@ -18,7 +18,7 @@ export function TopNav({ items, label }: { items: NavItem[]; label: string }) {
   return (
     <nav aria-label={label} className="ml-3 hidden flex-1 gap-0.5 xl:flex">
       {items.map((item) => (
-        <Link key={item.href} href={item.href} aria-current={here(item.href)} className="flex h-12 items-center gap-2 rounded-xl px-3 text-sm font-medium text-press transition-colors hover:bg-press-tint aria-[current=page]:bg-press aria-[current=page]:text-white">
+        <Link key={item.href} href={item.href} aria-current={here(item.href)} className={`${item.wideOnly ? "max-[1439px]:hidden" : ""} flex h-12 items-center gap-2 rounded-xl px-3 text-sm font-medium text-press transition-colors hover:bg-press-tint aria-[current=page]:bg-press aria-[current=page]:text-white`}>
           <Icon name={item.icon} />
           <span className="whitespace-nowrap">{item.short}</span>
         </Link>

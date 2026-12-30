@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cases, realData, recorded } from "@/content/practice/cases";
+import { WhatNow } from "@/components/ui/what-now";
 import { requireSession } from "@/lib/auth/require-session";
 import { fixed, text } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n/server";
@@ -9,8 +10,8 @@ import { metrics } from "@/lib/score";
 export const metadata: Metadata = { title: "Practice" };
 
 const copy = {
-  en: { intro: "Small competitions with a hidden test set. Look at the charts, build a model on your computer, send your file and see where you land. The data was made up for this site.", timed: "Timed run", made: "Competitions", real: "Real tables to explore", realText: "Classic public tables, charted the same way. Good for testing code quickly.", goal: "Target", lower: "lower is better", higher: "higher is better", own: "Your own data", ownTitle: "Open a CSV file", ownText: "Charts, a way to split it, models to start with and a script to run. The file never leaves your computer." },
-  id: { intro: "Kompetisi kecil dengan test set tersembunyi. Lihat grafiknya, buat model di komputermu, kirim file, dan lihat posisimu. Datanya dibuat khusus untuk situs ini.", timed: "Dengan batas waktu", made: "Kompetisi", real: "Tabel nyata untuk dijelajahi", realText: "Tabel publik klasik dengan grafik yang sama. Cocok untuk menguji kode dengan cepat.", goal: "Sasaran", lower: "makin rendah makin baik", higher: "makin tinggi makin baik", own: "Datamu sendiri", ownTitle: "Buka file CSV", ownText: "Grafik, cara membaginya, model untuk memulai, dan skrip yang bisa dijalankan. Filenya tidak pernah meninggalkan komputermu." },
+  en: { intro: "Small contests, like the real ones but without the pressure. The data was made up for this site.", steps: ["Open a contest and look at its charts.", "Download the files and run the ready-made Python script on your computer.", "Send the file with your guesses. You get a [[score]] and see how you did on [[hidden|hidden rows]]."], timed: "Timed run", made: "Competitions", real: "Real tables to explore", realText: "Well-known public tables with the same kind of charts. Good for a first look at data.", goal: "Score to beat", lower: "lower is better", higher: "higher is better", own: "Your own data", ownTitle: "Open a CSV file", ownText: "You get charts, a fair way to test, first models to try and a script to run. The file never leaves your computer." },
+  id: { intro: "Kompetisi kecil, mirip yang sungguhan tetapi tanpa tekanan. Datanya dibuat khusus untuk situs ini.", steps: ["Buka satu kompetisi dan lihat grafiknya.", "Unduh filenya dan jalankan skrip Python yang sudah jadi di komputermu.", "Kirim file berisi tebakanmu. Kamu mendapat [[score|skor]] dan melihat hasilmu di [[hidden|baris tersembunyi]]."], timed: "Dengan batas waktu", made: "Kompetisi", real: "Tabel nyata untuk dijelajahi", realText: "Tabel publik terkenal dengan jenis grafik yang sama. Cocok untuk pertama kali melihat data.", goal: "Skor yang dikejar", lower: "makin rendah makin baik", higher: "makin tinggi makin baik", own: "Datamu sendiri", ownTitle: "Buka file CSV", ownText: "Kamu mendapat grafik, cara menguji yang adil, model pertama untuk dicoba, dan skrip yang bisa dijalankan. Filenya tidak pernah meninggalkan komputermu." },
 };
 
 export default async function PracticePage() {
@@ -21,6 +22,7 @@ export default async function PracticePage() {
     <div className="mx-auto max-w-6xl px-5 pb-28 pt-12 md:px-8 lg:pt-20">
       <h1 className="text-4xl font-medium leading-[1.05] md:text-6xl">{text[lang].practice}</h1>
       <p className="mt-6 max-w-[62ch] leading-7 text-soft">{t.intro}</p>
+      <WhatNow steps={t.steps} lang={lang} className="mt-8" />
       <h2 className="mb-6 mt-16 text-3xl font-medium">{t.made}</h2>
       <ul className="space-y-4">
         {cases.map((c) => {
