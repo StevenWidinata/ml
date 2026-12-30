@@ -34,7 +34,7 @@ export function solve(A: number[][], b: number[]) {
 }
 
 /** Logistic regression with an L2 penalty, solved by Newton steps. The first column is the unpenalised intercept. */
-function newton(X: number[][], y: number[], C: number) {
+export function newton(X: number[][], y: number[], C: number) {
   const d = X[0].length;
   let w = new Array(d).fill(0);
   for (let step = 0; step < 60; step++) {

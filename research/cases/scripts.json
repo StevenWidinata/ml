@@ -108,5 +108,15 @@
    "public": 0.9023,
    "private": 0.8875
   }
+ },
+ "tremor": {
+  "baseline": {
+   "public": 0.4892,
+   "private": 0.5157
+  },
+  "solution": {
+   "public": 0.4252,
+   "private": 0.3671
+  }
  }
 }

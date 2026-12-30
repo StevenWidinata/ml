@@ -9,8 +9,8 @@ import { metrics } from "@/lib/score";
 export const metadata: Metadata = { title: "Practice" };
 
 const copy = {
-  en: { intro: "Small competitions with a hidden test set. Look at the charts, build a model on your computer, send your file and see where you land. The data was made up for this site.", made: "Competitions", real: "Real tables to explore", realText: "Classic public tables, charted the same way. Good for testing code quickly.", goal: "Target", lower: "lower is better", higher: "higher is better" },
-  id: { intro: "Kompetisi kecil dengan test set tersembunyi. Lihat grafiknya, buat model di komputermu, kirim file, dan lihat posisimu. Datanya dibuat khusus untuk situs ini.", made: "Kompetisi", real: "Tabel nyata untuk dijelajahi", realText: "Tabel publik klasik dengan grafik yang sama. Cocok untuk menguji kode dengan cepat.", goal: "Sasaran", lower: "makin rendah makin baik", higher: "makin tinggi makin baik" },
+  en: { intro: "Small competitions with a hidden test set. Look at the charts, build a model on your computer, send your file and see where you land. The data was made up for this site.", made: "Competitions", real: "Real tables to explore", realText: "Classic public tables, charted the same way. Good for testing code quickly.", goal: "Target", lower: "lower is better", higher: "higher is better", own: "Your own data", ownTitle: "Open a CSV file", ownText: "Charts, a way to split it, models to start with and a script to run. The file never leaves your computer." },
+  id: { intro: "Kompetisi kecil dengan test set tersembunyi. Lihat grafiknya, buat model di komputermu, kirim file, dan lihat posisimu. Datanya dibuat khusus untuk situs ini.", made: "Kompetisi", real: "Tabel nyata untuk dijelajahi", realText: "Tabel publik klasik dengan grafik yang sama. Cocok untuk menguji kode dengan cepat.", goal: "Sasaran", lower: "makin rendah makin baik", higher: "makin tinggi makin baik", own: "Datamu sendiri", ownTitle: "Buka file CSV", ownText: "Grafik, cara membaginya, model untuk memulai, dan skrip yang bisa dijalankan. Filenya tidak pernah meninggalkan komputermu." },
 };
 
 export default async function PracticePage() {
@@ -38,6 +38,11 @@ export default async function PracticePage() {
           );
         })}
       </ul>
+      <h2 className="mb-6 mt-16 text-3xl font-medium">{t.own}</h2>
+      <div className="group relative grid gap-3 border-t border-hair py-7 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-8">
+        <h3 className="text-xl font-medium leading-7"><Link href="/practice/your-data" className="text-lamp decoration-1 underline-offset-4 after:absolute after:inset-0 group-hover:underline">{t.ownTitle}</Link></h3>
+        <p className="max-w-[62ch] leading-7 text-soft">{t.ownText}</p>
+      </div>
       <h2 className="mt-16 text-3xl font-medium">{t.real}</h2>
       <p className="mb-6 mt-3 max-w-[62ch] leading-7 text-soft">{t.realText}</p>
       <ul>

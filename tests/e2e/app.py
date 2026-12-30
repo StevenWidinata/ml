@@ -1,10 +1,10 @@
-"""Browser checks for the pages behind the login. Start tests/e2e/server.mjs first."""
+"""Browser checks for the pages behind the login. Start tests/e2e/server.mjs first. Name cases to run only those: python tests/e2e/app.py "winners" "lesson"."""
 import asyncio, json, os, re, sys, traceback
 from playwright.async_api import async_playwright, expect
 
 BASE = os.environ.get("BASE", "http://localhost:3210")
 OUT = "test-output"
-SLUGS = [s for s in re.findall(r'slug: "([^"]+)"', "".join(open(f"content/lessons/{f}.ts", encoding="utf8").read() for f in ("linear", "trees", "unlabelled", "neural", "text", "vision", "sequence")))]
+SLUGS = [s for s in re.findall(r'slug: "([^"]+)"', "".join(open(f"content/lessons/{f}.ts", encoding="utf8").read() for f in ("linear", "trees", "unlabelled", "neural", "text", "vision", "sequence", "preprocessing", "validation")))]
 UNTESTED = {"umap", "tabnet", "tabpfn", "autogluon", "roberta", "deberta", "sentence-embeddings", "llm", "swin", "yolo", "whisper", "reinforcement-learning"}  # no recorded experiment
 os.makedirs(OUT, exist_ok=True)
 
@@ -12,7 +12,8 @@ os.makedirs(OUT, exist_ok=True)
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
-        first = await b.new_context()
+        # Sign in with reduced motion: starting the 3D home in software can freeze the next page for several seconds.
+        first = await b.new_context(reduced_motion="reduce")
         page = await first.new_page()
         await page.goto(BASE + "/login", wait_until="networkidle")
         await page.get_by_role("button", name="Turn on the lamp").click()
@@ -110,9 +111,11 @@ async def main():
             page = await tab("/learn/lightgbm")
             await page.screenshot(path=f"{OUT}/lightgbm.png", full_page=True)
             assert not page.problems, page.problems
-            for i in range(0, len(SLUGS), 4):
-                pages = await asyncio.gather(*(tab(f"/learn/{s}") for s in SLUGS[i:i + 4]))
-                for s, page in zip(SLUGS[i:i + 4], pages):
+            part, parts = map(int, os.environ.get("PART", "1/1").split("/"))  # PART=2/3 checks the second third of the lessons
+            mine = SLUGS[part - 1::parts]
+            for i in range(0, len(mine), 3):
+                pages = await asyncio.gather(*(tab(f"/learn/{s}") for s in mine[i:i + 3]))
+                for s, page in zip(mine[i:i + 3], pages):
                     await expect(page.locator("#experiments")).to_have_count(0 if s in UNTESTED else 1)
                     assert not page.problems, (s, page.problems)
                     slider = page.locator("main input[type=range]").first
@@ -137,7 +140,7 @@ async def main():
             await expect(page.locator("main [role=alert]")).to_contain_text("Wrong number of rows")
             await upload.set_input_files({"name": "constant.csv", "mimeType": "text/csv", "buffer": good.encode()})
             await expect(page.get_by_role("cell", name="0.5000")).to_be_visible()
-            for case in ("churn", "prices", "loan", "fraud", "segments", "reviews", "sales", "images", "sounds", "shop", "network"):
+            for case in ("churn", "prices", "loan", "fraud", "segments", "reviews", "sales", "images", "sounds", "shop", "network", "tremor"):
                 mine = open(f"{OUT}/practice/{case}-solution/submission.csv", encoding="utf8").read()
                 r = await (await page.request.post(f"{BASE}/api/practice/{case}/score", data=mine, headers={"Content-Type": "text/csv"})).json()
                 want = json.load(open("research/cases/scripts.json"))[case]["solution"]
@@ -155,7 +158,7 @@ async def main():
             await page.screenshot(path=f"{OUT}/practice-churn.png", full_page=True)
             expected = {"Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"}
             assert not set(page.problems) - expected, page.problems
-            for path in ("/practice", "/practice/prices", "/practice/loan", "/practice/fraud", "/practice/segments", "/practice/reviews", "/practice/sales", "/practice/images", "/practice/sounds", "/practice/shop", "/practice/network", "/practice/data/cancer", "/practice/data/wine", "/practice/data/diabetes"):
+            for path in ("/practice", "/practice/prices", "/practice/loan", "/practice/fraud", "/practice/segments", "/practice/reviews", "/practice/sales", "/practice/images", "/practice/sounds", "/practice/shop", "/practice/network", "/practice/tremor", "/practice/data/cancer", "/practice/data/wine", "/practice/data/diabetes"):
                 page = await tab(path)
                 await page.screenshot(path=f"{OUT}/{path[1:].replace('/', '-')}.png", full_page=True)
                 assert not page.problems, (path, page.problems)
@@ -189,6 +192,77 @@ async def main():
             await page.screenshot(path=f"{OUT}/lab-transformer.png", full_page=True)
             assert not page.problems, page.problems
 
+        async def cleaning():
+            page = await tab("/lab/cleaning")
+            main = page.locator("main")
+            await expect(main.locator("ins").first).to_be_visible()
+            await page.get_by_label("Your text").fill("The battrey is gr8 <b>now</b>\n\n漢字 👩‍👩‍👧 " + "é" * 400)
+            await expect(main.locator("ins", has_text="battery")).to_be_visible()
+            await page.get_by_role("checkbox", name="Repair typing mistakes").uncheck()
+            await expect(main.locator("ins", has_text="battery")).to_have_count(0)
+            assert "def repair" not in await main.locator("pre").inner_text()
+            await page.get_by_label("Your text").fill("")
+            await expect(main.get_by_text("Nothing to clean yet")).to_be_visible()
+            await page.screenshot(path=f"{OUT}/cleaning-empty.png")
+            await page.get_by_role("button", name="Back to the example").click()
+            await page.screenshot(path=f"{OUT}/cleaning.png", full_page=True)
+            await page.get_by_role("button", name="Table", exact=True).click()
+            await expect(main.get_by_role("columnheader", name="price_was_empty")).to_be_visible()
+            async with page.expect_download() as d:
+                await page.get_by_role("button", name="Download clean.csv").click()
+            text = open(await (await d.value).path(), encoding="utf8").read()
+            assert text.startswith("id,brand,price,battery_pct,city,screen_cm,") and "2400000" in text, text
+            await page.screenshot(path=f"{OUT}/cleaning-table.png", full_page=True)
+            await page.locator("main input[type=file]").set_input_files({"name": "odd.csv", "mimeType": "text/csv", "buffer": b"a;b\n<img src=x onerror=alert(1)>;=1+1\n;"})
+            await expect(main.get_by_role("cell", name="<img src=x onerror=alert(1)>")).to_be_visible()
+            assert 'sep=";"' in await main.locator("pre").inner_text()
+            assert not page.problems, page.problems
+
+        async def own_data():
+            page = await tab("/practice/your-data")
+            sent = []
+            page.on("request", lambda r: sent.append((r.method, r.url)) if r.method != "GET" else None)
+            main, files = page.locator("main"), page.locator("main input[type=file]")
+            await files.nth(0).set_input_files("data/cases/tremor/train.csv")
+            await expect(main.get_by_text("Keep each patient in one fold")).to_be_visible(timeout=20_000)
+            await expect(main.get_by_text("Add the test file and this page can check it")).to_be_visible()
+            await files.nth(1).set_input_files("data/cases/tremor/test.csv")
+            await expect(main.get_by_text("Almost no value of patient")).to_be_visible(timeout=20_000)
+            assert await files.nth(1).evaluate("e => e.files[0].name") == "test.csv"
+            assert "StratifiedGroupKFold" in await main.locator("pre").inner_text()
+            await page.screenshot(path=f"{OUT}/your-data.png", full_page=True)
+            for target in ("heart_rate", "device", "patient", "Nothing, only explore"):
+                await page.get_by_label("What do you want to predict?").select_option(label=target)
+                await page.wait_for_timeout(300)
+            await expect(main.get_by_text("Nothing to split")).to_be_visible()
+            await files.nth(0).set_input_files("data/cases/sales/train.csv")
+            await expect(main.get_by_text("By time, along date")).to_be_visible(timeout=20_000)
+            long = "a very long column name that somebody typed into a spreadsheet once"
+            rows = "\n".join(f'{i},"{"Ω漢字🙂" * 9}",{i % 2},,{"x" * 300 if i % 5 else ""}' for i in range(60))
+            await files.nth(0).set_input_files({"name": "worst " + "n" * 120 + ".csv", "mimeType": "text/csv", "buffer": f"id,{long},target,empty,wide\n{rows}\n".encode()})
+            await expect(main.get_by_text("5 folds, repeated 5 times")).to_be_visible(timeout=20_000)
+            await page.set_viewport_size({"width": 320, "height": 700})
+            assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "your-data scrolls sideways at 320"
+            await page.screenshot(path=f"{OUT}/your-data-worst.png", full_page=True)
+            await page.set_viewport_size({"width": 1440, "height": 860})
+            await files.nth(0).set_input_files({"name": "blank.csv", "mimeType": "text/csv", "buffer": b""})
+            await expect(main.get_by_role("alert")).to_contain_text("No table was found")
+            assert not sent, sent  # the file never leaves the browser
+            assert not page.problems, page.problems
+
+        async def validation():
+            page = await tab("/learn/leakage")
+            await page.get_by_label("Keep a column that is filled in afterwards").check()
+            await expect(page.get_by_text("You would be fooled by")).to_be_visible()
+            for name in ("Half the rows were pasted twice", "Keep a column that is filled in afterwards"):
+                await page.get_by_label(name).uncheck()
+            await expect(page.get_by_text("The promise holds")).to_be_visible()
+            page2 = await tab("/learn/leaderboard")
+            before = await page2.locator("#lab").locator("..").inner_text()
+            await page2.get_by_role("button", name="Run another competition").click()
+            assert await page2.locator("#lab").locator("..").inner_text() != before
+            assert not page.problems + page2.problems, page.problems + page2.problems
+
         async def menu():
             page = await tab("/learn", viewport={"width": 360, "height": 740}, has_touch=True, is_mobile=True)
             await page.get_by_role("button", name="Menu").click()
@@ -199,7 +273,7 @@ async def main():
             assert not page.problems, page.problems
 
         async def phone():
-            for path in ("/roadmap", "/learn", "/learn/knn", "/learn/random-forest", "/learn/linear-regression", "/learn/k-means", "/learn/pca", "/learn/tfidf", "/learn/cnn", "/learn/lag-features", "/learn/graph-networks", "/lab", "/practice", "/practice/loan", "/practice/segments", "/practice/reviews", "/practice/images", "/practice/network", "/practice/data/cancer"):
+            for path in ("/roadmap", "/learn", "/learn/knn", "/learn/random-forest", "/learn/linear-regression", "/learn/k-means", "/learn/pca", "/learn/tfidf", "/learn/cnn", "/learn/lag-features", "/learn/graph-networks", "/learn/leakage", "/learn/time-splits", "/learn/scaling", "/learn/encoding", "/learn/text-cleanup", "/learn/leaderboard", "/lab", "/lab/cleaning", "/practice/your-data", "/practice/tremor", "/practice", "/practice/loan", "/practice/segments", "/practice/reviews", "/practice/images", "/practice/network", "/practice/data/cancer"):
                 page = await tab(path, viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
                 wide = await page.evaluate("[...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('pre, .overflow-x-auto, .sr-only, [class*=sr-only]')).slice(0,3).map(e => e.outerHTML.slice(0,120))")
                 assert not wide, (path, wide)
@@ -210,25 +284,29 @@ async def main():
         async def indonesian():
             page = await tab("/learn/knn")
             await page.get_by_role("button", name="Indonesia").click()
-            await expect(page.get_by_role("heading", name="Tiga eksperimen")).to_be_visible()
+            await expect(page.get_by_role("heading", name="Tiga eksperimen")).to_be_visible(timeout=15_000)
             left = await page.evaluate("(() => { const m = document.querySelector('main').cloneNode(true); m.querySelectorAll('a, pre, code').forEach(e => e.remove()); return m.textContent })()")
             assert not re.search(r"\b(the|which|your|with)\b", left, re.I), "English left on the Indonesian page"
             await expect(page.locator("html")).to_have_attribute("lang", "id")
 
         cases = {
-            "3d story": story("story"),
-            "3d story, phone, reduced motion": story("pstory", viewport={"width": 390, "height": 844}, reduced_motion="reduce"),
-            "roadmap, saved progress, search": roadmap(),
-            "winners": winners(),
-            "lesson": lesson(),
-            "every lesson": labs(),
-            "practice": practice(),
-            "experiment lab": lab(),
-            "menu": menu(),
-            "phone width": phone(),
-            "indonesian": indonesian(),
+            "3d story": lambda: story("story"),
+            "3d story, phone, reduced motion": lambda: story("pstory", viewport={"width": 390, "height": 844}, reduced_motion="reduce"),
+            "roadmap, saved progress, search": lambda: roadmap(),
+            "winners": lambda: winners(),
+            "lesson": lambda: lesson(),
+            "every lesson": lambda: labs(),
+            "practice": lambda: practice(),
+            "experiment lab": lambda: lab(),
+            "cleaning desk": lambda: cleaning(),
+            "your own data": lambda: own_data(),
+            "validation labs": lambda: validation(),
+            "menu": lambda: menu(),
+            "phone width": lambda: phone(),
+            "indonesian": lambda: indonesian(),
         }
-        results = await asyncio.gather(*cases.values(), return_exceptions=True)
+        cases = {k: v for k, v in cases.items() if not sys.argv[1:] or k in sys.argv[1:]}
+        results = await asyncio.gather(*(v() for v in cases.values()), return_exceptions=True)
         await b.close()
     for name, r in zip(cases, results):
         print("PASS" if r is None else "FAIL", name)

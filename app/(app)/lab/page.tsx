@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ExperimentLab } from "@/components/lab/experiment-lab";
 import { recipes } from "@/content/lab/text";
 import winners from "@/content/winners/data.json";
@@ -11,8 +12,8 @@ export const metadata: Metadata = { title: "Experiment lab" };
 
 const combos = Object.values(grids).reduce((n, g) => n + Object.keys(g.runs).length, 0);
 const copy = {
-  en: { intro: `Choose settings, then see how much of the score is skill and how much is the seed. All ${combos} combinations were trained for real, with 5 seeds each. Nothing here is estimated, and the test rows stay sealed until you ask for them.`, start: "Settings to start from", winners: "How winners repeat their runs" },
-  id: { intro: `Pilih setelan, lalu lihat seberapa besar skor itu berasal dari kemampuan dan seberapa besar dari seed. Semua ${combos} kombinasi benar-benar dilatih, masing-masing dengan 5 seed. Tidak ada yang diperkirakan, dan baris test tetap tersegel sampai kamu membukanya.`, start: "Setelan untuk memulai", winners: "Cara para juara mengulang run" },
+  en: { intro: `Choose settings, then see how much of the score is skill and how much is the seed. All ${combos} combinations were trained for real, with 5 seeds each. Nothing here is estimated, and the test rows stay sealed until you ask for them.`, start: "Settings to start from", winners: "How winners repeat their runs", clean: "Cleaning desk", cleanText: "Paste a messy review or a table and watch each step change it." },
+  id: { intro: `Pilih setelan, lalu lihat seberapa besar skor itu berasal dari kemampuan dan seberapa besar dari seed. Semua ${combos} kombinasi benar-benar dilatih, masing-masing dengan 5 seed. Tidak ada yang diperkirakan, dan baris test tetap tersegel sampai kamu membukanya.`, start: "Setelan untuk memulai", winners: "Cara para juara mengulang run", clean: "Meja pembersihan", cleanText: "Tempel ulasan atau tabel yang berantakan dan lihat tiap langkah mengubahnya." },
 };
 const habits: [id: string, text: Localized][] = [
   ["623", { en: "Ran every idea with 10 seeds and kept it only when a paired t-test agreed.", id: "Menjalankan tiap ide dengan 10 seed dan menyimpannya hanya kalau paired t-test setuju." }],
@@ -28,7 +29,8 @@ export default async function LabPage() {
   return (
     <div className="mx-auto max-w-6xl px-5 pb-28 pt-12 md:px-8 lg:pt-20">
       <h1 className="text-5xl font-medium leading-none md:text-6xl">{text[lang].lab}</h1>
-      <p className="mb-12 mt-6 max-w-[66ch] leading-7 text-soft">{t.intro}</p>
+      <p className="mt-6 max-w-[66ch] leading-7 text-soft">{t.intro}</p>
+      <p className="mb-12 mt-4 max-w-[66ch] leading-7 text-soft"><Link href="/lab/cleaning" className="text-lamp underline-offset-4 hover:underline">{t.clean}</Link>. {t.cleanText}</p>
       <ExperimentLab lang={lang} />
       <section className="mt-20 md:mt-28">
         <h2 className="mb-6 text-3xl font-medium">{t.start}</h2>

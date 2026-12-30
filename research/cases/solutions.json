@@ -410,5 +410,55 @@
    "public": 0.9401,
    "private": 0.9487
   }
+ ],
+ "tremor": [
+  {
+   "key": "constant",
+   "cv": 0.6491,
+   "public": 0.6882,
+   "private": 0.6701
+  },
+  {
+   "key": "random-folds",
+   "cv": 0.2831,
+   "public": 0.55,
+   "private": 0.5331
+  },
+  {
+   "key": "group-folds",
+   "cv": 0.5482,
+   "public": 0.5538,
+   "private": 0.5318
+  },
+  {
+   "key": "smaller",
+   "cv": 0.4856,
+   "public": 0.5078,
+   "private": 0.4867
+  },
+  {
+   "key": "own-normal",
+   "cv": 0.3845,
+   "public": 0.4514,
+   "private": 0.3873
+  },
+  {
+   "key": "neighbours",
+   "cv": 0.3858,
+   "public": 0.452,
+   "private": 0.3886
+  },
+  {
+   "key": "linear",
+   "cv": 0.3601,
+   "public": 0.4258,
+   "private": 0.3667
+  },
+  {
+   "key": "blend",
+   "cv": 0.3692,
+   "public": 0.4346,
+   "private": 0.3724
+  }
  ]
 }

@@ -7,12 +7,12 @@ from catboost import CatBoostClassifier, CatBoostRegressor
 from sklearn.compose import make_column_transformer
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression, Ridge
-from sklearn.metrics import average_precision_score, roc_auc_score
+from sklearn.metrics import average_precision_score, log_loss, roc_auc_score
 from sklearn.model_selection import KFold, StratifiedKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 D = Path(__file__).parents[2] / "data" / "cases"
-METRIC = {"auc": roc_auc_score, "ap": average_precision_score, "rmsle": lambda y, p: float(np.sqrt(np.mean((np.log1p(np.maximum(p, 0)) - np.log1p(y)) ** 2)))}
+METRIC = {"logloss": log_loss, "auc": roc_auc_score, "ap": average_precision_score, "rmsle": lambda y, p: float(np.sqrt(np.mean((np.log1p(np.maximum(p, 0)) - np.log1p(y)) ** 2)))}
 def load(s):
     a = json.loads((D / s / "answers.json").read_text()); return pd.read_csv(D / s / "train.csv"), pd.read_csv(D / s / "test.csv"), np.array(a["y"]), np.array(a["p"]) == 1
 def board(slug, metric, steps):
@@ -76,7 +76,23 @@ def segments():
     for key, X, make in [("raw", d.to_numpy(float), K(5)), ("scaled", z(d), K(5)), ("no-codes", z(d[keep]), K(5)), ("logs", z(logs), K(5)), ("mixture", z(logs), G)]:
         p = make(X).predict(X); out.append(dict(key=key, cv=round(stable(X, make), 4), public=round(ari(yt[pub], p[pub]), 4), private=round(ari(yt[~pub], p[~pub]), 4))); print("segments", out[-1])
     X = z(logs); print("choose k", {k: (round(silhouette_score(X, km(X, k)), 3), round(stable(X, K(k)), 3), round(GaussianMixture(k, n_init=3, random_state=0).fit(X).bic(X))) for k in range(2, 9)}); return out
+def tremor():
+    """Whole patients are hidden. Random folds let the model recognise a person, group folds do not."""
+    from sklearn.model_selection import GroupKFold
+    tr, te, *_ = load("tremor"); y = tr.pop("tremor").to_numpy(); X, T = tr.drop(columns=["id", "patient"]), te.drop(columns=["id", "patient"]); by = list(GroupKFold(5, shuffle=True, random_state=0).split(X, y, tr.patient)); f = METRIC["logloss"]
+    S = [("constant", f(y, np.full(len(y), y.mean())), np.full(len(T), y.mean()))]; A, B = as_cat(X, T); G = lambda s: lgb.LGBMClassifier(**(LG | dict(n_estimators=400, num_leaves=31)), random_state=s); small = lambda s: lgb.LGBMClassifier(**(LG | dict(n_estimators=130, num_leaves=5, min_child_samples=80)), random_state=s)
+    a = folds(G, A, B, y); S.append(("random-folds", f(y, a[0]), a[1])); a = folds(G, A, B, y, split=by); S.append(("group-folds", f(y, a[0]), a[1])); a = folds(small, A, B, y, split=by); S.append(("smaller", f(y, a[0]), a[1]))
+    sensors = ["heart_rate", "skin_temp", "shake_power", "shake_hz", "wrist_turns"]
+    def own(d, near=False):
+        """Each reading against the same person's usual reading. Test patients come with all their recordings, so this works for them too."""
+        d = d.assign(shake_power=np.log(d.shake_power), wrist_turns=np.log1p(d.wrist_turns)); g = d.groupby("patient"); o = d[["hours_since_dose", "hour"]].copy()
+        for c in sensors:
+            o[c] = (d[c] - g[c].transform("median")) / d[c].std()
+            if near: o[c + "_near"] = o[c].groupby(d.patient).transform(lambda v: v.rolling(5, center=True, min_periods=1).mean())
+        return o
+    X1, T1 = own(tr), own(te); a = folds(small, X1, T1, y, split=by); S.append(("own-normal", f(y, a[0]), a[1])); X2, T2 = own(tr, True), own(te, True); b = folds(small, X2, T2, y, split=by); S.append(("neighbours", f(y, b[0]), b[1]))
+    c = folds(lambda s: lin(X2, LogisticRegression(C=.05, max_iter=2000)), X2, T2, y, split=by); S.append(("linear", f(y, c[0]), c[1])); S.append(("blend", f(y, (b[0] + c[0]) / 2), (b[1] + c[1]) / 2)); print("AUC random/group-own", y.mean()); return board("tremor", "logloss", S)
 if __name__ == "__main__":
     f = Path(__file__).with_name("solutions.json"); old = json.loads(f.read_text()) if f.exists() else {}
-    for n in sys.argv[1:] or ["churn", "prices", "loan", "fraud", "segments"]: old[n] = globals()[n]()
+    for n in sys.argv[1:] or ["churn", "prices", "loan", "fraud", "segments", "tremor"]: old[n] = globals()[n]()
     f.write_text(json.dumps(old, indent=1))

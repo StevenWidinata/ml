@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 
 export type Score = { train: number; cv: number };
 /** Scores every setting in small slices, so the sliders never freeze. Old scores stay until the new ones are ready. */
-export function useScores(values: number[], run: (value: number) => Score) {
-  const [result, setResult] = useState<{ scores: Score[]; run: unknown } | null>(null);
+export function useScores<T = Score>(values: number[], run: (value: number) => T) {
+  const [result, setResult] = useState<{ scores: T[]; run: unknown } | null>(null);
   useEffect(() => {
     let stopped = false;
-    const scores: Score[] = [];
+    const scores: T[] = [];
     const next = () => {
       if (stopped) return;
       if (scores.length === values.length) return setResult({ scores, run });

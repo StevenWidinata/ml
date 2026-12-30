@@ -2,12 +2,12 @@
 
 A private study site for data science competitions, in English and Indonesian. Every page is behind one login.
 
-Phases 1 to 6 of 9 are done: the login, the 3D home page, the roadmap with saved progress, search, the winners page, 69 lessons (classic models, trees and ensembles, methods without labels, neural networks for tables, text, images, sound, time series, recommendations and networks), eleven practice competitions with charts and a scored submission box, and an experiment lab for seeds, epochs and repeated runs.
+Phases 1 to 7 of 9 are done: the login, the 3D home page, the roadmap with saved progress, search, the winners page, 91 lessons (classic models, trees and ensembles, methods without labels, neural networks for tables, text, images, sound, time series, recommendations and networks, preprocessing and validation), twelve practice competitions with charts and a scored submission box, a cleaning desk for text and tables, a page that reads your own CSV in the browser and suggests a split, and an experiment lab for seeds, epochs and repeated runs.
 
 ## Where things come from
 
 - `research/winners`: the study of winning write-ups (match_links, stream_messages, compare, build, usage)
-- `research/lessons`: the recorded experiments in every lesson (bench, sweeps, unsupervised, neural, signals; merge adds the transformer runs) and the scikit-learn answers the browser models are tested against (reference)
+- `research/lessons`: the recorded experiments in every lesson (bench, sweeps, unsupervised, neural, signals, prep; merge adds the transformer runs) and the scikit-learn answers the browser models are tested against (reference)
 - `research/lab`: the 62 recorded training setups behind the experiment lab. `tiny_bert.py` trains the small transformer that `transformer.py` needs
 - `research/cases`: the made-up practice data (make, more), its charts (profile, charts) and the worked solutions (solve, solve_more)
 - `data/cases`: the practice files. `answers.json` holds the hidden test labels. The site never serves them, but this repo is public, so do not open them before you play
@@ -29,7 +29,8 @@ Changing the password signs out every device. To do it, run both commands again.
     npm run typecheck
     npm run lint
     npm test
-    npx vitest run tests/snippets.test.ts && python tests/snippets.py   # runs the code of every lesson
+    npx vitest run tests/snippets.test.ts && python tests/snippets.py   # runs the code of every lesson; name lessons to run only those
+    npx vitest run tests/table.test.ts tests/clean-code.test.ts   # before snippets.py, writes the generated scripts it also runs
     python tests/practice.py       # runs and scores the practice scripts
     npm run build
     bash tests/e2e/run.sh          # browser tests, after a build

@@ -7,10 +7,13 @@ import { Results } from "@/components/lesson/results";
 import { ClusterLab } from "@/components/sim/cluster-lab";
 import { CurveLab } from "@/components/sim/curve-lab";
 import { BoxLab, FilterLab } from "@/components/sim/image-labs";
+import { BoardLab, FilesLab, FoldLab, LeakLab, StrangerLab, TimeLab, TriesLab } from "@/components/sim/fold-labs";
 import { KnnLab } from "@/components/sim/knn-lab";
 import { MapLab } from "@/components/sim/map-lab";
 import { FactorLab, FlowLab, ForecastLab, MazeLab, RankLab } from "@/components/sim/other-labs";
 import { PictureLab } from "@/components/sim/picture-lab";
+import { AlarmLab, ClockLab, CopiesLab, DigitLab, EncodingLab, LuckLab, MissingLab, OutlierLab, PeopleLab, RulerLab, SoundLab, TargetLab } from "@/components/sim/prep-labs";
+import { CleaningLab, CutLab, SlangLab } from "@/components/sim/text-labs";
 import { MaskLab, WordsLab } from "@/components/sim/word-labs";
 import { findLesson } from "@/content/lessons";
 import { labs, type TextLab } from "@/content/lessons/labs";
@@ -19,9 +22,10 @@ import { requireSession } from "@/lib/auth/require-session";
 import { text } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n/server";
 
-const special = { words: WordsLab, mask: MaskLab, filter: FilterLab, boxes: BoxLab, factors: FactorLab, rank: RankLab, flow: FlowLab, maze: MazeLab };
+const special = { words: WordsLab, mask: MaskLab, filter: FilterLab, boxes: BoxLab, factors: FactorLab, rank: RankLab, flow: FlowLab, maze: MazeLab,
+  missing: MissingLab, outlier: OutlierLab, copies: CopiesLab, ruler: RulerLab, encoding: EncodingLab, target: TargetLab, people: PeopleLab, clock: ClockLab, luck: LuckLab, alarm: AlarmLab, digit: DigitLab, sound: SoundLab, folds: FoldLab, strangers: StrangerLab, time: TimeLab, tries: TriesLab, files: FilesLab, leak: LeakLab, board: BoardLab, cleaning: CleaningLab, slang: SlangLab, cut: CutLab };
 type Props = { params: Promise<{ slug: string }> };
-const usageKey: Record<string, string> = { "linear-regression": "linear", "logistic-regression": "logistic", "decision-tree": "tree" };
+const usageKey: Record<string, string> = { "linear-regression": "linear", "logistic-regression": "logistic", "decision-tree": "tree", "missing-values": "imputation", "class-imbalance": "smote", "adversarial-validation": "adversarial" };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: findLesson((await params).slug)?.name };

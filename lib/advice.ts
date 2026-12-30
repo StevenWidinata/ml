@@ -22,6 +22,11 @@ export function advice(c: Column, average: number, split: boolean): Localized[] 
       ? { en: `${pct(c.missing[0])} is empty, and those rows have a clearly different target. Add a column that says it was empty.`, id: `${pct(c.missing[0])} kosong, dan target baris itu jelas berbeda. Tambah kolom yang menandai kekosongannya.` }
       : { en: `${pct(c.missing[0])} is empty, with an ordinary target. The median is enough for linear models, and boosted trees accept the gaps as they are.`, id: `${pct(c.missing[0])} kosong, dengan target yang biasa saja. Median cukup untuk model linear, dan boosting menerima sel kosong apa adanya.` });
   }
+  // Codes that never come back in the test file belong to people, shops or documents.
+  if (c.type === "category" && split && (c.new ?? 0) > 0.9) {
+    out.push({ en: `${pct(c.new!)} of the test rows have a value that never occurs in train, so these are groups. Keep each group whole in one fold, and do not feed the code itself. Compare a row with the rest of its group instead.`, id: `${pct(c.new!)} baris test punya nilai yang tidak pernah muncul di train, jadi ini adalah kelompok. Jaga tiap kelompok utuh di satu fold, dan jangan masukkan kodenya langsung. Bandingkan sebuah baris dengan sisa kelompoknya.` });
+    return out;
+  }
   if (c.type === "category") {
     if (c.unique > 1000) out.push({ en: `${c.unique} different codes. Do not feed the code itself. Use it to group rows and build a history.`, id: `${c.unique} kode berbeda. Jangan masukkan kodenya langsung. Pakai untuk mengelompokkan baris dan membuat riwayat.` });
     else if (c.unique > 20) out.push({ en: `${c.unique} values, some of them rare. One-hot with a minimum count, or let CatBoost encode it.`, id: `${c.unique} nilai, sebagian jarang. One-hot dengan jumlah minimum, atau biarkan CatBoost yang meng-encode.` });
@@ -46,7 +51,10 @@ export function advice(c: Column, average: number, split: boolean): Localized[] 
 
 /** Advice for a table without a target, where the only question is how a column behaves as a distance. */
 export function spreadAdvice(c: Column): Localized[] {
-  const [lo, mid, hi] = c.range!;
+  if (!c.range) return [c.unique > 50
+    ? { en: `${c.unique} different values. As a distance this says nothing. Leave it out, or replace it by how often each value occurs.`, id: `${c.unique} nilai berbeda. Sebagai jarak, ini tidak berarti. Jangan dipakai, atau ganti dengan seberapa sering tiap nilai muncul.` }
+    : { en: "Names, not amounts. One-hot them, and scale them down if they should not dominate the distances.", id: "Nama, bukan jumlah. One-hot, dan kecilkan skalanya kalau tidak boleh mendominasi jarak." }];
+  const [lo, mid, hi] = c.range;
   const flat = Math.max(...c.train) < 2 / c.bins.length && c.unique > 100;
   if (flat) return [{ en: "Spread evenly with no peak. That is typical of a code or an id. Its distances mean nothing, so leave it out.", id: "Tersebar rata tanpa puncak. Itu ciri kode atau id. Jaraknya tidak berarti, jadi jangan dipakai." }];
   if (c.unique <= 12) return [{ en: `Only ${c.unique} different values. Ask if the step from one to the next is a real amount. If it is just a name, leave it out.`, id: `Hanya ${c.unique} nilai berbeda. Tanyakan apakah langkah antar nilai memang jumlah nyata. Kalau hanya nama, jangan dipakai.` }];

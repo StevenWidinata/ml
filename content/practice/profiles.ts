@@ -14,9 +14,10 @@ import sales from "../cases/sales.json";
 import segments from "../cases/segments.json";
 import shop from "../cases/shop.json";
 import sounds from "../cases/sounds.json";
+import tremor from "../cases/tremor.json";
 import wine from "../cases/wine.json";
 
 type Table = { rows: number[]; header: string[]; sample: (string | number | null)[][] };
 export type Charted = Table & Media & { charts: ChartData };
 /** Chart data written by research/cases/profile.py and charts.py. */
-export const profiles = { cancer, churn, diabetes, fraud, images, loan, network, prices, reviews, sales, segments, shop, sounds, wine } as unknown as Record<string, (Profile & Table) | Charted>;
+export const profiles = { cancer, churn, diabetes, fraud, images, loan, network, prices, reviews, sales, segments, shop, sounds, tremor, wine } as unknown as Record<string, (Profile & Table) | Charted>;

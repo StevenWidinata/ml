@@ -22,7 +22,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     ...steps.map((s) => ({ title: s.title[lang], detail: s.learn[lang], href: `/roadmap#${s.slug}` })),
     ...habits.map((h) => ({ title: h.title[lang], detail: h.next[lang], href: `/winners#${h.slug}` })),
   ];
-  items.push({ title: t.lab, detail: t.labDetail, href: "/lab" });
+  items.push({ title: t.lab, detail: t.labDetail, href: "/lab" }, { title: t.cleaning, detail: t.cleaningDetail, href: "/lab/cleaning" }, { title: t.ownData, detail: t.ownDataDetail, href: "/practice/your-data" });
   const account = (
     <>
       <LanguageSwitch lang={lang} />

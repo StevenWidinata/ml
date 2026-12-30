@@ -6,7 +6,7 @@ from pathlib import Path
 import lightgbm as lgb, numpy as np, pandas as pd
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import StratifiedKFold
-ROOT = Path(__file__).parents[2]; TARGET = {"churn": "churned", "prices": "price", "loan": "defaulted", "fraud": "is_fraud", "cancer": "target", "wine": "target", "diabetes": "target"}
+ROOT = Path(__file__).parents[2]; TARGET = {"churn": "churned", "prices": "price", "loan": "defaulted", "fraud": "is_fraud", "cancer": "target", "wine": "target", "diabetes": "target", "tremor": "tremor"}
 R = lambda v, d=4: None if v is None or not np.isfinite(v) else round(float(v), d)
 def real(slug):
     """Public scikit-learn datasets, split at random because they come without a test file."""

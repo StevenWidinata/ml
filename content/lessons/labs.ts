@@ -12,7 +12,7 @@ export type MapLab = Base & { type: "map"; kind: Kind; key: string; fixed?: Para
 export type CurveLab = Base & { type: "curve"; kind: CurveKind; truth?: Truth; noise?: number; mix?: boolean };
 export type ClusterLab = Base & { type: "cluster"; kind: ClusterKind; scene: Scene };
 export type PictureLab = { type: "picture"; method: "pca" | "svd" | "nmf" | "autoencoder" | "tsne"; tries: Localized[] };
-export type TextLab = { type: "words" | "mask" | "filter" | "boxes" | "factors" | "rank" | "flow" | "maze"; tries: Localized[] };
+export type TextLab = { type: "words" | "mask" | "filter" | "boxes" | "factors" | "rank" | "flow" | "maze" | "missing" | "outlier" | "copies" | "ruler" | "encoding" | "target" | "people" | "clock" | "luck" | "alarm" | "digit" | "sound" | "folds" | "strangers" | "time" | "tries" | "files" | "leak" | "board" | "cleaning" | "slang" | "cut"; tries: Localized[] };
 export type ForecastLab = { type: "forecast"; method: Method; label: Localized; values: number[]; start: number; tries: Localized[] };
 export type Lab = MapLab | CurveLab | ClusterLab | PictureLab | TextLab | ForecastLab;
 
@@ -163,4 +163,85 @@ export const labs: Record<string, Lab> = {
     l("Set random moves to 0%. Does it still find the goal?", "Atur gerakan acak ke 0%. Apakah tujuannya tetap ditemukan?"),
     l("Raise random moves to 60%. The best path is good, so why are the points per game poor?", "Naikkan gerakan acak ke 60%. Jalur terbaiknya bagus, jadi mengapa poin per permainan buruk?"),
     l("How many games before the path is short? Compare that with the 1 example a labelled row gives.", "Berapa permainan sampai jalurnya pendek? Bandingkan dengan 1 contoh dari satu baris berlabel.")] },
+  "missing-values": { type: "missing", tries: [
+    l("Set the second slider to 0%. Does marking the gap still help?", "Atur slider kedua ke 0%. Apakah menandai celah masih membantu?"),
+    l("Raise it to 90% and compare the median with and without the mark.", "Naikkan ke 90% dan bandingkan median dengan dan tanpa tanda."),
+    l("Fill with zero. Why does that work better here than you would think?", "Isi dengan nol. Mengapa hasilnya lebih baik dari dugaanmu?")] },
+  outliers: { type: "outlier", tries: [
+    l("Go from 0 wrong cells to 1. How far does the line turn?", "Naikkan dari 0 sel salah ke 1. Seberapa jauh garisnya berputar?"),
+    l("With 3 wrong cells, compare capping with dividing by ten.", "Dengan 3 sel salah, bandingkan membatasi dengan membagi sepuluh."),
+    l("Is every wrong cell above the fence? Look at the count.", "Apakah semua sel salah di atas pagar? Lihat jumlahnya.")] },
+  duplicates: { type: "copies", tries: [
+    l("Set the copies to 0. Do the three lines meet?", "Atur salinan ke 0. Apakah ketiga garis bertemu?"),
+    l("Move to 50. Which line rises although the model gets no better?", "Pindah ke 50. Garis mana yang naik walau modelnya tidak membaik?")] },
+  scaling: { type: "ruler", tries: [
+    l("With raw numbers, how much do the late payments count?", "Dengan angka mentah, seberapa besar bobot telat bayar?"),
+    l("Choose lowest to highest, then add the rich customer. What happens to income?", "Pilih terendah ke tertinggi, lalu tambah pelanggan kaya. Apa yang terjadi pada penghasilan?"),
+    l("Which ruler hardly notices the rich customer?", "Penggaris mana yang hampir tidak terpengaruh pelanggan kaya?")] },
+  encoding: { type: "encoding", tries: [
+    l("Look at Lombok in every encoding. Which one crashes on test day?", "Lihat Lombok di tiap encoding. Mana yang gagal di hari test?"),
+    l("What would happen with counts if two cities had 420 customers?", "Apa yang terjadi pada jumlah kemunculan kalau dua kota punya 420 pelanggan?")] },
+  "target-encoding": { type: "target", tries: [
+    l("Start at 3 rows per shop. How large is the gap between the lines?", "Mulai dari 3 baris per toko. Seberapa besar jarak antar garis?"),
+    l("Raise smoothing to 40. Does the gap close?", "Naikkan smoothing ke 40. Apakah jaraknya hilang?"),
+    l("Now tick the box. Which of the two repairs is stronger?", "Sekarang centang kotaknya. Perbaikan mana yang lebih kuat?")] },
+  "group-statistics": { type: "people", tries: [
+    l("Find a calm patient whose rate is above a trembling one.", "Cari pasien tenang yang detaknya di atas pasien yang tremor."),
+    l("Tick the box and watch the two colours separate.", "Centang kotaknya dan lihat kedua warna memisah."),
+    l("Set the difference to 0. Is the step still worth it?", "Atur perbedaannya ke 0. Apakah langkah ini masih berguna?")] },
+  dates: { type: "clock", tries: [
+    l("Why can one number only give a straight line?", "Mengapa satu angka hanya bisa memberi garis lurus?"),
+    l("One circle closes the gap at midnight. What does it still miss?", "Satu lingkaran menutup celah tengah malam. Apa yang masih terlewat?"),
+    l("Compare three circles with 24 columns. Which would you choose with little data?", "Bandingkan tiga lingkaran dengan 24 kolom. Mana yang kamu pilih kalau datanya sedikit?")] },
+  "feature-selection": { type: "luck", tries: [
+    l("Go to 1,000 columns. How good does pure noise look?", "Pindah ke 1.000 kolom. Seberapa bagus noise murni terlihat?"),
+    l("Why does the second line stay near 0.5?", "Mengapa garis kedua tetap di sekitar 0,5?")] },
+  "class-imbalance": { type: "alarm", tries: [
+    l("At 0.50 and weight 1, how many frauds are missed?", "Pada 0,50 dan bobot 1, berapa penipuan yang terlewat?"),
+    l("Find the threshold with the best F1. Is it 0.50?", "Cari ambang dengan F1 terbaik. Apakah 0,50?"),
+    l("Set the weight to 49. Average precision stays the same. What breaks instead?", "Atur bobot ke 49. Average precision tetap sama. Lalu apa yang rusak?")] },
+  augmentation: { type: "digit", tries: [
+    l("Move the 3 by one pixel, then by three. When does the label stop being right?", "Geser angka 3 satu piksel, lalu tiga. Kapan labelnya tidak benar lagi?"),
+    l("Mirror 0, 8 and 3. For which digits is a mirror safe?", "Cerminkan 0, 8, dan 3. Untuk angka mana cermin itu aman?"),
+    l("Turn the 6 upside down. What did you just make?", "Putar angka 6 terbalik. Apa yang baru saja kamu buat?")] },
+  spectrograms: { type: "sound", tries: [
+    l("Two tones: which window is the first to show two lines?", "Dua nada: jendela mana yang pertama menampilkan dua garis?"),
+    l("Two clicks: which window still keeps them apart?", "Dua klik: jendela mana yang masih memisahkannya?"),
+    l("Take the log with noise at 8. Is the call easier or harder to see?", "Ambil log dengan noise 8. Apakah suaranya lebih mudah atau lebih sulit dilihat?")] },
+  "k-fold": { type: "folds", tries: [
+    l("Set 10 folds. How much of the data trains each model now?", "Atur 10 fold. Seberapa besar data yang melatih tiap model sekarang?"),
+    l("With 50 rows, compare the spread of the blue and the amber dots.", "Dengan 50 baris, bandingkan sebaran titik biru dan kuning."),
+    l("Move to 300 rows. Which row of dots shrinks most?", "Pindah ke 300 baris. Deretan titik mana yang paling menyempit?")] },
+  "group-folds": { type: "strangers", tries: [
+    l("Set recognisable to 0. Why do the lines come close?", "Atur mudah dikenali ke 0. Mengapa garisnya berdekatan?"),
+    l("Move to 4. Which split agrees with the new patients?", "Pindah ke 4. Pembagian mana yang cocok dengan pasien baru?"),
+    l("Switch the picture of the folds. How many patients does each fold share with training?", "Ganti gambar fold-nya. Berapa pasien yang ada di fold sekaligus di data latih?")] },
+  "time-splits": { type: "time", tries: [
+    l("With random days, find an amber day. How far away is its nearest blue day?", "Dengan hari acak, cari hari kuning. Seberapa jauh hari biru terdekatnya?"),
+    l("Set the wandering to 0. Which test is wrong now?", "Atur pergeseran ke 0. Ujian mana yang salah sekarang?"),
+    l("At 6 per day, compare all three errors.", "Pada 6 per hari, bandingkan ketiga kesalahannya.")] },
+  "nested-validation": { type: "tries", tries: [
+    l("Go from 10 to 300 settings. What improves, the model or its score?", "Naikkan dari 10 ke 300 setelan. Apa yang membaik, modelnya atau skornya?"),
+    l("How many trainings would a nested check need at 300?", "Berapa latihan yang dibutuhkan pemeriksaan bersarang pada 300?")] },
+  "adversarial-validation": { type: "files", tries: [
+    l("How far must the file move before the AUC passes 0.7?", "Seberapa jauh filenya harus bergeser sampai AUC melewati 0,7?"),
+    l("Turn on the weights at 1.0. Do the amber bars follow the blue ones?", "Nyalakan bobot pada 1,0. Apakah batang kuning mengikuti yang biru?"),
+    l("At 2.0, which test customers can no weight bring back?", "Pada 2,0, pelanggan test mana yang tidak bisa digantikan bobot apa pun?")] },
+  leakage: { type: "leak", tries: [
+    l("Switch on one mistake at a time. Which one hardly matters?", "Nyalakan satu kesalahan per kali. Mana yang hampir tidak berpengaruh?"),
+    l("Which one lifts the promise and lowers the real score as well?", "Mana yang menaikkan janji sekaligus menurunkan skor sebenarnya?"),
+    l("Turn all four on. Would you have noticed from the local score alone?", "Nyalakan keempatnya. Apakah kamu akan menyadarinya hanya dari skor lokal?")] },
+  leaderboard: { type: "board", tries: [
+    l("At 100 rows, run five competitions. Where does the public leader end?", "Pada 100 baris, jalankan lima kompetisi. Di mana pemimpin publik berakhir?"),
+    l("How many rows until most of the top ten stays?", "Berapa baris sampai sebagian besar sepuluh besar bertahan?")] },
+  "text-cleanup": { type: "cleaning", tries: [
+    l("Turn the steps off one by one. Which one changes the most words?", "Matikan langkahnya satu per satu. Mana yang mengubah paling banyak kata?"),
+    l("Remove the stop words. Does the sentence still say the same thing?", "Buang stop words. Apakah kalimatnya masih berarti sama?")] },
+  "typos-and-slang": { type: "slang", tries: [
+    l("Type a city or a brand with one wrong letter. Is it repaired or broken?", "Ketik nama kota atau merek dengan satu huruf salah. Diperbaiki atau dirusak?"),
+    l("Write a word the way your friends do. Is it on the list?", "Tulis kata seperti temanmu menulisnya. Apakah ada di daftar?")] },
+  truncation: { type: "cut", tries: [
+    l("Keep the start only. Is the verdict still there?", "Simpan awalnya saja. Apakah kesimpulannya masih ada?"),
+    l("Keep both ends and move the share. When do you lose the first complaint?", "Simpan kedua ujung dan geser porsinya. Kapan keluhan pertama hilang?"),
+    l("Use windows. How many times does the model have to run?", "Pakai jendela. Berapa kali modelnya harus dijalankan?")] },
 };

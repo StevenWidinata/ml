@@ -65,7 +65,8 @@ export const steps: RoadmapStep[] = [
       { en: "Train a model to tell train from test. A score far above 0.5 AUC means they differ", id: "Latih model untuk membedakan train dan test. AUC jauh di atas 0,5 berarti keduanya berbeda" },
       { en: "Compare local and leaderboard scores over five submissions", id: "Bandingkan skor lokal dan leaderboard di lima submission" },
     ],
-    cases: ["loan"],
+    lessons: ["k-fold", "group-folds", "time-splits", "leakage", "leaderboard", "adversarial-validation", "nested-validation"],
+    cases: ["loan", "tremor"],
     evidence: {
       text: { en: "Local validation you can trust is one of the two principles the playbook places before any modelling trick.", id: "Validasi lokal yang bisa dipercaya adalah satu dari dua prinsip yang diletakkan playbook sebelum trik pemodelan apa pun." },
       ...PLAYBOOK,
@@ -98,7 +99,7 @@ export const steps: RoadmapStep[] = [
       { en: "Add group averages computed inside each fold", id: "Tambah rata-rata grup yang dihitung di dalam tiap fold" },
       { en: "Keep a feature only if it helps on most folds", id: "Simpan fitur hanya kalau membantu di sebagian besar fold" },
     ],
-    lessons: ["lasso", "k-means", "pca", "svd", "lof"],
+    lessons: ["missing-values", "encoding", "target-encoding", "group-statistics", "dates", "outliers", "duplicates", "scaling", "feature-selection", "class-imbalance", "lasso", "k-means", "pca", "svd", "lof"],
     cases: ["fraud"],
     evidence: {
       text: { en: "Creating many features, mostly combined categories, is credited for two first places on Kaggle.", id: "Membuat banyak fitur, terutama gabungan kategori, disebut sebagai kunci dua juara pertama di Kaggle." },

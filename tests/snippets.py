@@ -2,7 +2,7 @@
 import os, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-files = sorted(Path("test-output/snippets").rglob("*.py"))
+files = sorted([*Path("test-output/snippets").rglob("*.py"), *Path("test-output/starters").rglob("*.py")])
 files = [f for f in files if not sys.argv[1:] or f.stem.removeprefix('lesson_') in sys.argv[1:]]
 def run(f):
     t = time.time()

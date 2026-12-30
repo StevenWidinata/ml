@@ -1,4 +1,5 @@
 import neural from "@/research/lessons/neural.json";
+import prep from "@/research/lessons/prep.json";
 import signals from "@/research/lessons/signals.json";
 import sweeps from "@/research/lessons/sweeps.json";
 import unsupervised from "@/research/lessons/unsupervised.json";
@@ -8,7 +9,7 @@ import type { Lesson, Role, Source } from "./types";
 
 export { l } from "./labs";
 type Sweep = { type: string; x?: number[]; series?: Record<string, number[]>; rows?: Record<string, { mean: number }> };
-const all = { ...sweeps, ...unsupervised, ...neural, ...signals } as unknown as Record<string, Sweep>;
+const all = { ...sweeps, ...unsupervised, ...neural, ...signals, ...prep } as unknown as Record<string, Sweep>;
 /** One number from the recorded experiments, so the text can never disagree with the chart. */
 export function num(key: string, name: string, x?: number, digits = 3) {
   const s = all[key];
@@ -20,7 +21,7 @@ export function num(key: string, name: string, x?: number, digits = 3) {
 type Pair = [en: string, id: string];
 const both = ([en, id]: Pair): Localized => ({ en, id });
 type Short = {
-  slug: string; name: string; headline: Pair; idea: Pair[]; roles: Role[]; verdict: Pair;
+  slug: string; name: string; /** Day the text was checked against its sources. */ checked?: string; headline: Pair; idea: Pair[]; roles: Role[]; verdict: Pair;
   /** Winner ids from the research, or a key in `sources`. */
   evidence: [source: string, ...Pair][];
   use: Pair[]; avoid: Pair[]; settings: [name: string, start: string, ...Pair][]; mistakes: [wrong: Pair, fix: Pair][];
@@ -39,7 +40,7 @@ export function make(s: Short): Lesson {
     sources[id] = { title: `${w.title}, ${w.year}`, url: w.url };
   }
   return {
-    slug: s.slug, name: s.name, checked: "2026-12-29", headline: both(s.headline), idea: s.idea.map(both),
+    slug: s.slug, name: s.name, checked: s.checked ?? "2026-12-29", headline: both(s.headline), idea: s.idea.map(both),
     verdict: { roles: s.roles, text: both(s.verdict), evidence: s.evidence.map(([source, en, id]) => ({ source, text: { en, id } })) },
     useWhen: s.use.map(both), avoidWhen: s.avoid.map(both),
     settings: s.settings.map(([name, start, en, id]) => ({ name, start, effect: { en, id } })),

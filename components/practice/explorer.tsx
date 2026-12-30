@@ -19,7 +19,7 @@ const short = (v: number) => (Math.abs(v) >= 1000 ? `${Math.round(v / 1000)}k` :
 
 export function Explorer({ profile, notes, lang, split }: { profile: Profile; notes: Record<string, Localized>; lang: Lang; split: boolean }) {
   const t = copy[lang];
-  const none = profile.target.kind === "none";
+  const none = profile.target.kind === "none", alone = none || profile.rows[1] === 0;
   const [name, setName] = useState(profile.columns[0].name);
   const [log, setLog] = useState(false);
   const [bin, setBin] = useState<number | null>(null);
@@ -40,7 +40,7 @@ export function Explorer({ profile, notes, lang, split }: { profile: Profile; no
       <section className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-14">
         <div>
           <h3 className="text-xl font-medium">{t.target}</h3>
-          <p className="mt-2 leading-7 text-soft">{none ? `${profile.rows[0].toLocaleString(lang)} ${t.rows}. ${t.none}` : `${t.train}: ${profile.rows[0].toLocaleString(lang)} ${t.rows}. ${t.test}: ${profile.rows[1].toLocaleString(lang)} ${t.rows}. ${split ? "" : t.half}`}</p>
+          <p className="mt-2 leading-7 text-soft">{none ? `${profile.rows[0].toLocaleString(lang)} ${t.rows}. ${t.none}` : `${t.train}: ${profile.rows[0].toLocaleString(lang)} ${t.rows}. ${alone ? "" : `${t.test}: ${profile.rows[1].toLocaleString(lang)} ${t.rows}. ${split ? "" : t.half}`}`}</p>
         </div>
         {!none && <div className="rounded-2xl bg-panel p-5 md:p-6">
           {histogram ? (
@@ -57,8 +57,8 @@ export function Explorer({ profile, notes, lang, split }: { profile: Profile; no
             <>
               <p className="text-sm text-muted">{t.balance}</p>
               {profile.target.names!.map((n, i) => (
-                <div key={n} className="mt-3 grid grid-cols-[2rem_minmax(0,1fr)_4rem] items-center gap-3 text-sm tabular-nums">
-                  <span className="text-soft">{n}</span>
+                <div key={n} className="mt-3 grid grid-cols-[minmax(2rem,auto)_minmax(0,1fr)_4rem] items-center gap-3 text-sm tabular-nums">
+                  <span className="max-w-32 truncate text-soft">{n}</span>
                   <span className="h-5"><span className="block h-full rounded-r-[4px] bg-one" style={{ width: `max(2px, ${profile.target.share![i] * 100}%)` }} /></span>
                   <span className="text-right">{(profile.target.share![i] * 100).toFixed(1)}%</span>
                 </div>
@@ -92,7 +92,7 @@ export function Explorer({ profile, notes, lang, split }: { profile: Profile; no
             {notes[c.name] && <p className="mt-1 text-sm leading-6 text-soft">{notes[c.name][lang]}</p>}
             <div className="mt-5 flex min-h-6 flex-wrap gap-x-5 gap-y-1 text-sm text-soft">
               <span className="text-muted">{t.share}</span>
-              {(none ? [[t.all, c.train, "bg-one"] as const] : ([[t.train, c.train, "bg-one"], [t.test, c.test, "bg-zero"]] as const)).map(([n, v, color]) => (
+              {(alone ? [[t.all, c.train, "bg-one"] as const] : ([[t.train, c.train, "bg-one"], [t.test, c.test, "bg-zero"]] as const)).map(([n, v, color]) => (
                 <span key={n} className="flex items-center gap-2"><span className={`size-3 rounded-[3px] ${color}`} />{n}{bin !== null && <span className="tabular-nums text-paper">{(v[bin] * 100).toFixed(1)}%</span>}</span>
               ))}
               {bin !== null && <span className="tabular-nums text-muted">{c.name}: {c.bins[bin]}</span>}
@@ -102,11 +102,11 @@ export function Explorer({ profile, notes, lang, split }: { profile: Profile; no
                 {c.bins.map((b, i) => (
                   <span key={b} onPointerEnter={() => setBin(i)} className={`flex h-full items-end gap-px ${bin === i ? "bg-white/5" : ""}`}>
                     <span className="flex-1 rounded-t-[2px] bg-one" style={{ height: `${(c.train[i] / top) * 100}%` }} />
-                    {!none && <span className="flex-1 rounded-t-[2px] bg-zero" style={{ height: `${(c.test[i] / top) * 100}%` }} />}
+                    {!alone && <span className="flex-1 rounded-t-[2px] bg-zero" style={{ height: `${(c.test[i] / top) * 100}%` }} />}
                   </span>
                 ))}
               </div>
-              {!none && <><p className="mt-6 flex min-h-6 flex-wrap gap-x-5 text-sm text-muted">
+              {!none && c.target.some((v) => v !== null) && <><p className="mt-6 flex min-h-6 flex-wrap gap-x-5 text-sm text-muted">
                 {binary ? t.rate : t.average}
                 <span className="tabular-nums">{t.overall} {short(average)}</span>
                 {bin !== null && c.target[bin] !== null && <span className="tabular-nums text-paper">{short(c.target[bin]!)}</span>}
@@ -125,8 +125,8 @@ export function Explorer({ profile, notes, lang, split }: { profile: Profile; no
             </div>
             <div className="sr-only"><table>
               <caption>{c.name}</caption>
-              <thead><tr><th>{c.name}</th><th>{none ? t.all : t.train}</th>{!none && <><th>{t.test}</th><th>{t.average}</th></>}</tr></thead>
-              <tbody>{c.bins.map((b, i) => <tr key={b}><th>{b}</th><td>{c.train[i]}</td>{!none && <><td>{c.test[i]}</td><td>{c.target[i]}</td></>}</tr>)}</tbody>
+              <thead><tr><th>{c.name}</th><th>{alone ? t.all : t.train}</th>{!alone && <th>{t.test}</th>}{!none && <th>{t.average}</th>}</tr></thead>
+              <tbody>{c.bins.map((b, i) => <tr key={b}><th>{b}</th><td>{c.train[i]}</td>{!alone && <td>{c.test[i]}</td>}{!none && <td>{c.target[i]}</td>}</tr>)}</tbody>
             </table></div>
             <div className="mt-6 border-t border-hair pt-5" aria-live="polite">
               <p className="text-sm text-muted">{t.do}</p>
@@ -136,7 +136,7 @@ export function Explorer({ profile, notes, lang, split }: { profile: Profile; no
         </div>
       </section>
 
-      <section className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-14">
+      {names.length > 1 && <section className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-14">
         <div>
           <h3 className="text-xl font-medium">{t.together}</h3>
           <p className="mt-2 max-w-[46ch] leading-7 text-soft">{t.togetherText}</p>
@@ -156,7 +156,7 @@ export function Explorer({ profile, notes, lang, split }: { profile: Profile; no
             </tbody>
           </table>
         </div>
-      </section>
+      </section>}
     </div>
   );
 }

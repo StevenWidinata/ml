@@ -7,7 +7,7 @@ OUT = Path(__file__).parents[2] / "data" / "cases"
 sig = lambda x: 1 / (1 + np.exp(-x))
 
 
-def save(slug, train, test, target, idc="id", public=0.3, seed=0, sample=None):
+def save(slug, train, test, target, idc="id", public=0.3, seed=0, sample=None, board=None):
     d = OUT / slug; d.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(seed + 99)
     train.to_csv(d / "train.csv", index=False, lineterminator="\n")
@@ -15,7 +15,7 @@ def save(slug, train, test, target, idc="id", public=0.3, seed=0, sample=None):
     fill = sample if sample is not None else round(float(train[target].mean()), 4)
     pd.DataFrame({idc: test[idc], target: fill}).to_csv(d / "sample_submission.csv", index=False, lineterminator="\n")
     # The answers stay on the server. "p" marks the rows behind the public leaderboard.
-    board = rng.random(len(test)) < public
+    board = board(test, rng) if board else rng.random(len(test)) < public
     (d / "answers.json").write_text(json.dumps({"id": test[idc].tolist(), "y": test[target].tolist(), "p": board.astype(int).tolist()}, separators=(",", ":")), encoding="utf8")
     print(slug, "train", train.shape, "test", test.shape, "target mean", round(float(train[target].mean()), 4) if train[target].dtype != object else "")
 
@@ -96,6 +96,20 @@ def segments():
     (p / "answers.json").write_text(json.dumps({"id": d.customer.tolist(), "y": k.tolist(), "p": board.astype(int).tolist()}, separators=(",", ":")), encoding="utf8"); print("segments", d.shape, np.bincount(k))
 
 
-CASES = {f.__name__: f for f in (churn, prices, loan, fraud, segments)}
+def tremor():
+    """150 patients to learn from, 75 other patients in the test. Every body has its own normal level, which a model can memorise."""
+    r = np.random.default_rng(12); people, each = 225, 40; rows = []
+    for p in range(people):
+        age, weight, device = r.normal(66, 9), r.normal(73, 13), r.choice(["A", "B", "C"], p=[.5, .3, .2])
+        often = -1.0 + 1.2 * r.normal() + .03 * (age - 66); level, pulse, warm, speed, turn = r.normal(0, .75) + .35 * (device == "B"), r.normal(72, 9), r.normal(33.2, .7), r.normal(5.1, .5), r.normal(0, .5)
+        hour = 7 + np.arange(each) * .4 + r.uniform(-.1, .1, each); first = r.uniform(6, 7.5); dose = (hour - first) % r.choice([4, 5, 6]); z = np.zeros(each); z[0] = r.normal()
+        for t in range(1, each): z[t] = .85 * z[t - 1] + np.sqrt(1 - .85 ** 2) * r.normal()
+        y = (r.random(each) < sig(often + 1.5 * z + .45 * (dose - 2.3))).astype(int); e = lambda s: r.normal(0, s, each)
+        rows.append(pd.DataFrame(dict(patient=f"P{p:03d}", age=round(age), weight_kg=round(weight, 1), device=device, hour=hour.round(2), hours_since_dose=dose.round(2), heart_rate=(pulse + 3.5 * y + 2 * z + e(3)).round(), skin_temp=(warm - .12 * y + e(.15)).round(2), shake_power=np.exp(level + .75 * y + .25 * z + e(.45)).round(3), shake_hz=(speed - .25 * y + e(.3)).round(2), wrist_turns=np.exp(3 + turn - .3 * y + e(.4)).round(), tremor=y)))
+    d = pd.concat(rows, ignore_index=True); d["shake_hz"] = d.shake_hz.mask(r.random(len(d)) < .06); d.insert(0, "id", np.arange(len(d))); cut = 150 * each
+    save("tremor", d[:cut], d[cut:], "tremor", seed=7, board=lambda t, g: t.patient.isin(g.choice(t.patient.unique(), 22, replace=False)).to_numpy())
+
+
+CASES = {f.__name__: f for f in (churn, prices, loan, fraud, segments, tremor)}
 if __name__ == "__main__":
     for name in sys.argv[1:] or CASES: CASES[name]()
