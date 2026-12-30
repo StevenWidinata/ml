@@ -33,6 +33,7 @@ export function MiniFrame({ mini, lab, lang }: { mini: Mini; lab: TextLab; lang:
 const MINIS: [ComponentType<MiniProps>, string][] = [
   [dynamic(() => import("./minis/words")), "word-vectors"],
   [dynamic(() => import("./minis/tables")), "embeddings tabm ft-transformer tabpfn tabnet"],
+  [dynamic(() => import("./minis/readers")), "rnn roberta deberta modernbert sentence-embeddings llm"],
 ];
 export function MiniLab(props: { lab: TextLab; lang: Lang; slug?: string }) {
   const found = MINIS.find(([, slugs]) => slugs.split(" ").includes(props.slug ?? ""));

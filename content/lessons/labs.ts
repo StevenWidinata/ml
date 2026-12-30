@@ -78,6 +78,24 @@ export const labs: Record<string, Lab> = {
   lightgbm: { type: "map", kind: "boosting", key: "leaves", label: l("num_leaves", "num_leaves"), values: [2, 3, 4, 6, 8, 12, 16, 31], start: 4, choices: [minLeaf, rates], fixed: { trees: 50, rate: 0.1 }, tries: [
     l("Set num_leaves to 31, the default. Is it too much for 160 rows?", "Atur num_leaves ke 31, nilai default. Apakah terlalu banyak untuk 160 baris?"),
     l("Which control rescues it best: fewer leaves or bigger leaves?", "Kontrol mana yang paling menolong: daun lebih sedikit atau lebih besar?")] },
+  rnn: { type: "mini", tries: [
+    l("Without a gate: after how many words does it only guess?", "Tanpa gate: setelah berapa kata ia hanya menebak?"),
+    l("With a gate, how much of the clue is left after 20 words? Why is that enough?", "Dengan gate, berapa sisa petunjuk setelah 20 kata? Mengapa itu cukup?")] },
+  roberta: { type: "mini", tries: [
+    l("Compare both ways at 10 and at 3,000 sentences. Where do new gaps help the most?", "Bandingkan kedua cara di 10 dan 3.000 kalimat. Di mana lubang baru paling membantu?"),
+    l("Look at the wrong answers. Would they make sense in the sentence?", "Lihat jawaban yang salah. Apakah masuk akal di kalimatnya?")] },
+  deberta: { type: "mini", tries: [
+    l("Give the bag 320 sentences. Does more data repair it?", "Beri tasnya 320 kalimat. Apakah lebih banyak data memperbaikinya?"),
+    l("With places, how few sentences are enough?", "Dengan letak, seberapa sedikit kalimat sudah cukup?")] },
+  modernbert: { type: "mini", tries: [
+    l("Shorten the text to 512. Does the bigger room still help?", "Pendekkan teksnya ke 512. Apakah tempat yang lebih besar masih membantu?"),
+    l("Go from 4,096 to 8,192. How many times more looks, with and without looking nearby?", "Naikkan dari 4.096 ke 8.192. Berapa kali lebih banyak lirikan, dengan dan tanpa melihat yang dekat?")] },
+  "sentence-embeddings": { type: "mini", tries: [
+    l("Ask about lunch with both ways. What do the shared words lead to?", "Tanyakan makan siang dengan kedua cara. Ke mana kata yang sama membawa?"),
+    l("Let it read only 5 sentences. Does the meaning still work?", "Biarkan ia membaca 5 kalimat saja. Apakah artinya masih jalan?")] },
+  llm: { type: "mini", tries: [
+    l("At how many strips does the thin way need more numbers than the whole table?", "Di berapa lajur cara tipis ini butuh lebih banyak angka daripada seluruh tabel?"),
+    l("Draw a new change. Are three strips enough again?", "Ambil perubahan baru. Apakah tiga lajur cukup lagi?")] },
   embeddings: { type: "mini", tries: [
     l("Stop after 20 rounds. Which towns have started to move together?", "Berhenti setelah 20 putaran. Kota mana yang mulai berkumpul?"),
     l("Draw new rows. Does each kind always end up in the same corner?", "Ambil baris baru. Apakah tiap jenis selalu berakhir di sudut yang sama?")] },

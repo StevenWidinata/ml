@@ -84,6 +84,13 @@ MISSIONS = {
     "ft-transformer": [("tick", "Let the columns talk in pairs")],
     "tabpfn": [("slide", "Made-up tables it has seen", 5)],
     "tabnet": [("slide", "Looks", 2)],
+    "rnn": [("tick", "Give the memory a gate")],
+    "bert": [("press", "strap")],
+    "roberta": [("tick", "New gaps at every pass")],
+    "deberta": [("tick", "Tell it where each word stands")],
+    "modernbert": [("pick", "Room in the network", "8,192 pieces"), ("tick", "Look mostly nearby")],
+    "sentence-embeddings": [("tick", "Search by meaning")],
+    "llm": [("slide", "Strips (rank)", 2)],
 }
 UNTESTED = {"umap", "tabnet", "tabpfn", "autogluon", "roberta", "deberta", "sentence-embeddings", "llm", "swin", "yolo", "whisper", "reinforcement-learning"}  # no recorded experiment
 os.makedirs(OUT, exist_ok=True)
