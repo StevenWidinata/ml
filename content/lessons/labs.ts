@@ -114,7 +114,7 @@ export const labs: Record<string, Lab> = {
     l("Compare its score here with the isolation forest.", "Bandingkan skornya di sini dengan isolation forest.")] },
   pca: { type: "picture", method: "pca", tries: [l("How many numbers until you can read all four digits?", "Berapa angka sampai keempat digit terbaca?"), l("Look at the first building block. Which digits would use a lot of it?", "Lihat bagian penyusun pertama. Digit mana yang banyak memakainya?")] },
   svd: { type: "picture", method: "svd", tries: [l("Compare the first building block with PCA. SVD does not remove the average first, so what does it show?", "Bandingkan bagian pertama dengan PCA. SVD tidak membuang rata-rata dulu, jadi apa yang ditunjukkannya?"), l("By 16 numbers both methods have the same error. Why?", "Pada 16 angka, kedua metode punya kesalahan yang sama. Mengapa?")] },
-  nmf: { type: "picture", method: "nmf", tries: [l("Is there any blue in the building blocks? Why not?", "Adakah warna biru di bagian penyusunnya? Mengapa tidak?"), l("Compare the error with PCA at 32 numbers. What did you pay for readable parts?", "Bandingkan kesalahannya dengan PCA pada 32 angka. Apa harga dari bagian yang mudah dibaca?")] },
+  nmf: { type: "picture", method: "nmf", tries: [l("Is there any teal in the building blocks? Why not?", "Adakah warna toska di bagian penyusunnya? Mengapa tidak?"), l("Compare the error with PCA at 32 numbers. What did you pay for readable parts?", "Bandingkan kesalahannya dengan PCA pada 32 angka. Apa harga dari bagian yang mudah dibaca?")] },
   autoencoder: { type: "picture", method: "autoencoder", tries: [l("Compare the error at 2 numbers with PCA. Where does the advantage come from?", "Bandingkan kesalahannya pada 2 angka dengan PCA. Dari mana keunggulannya?"), l("At 32 numbers PCA has caught up. When is the network not worth it?", "Pada 32 angka PCA sudah menyusul. Kapan jaringannya tidak sepadan?")] },
   tsne: { type: "picture", method: "tsne", tries: [l("Set perplexity to 2. Would you believe those small groups?", "Atur perplexity ke 2. Apakah kamu percaya kelompok kecil itu?"), l("Compare the gaps between groups at 30 and 120. Do the distances mean anything?", "Bandingkan jarak antar kelompok pada 30 dan 120. Apakah jaraknya berarti?")] },
   mlp: { type: "map", kind: "mlp", key: "epochs", label: l("Epochs", "Epoch"), values: [5, 10, 20, 40, 80, 150, 300, 600], start: 40, fixed: { width: 16, rate: 0.01, decay: 0 }, noise: 0.34, choices: [{ key: "width", label: l("Units per layer", "Unit per lapisan"), options: [4, 16, 32].map(n) }, { key: "rate", label: rate, options: [0.001, 0.01, 0.1].map(n) }, { key: "decay", label: l("Weight decay", "Weight decay"), options: [0, 0.3, 2].map(n) }], tries: [
@@ -210,14 +210,14 @@ export const labs: Record<string, Lab> = {
     l("Take the log with noise at 8. Is the call easier or harder to see?", "Ambil log dengan noise 8. Apakah suaranya lebih mudah atau lebih sulit dilihat?")] },
   "k-fold": { type: "folds", tries: [
     l("Set 10 folds. How much of the data trains each model now?", "Atur 10 fold. Seberapa besar data yang melatih tiap model sekarang?"),
-    l("With 50 rows, compare the spread of the blue and the amber dots.", "Dengan 50 baris, bandingkan sebaran titik biru dan kuning."),
+    l("With 50 rows, compare the spread of the teal and the purple dots.", "Dengan 50 baris, bandingkan sebaran titik toska dan ungu."),
     l("Move to 300 rows. Which row of dots shrinks most?", "Pindah ke 300 baris. Deretan titik mana yang paling menyempit?")] },
   "group-folds": { type: "strangers", tries: [
     l("Set recognisable to 0. Why do the lines come close?", "Atur mudah dikenali ke 0. Mengapa garisnya berdekatan?"),
     l("Move to 4. Which split agrees with the new patients?", "Pindah ke 4. Pembagian mana yang cocok dengan pasien baru?"),
     l("Switch the picture of the folds. How many patients does each fold share with training?", "Ganti gambar fold-nya. Berapa pasien yang ada di fold sekaligus di data latih?")] },
   "time-splits": { type: "time", tries: [
-    l("With random days, find an amber day. How far away is its nearest blue day?", "Dengan hari acak, cari hari kuning. Seberapa jauh hari biru terdekatnya?"),
+    l("With random days, find a purple day. How far away is its nearest teal day?", "Dengan hari acak, cari hari ungu. Seberapa jauh hari toska terdekatnya?"),
     l("Set the wandering to 0. Which test is wrong now?", "Atur pergeseran ke 0. Ujian mana yang salah sekarang?"),
     l("At 6 per day, compare all three errors.", "Pada 6 per hari, bandingkan ketiga kesalahannya.")] },
   "nested-validation": { type: "tries", tries: [
@@ -225,7 +225,7 @@ export const labs: Record<string, Lab> = {
     l("How many trainings would a nested check need at 300?", "Berapa latihan yang dibutuhkan pemeriksaan bersarang pada 300?")] },
   "adversarial-validation": { type: "files", tries: [
     l("How far must the file move before the AUC passes 0.7?", "Seberapa jauh filenya harus bergeser sampai AUC melewati 0,7?"),
-    l("Turn on the weights at 1.0. Do the amber bars follow the blue ones?", "Nyalakan bobot pada 1,0. Apakah batang kuning mengikuti yang biru?"),
+    l("Turn on the weights at 1.0. Do the purple bars follow the teal ones?", "Nyalakan bobot pada 1,0. Apakah batang ungu mengikuti yang toska?"),
     l("At 2.0, which test customers can no weight bring back?", "Pada 2,0, pelanggan test mana yang tidak bisa digantikan bobot apa pun?")] },
   leakage: { type: "leak", tries: [
     l("Switch on one mistake at a time. Which one hardly matters?", "Nyalakan satu kesalahan per kali. Mana yang hampir tidak berpengaruh?"),

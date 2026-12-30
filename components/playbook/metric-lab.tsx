@@ -41,9 +41,9 @@ export function MetricLab({ lang }: { lang: Lang }) {
   const p = useMemo(() => ROWS.map((r) => 1 / (1 + Math.exp(-r.odds * stretch))), [stretch]);
   const said = p.map((v) => +(v >= cut)), hit = said.reduce((s, v, i) => s + v * Y[i], 0), all = said.reduce((a, b) => a + b, 0);
   const bins = Array.from({ length: 20 }, (_, b) => [0, 1].map((y) => p.filter((v, i) => Y[i] === y && Math.min(19, Math.floor(v * 20)) === b).length)), high = Math.max(...bins.map(([a, b]) => a + b));
-  const line = (name: string, v: number) => <div key={name} className="flex justify-between border-t border-hair py-2.5"><dt>{name}</dt><dd className="tabular-nums text-paper">{fixed(v, 3, lang)}</dd></div>;
+  const line = (name: string, v: number) => <div key={name} className="flex justify-between border-t border-hair py-2.5"><dt>{name}</dt><dd className="tabular-nums text-ink">{fixed(v, 3, lang)}</dd></div>;
   return (
-    <div className="space-y-14 rounded-2xl bg-panel p-5 md:p-8">
+    <div className="space-y-14 rounded-2xl bg-card p-5 md:p-8">
       <section>
         <h2 className="text-2xl font-medium">{t.a}</h2><p className="mt-2 max-w-[65ch] leading-7 text-soft">{t.aText}</p>
         <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-12">
@@ -61,7 +61,7 @@ export function MetricLab({ lang }: { lang: Lang }) {
           <div>
             <svg viewBox="0 0 480 220" className="w-full" role="img" aria-label={t.hist}>
               {bins.map(([no, yes], b) => { const x = 8 + b * 23.2, h = (n: number) => (n / high) * 165; return <g key={b}><rect x={x} width="20" y={180 - h(no)} height={h(no)} fill={ZERO} /><rect x={x} width="20" y={180 - h(no) - h(yes)} height={h(yes)} fill={ONE} /></g>; })}
-              <line x1="8" x2="472" y1="180.5" y2="180.5" stroke="var(--color-hair)" /><line x1={8 + cut * 464} x2={8 + cut * 464} y1="6" y2="180" stroke="var(--color-paper)" strokeDasharray="4 4" />
+              <line x1="8" x2="472" y1="180.5" y2="180.5" stroke="var(--color-hair)" /><line x1={8 + cut * 464} x2={8 + cut * 464} y1="6" y2="180" stroke="var(--color-ink)" strokeDasharray="4 4" />
               {[0, 0.25, 0.5, 0.75, 1].map((v) => <text key={v} x={8 + v * 464} y="198" textAnchor={v === 0 ? "start" : v === 1 ? "end" : "middle"} fontSize="13" fill="var(--color-muted)">{decimal(v, lang)}</text>)}<text x="240" y="216" textAnchor="middle" fontSize="13" fill="var(--color-muted)">{t.hist}</text>
             </svg>
             <p className="mt-2 flex gap-5 text-sm text-soft">{([[ZERO, t.no], [ONE, t.yes]] as const).map(([c, n]) => <span key={n} className="flex items-center gap-2"><span aria-hidden="true" className="size-3 rounded-full" style={{ background: c }} />{n}</span>)}</p>
@@ -75,7 +75,7 @@ export function MetricLab({ lang }: { lang: Lang }) {
             </div>
           </div>
         </div>
-        <h3 className="mt-8 font-medium">{t.predict}</h3><ol className="mt-2 list-decimal space-y-1 pl-5 leading-7 text-soft marker:text-lamp">{t.tryIt.map((x) => <li key={x}>{x}</li>)}</ol>
+        <h3 className="mt-8 font-medium">{t.predict}</h3><ol className="mt-2 list-decimal space-y-1 pl-5 leading-7 text-soft marker:text-muted">{t.tryIt.map((x) => <li key={x}>{x}</li>)}</ol>
       </section>
     </div>
   );

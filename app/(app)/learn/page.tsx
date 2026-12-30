@@ -13,20 +13,20 @@ export default async function LessonsPage() {
   const t = text[lang];
   return (
     <div className="mx-auto max-w-6xl px-5 pb-28 pt-12 md:px-8 lg:pt-20">
-      <h1 className="text-5xl font-medium leading-none md:text-6xl">{t.lessons}</h1>
+      <h1 className="text-4xl font-medium leading-[1.05] md:text-6xl">{t.lessons}</h1>
       <p className="mt-6 max-w-[60ch] leading-7 text-soft">{t.lessonsIntro}</p>
       <dl className="mt-12">
         {library.map((group) => (
           <div key={group.en} className="grid gap-3 border-t border-hair py-6 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-8">
             <dt className="text-lg font-medium leading-7">{group[lang]}</dt>
             <dd>
-              <ul className="flex flex-wrap gap-x-6 gap-y-2 leading-7 text-muted">
+              <ul className="flex flex-wrap gap-3 text-muted">
                 {group.items.map((name) => {
                   const lesson = lessons.find((l) => l.name === name);
                   return (
                     <li key={name}>
                       {lesson ? (
-                        <Link href={`/learn/${lesson.slug}`} className="font-medium text-lamp underline decoration-1 underline-offset-4 hover:decoration-2">
+                        <Link href={`/learn/${lesson.slug}`} className="btn-soft min-h-12 px-3.5 py-1 text-[0.95rem]">
                           {name}
                         </Link>
                       ) : (

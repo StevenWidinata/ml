@@ -40,7 +40,7 @@ export function fling(field: HTMLElement, path: SVGPathElement, characters: numb
 
   const dots = Array.from({ length: count }, (_, i) => {
     const node = document.createElement("span");
-    node.style.cssText = `position:absolute;left:0;top:0;width:${size}px;height:${size}px;border-radius:50%;background:var(--color-paper);will-change:transform`;
+    node.style.cssText = `position:absolute;left:0;top:0;width:${size}px;height:${size}px;border-radius:50%;background:var(--color-ink);will-change:transform`;
     layer.append(node);
     const x = Math.min(box.left + 16 + i * 12, box.right - 20);
     const u = (x + size / 2 - box.left) / box.width;

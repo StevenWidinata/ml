@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const COLORS = ["#c98a2b", "#4f93d8", "#c55a9a"];
-export const groupStyle = (g: number) => (g < 0 ? { color: "#7d7362", shape: 3 } : { color: COLORS[g % 3], shape: Math.floor(g / 3) % 3 });
+const COLORS = ["#5b1f57", "#0f9488", "#a87b00"];
+export const groupStyle = (g: number) => (g < 0 ? { color: "#8a8595", shape: 3 } : { color: COLORS[g % 3], shape: Math.floor(g / 3) % 3 });
 type Point = readonly [number, number];
 type Props = {
   points: Point[]; alt: string;
@@ -39,22 +39,22 @@ export function Points({ points, alt, groups, heat, marked, centres, ellipses, r
       g.stroke();
     });
     points.forEach((p, i) => {
-      const [x, y] = px(p), { color, shape } = groups ? groupStyle(groups[i]) : { color: "#ffc873", shape: 0 }, r = heat ? 2 + heat[i] * 9 : 3.6;
+      const [x, y] = px(p), { color, shape } = groups ? groupStyle(groups[i]) : { color: "#5b1f57", shape: 0 }, r = heat ? 2 + heat[i] * 9 : 3.6;
       if (heat) g.globalAlpha = 0.25 + heat[i] * 0.6;
       g.fillStyle = g.strokeStyle = color;
       g.beginPath();
       if (shape === 3) { g.moveTo(x - 3, y - 3); g.lineTo(x + 3, y + 3); g.moveTo(x + 3, y - 3); g.lineTo(x - 3, y + 3); g.stroke(); }
       else { if (shape === 0) g.arc(x, y, r, 0, Math.PI * 2); else if (shape === 1) g.rect(x - 3.4, y - 3.4, 6.8, 6.8); else { g.moveTo(x, y - 4.6); g.lineTo(x + 4.4, y + 3.4); g.lineTo(x - 4.4, y + 3.4); g.closePath(); } g.fill(); }
       g.globalAlpha = 1;
-      if (marked?.[i]) { g.strokeStyle = "#f4ead9"; g.beginPath(); g.arc(x, y, r + 3, 0, Math.PI * 2); g.stroke(); }
+      if (marked?.[i]) { g.strokeStyle = "#2b2a33"; g.beginPath(); g.arc(x, y, r + 3, 0, Math.PI * 2); g.stroke(); }
     });
     centres?.forEach((c, k) => {
       const [x, y] = px(c);
       g.fillStyle = groupStyle(k).color;
-      g.strokeStyle = "#f4ead9";
+      g.strokeStyle = "#2b2a33";
       g.beginPath(); g.arc(x, y, 9, 0, Math.PI * 2); g.fill(); g.stroke();
     });
-    if (ring) { g.strokeStyle = "#cdbfa9"; g.beginPath(); g.arc(size - 16 - (ring / 2) * size, 16 + (ring / 2) * size, (ring / 2) * size, 0, Math.PI * 2); g.stroke(); }
+    if (ring) { g.strokeStyle = "#6e7b91"; g.beginPath(); g.arc(size - 16 - (ring / 2) * size, 16 + (ring / 2) * size, (ring / 2) * size, 0, Math.PI * 2); g.stroke(); }
   }, [points, groups, heat, marked, centres, ellipses, ring, size]);
-  return <canvas ref={canvas} role="img" aria-label={alt} className="aspect-square w-full rounded-lg bg-field" />;
+  return <canvas ref={canvas} role="img" aria-label={alt} className="aspect-square w-full rounded-lg bg-well" />;
 }

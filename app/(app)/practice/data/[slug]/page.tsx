@@ -25,7 +25,7 @@ export default async function DataPage({ params }: Props) {
       <h1 className="text-4xl font-medium leading-[1.08] md:text-6xl">{data.name[lang]}</h1>
       <p className="mt-6 max-w-[62ch] text-lg leading-8 text-soft">{data.about[lang]}</p>
       <p className="mb-16 mt-3 leading-7 text-muted">
-        Target: {data.target[lang]}. {text[lang].sources}: <a href={data.source.url} target="_blank" rel="noreferrer" className="text-soft underline underline-offset-4 hover:text-paper">{data.source.title}</a>
+        Target: {data.target[lang]}. {text[lang].sources}: <a href={data.source.url} target="_blank" rel="noreferrer" className="link">{data.source.title}</a>
       </p>
       <Explorer profile={{ rows, target, columns, correlation }} notes={{}} lang={lang} split={false} />
     </article>

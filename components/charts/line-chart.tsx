@@ -78,7 +78,7 @@ export function LineChart({ lang, x, series, xLabel, yLabel, range, ticks, marke
               <line x1="0" x2="18" y1="2" y2="2" stroke={s.color} strokeWidth="3" strokeDasharray={s.dashed ? "4 3" : undefined} />
             </svg>
             {s.name}
-            {active !== null && !Number.isNaN(s.values[active]) && <span className="text-paper">{show(s.values[active])}</span>}
+            {active !== null && !Number.isNaN(s.values[active]) && <span className="text-ink">{show(s.values[active])}</span>}
           </span>
         ))}
         {active !== null && (
@@ -110,8 +110,8 @@ export function LineChart({ lang, x, series, xLabel, yLabel, range, ticks, marke
         {series.map((s) => (
           <g key={s.name}>
             <path d={s.values.map((v, i) => (Number.isNaN(v) ? "" : `${i && !Number.isNaN(s.values[i - 1]) ? "L" : "M"}${px(i).toFixed(1)} ${py(v).toFixed(1)}`)).join("")} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" strokeDasharray={s.dashed ? "5 4" : undefined} />
-            {even && x.length <= 20 && s.values.map((v, i) => <circle key={i} cx={px(i)} cy={py(v)} r="4" fill={s.color} stroke="var(--color-panel)" strokeWidth="2" />)}
-            {active !== null && !Number.isNaN(s.values[active]) && <circle cx={px(active)} cy={py(s.values[active])} r="5" fill={s.color} stroke="var(--color-panel)" strokeWidth="2" />}
+            {even && x.length <= 20 && s.values.map((v, i) => <circle key={i} cx={px(i)} cy={py(v)} r="4" fill={s.color} stroke="var(--color-card)" strokeWidth="2" />)}
+            {active !== null && !Number.isNaN(s.values[active]) && <circle cx={px(active)} cy={py(s.values[active])} r="5" fill={s.color} stroke="var(--color-card)" strokeWidth="2" />}
           </g>
         ))}
       </svg>

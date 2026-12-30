@@ -4,43 +4,244 @@
   --font-sans: var(--font-schibsted), system-ui, sans-serif;
 }
 
+/* One colour, one job. See docs/design.md before adding or reusing a colour. */
 @theme {
-  --color-room: #17130f;
-  --color-surface: #221c16;
-  --color-field: #15110d;
-  --color-paper: #f4ead9;
-  --color-soft: #cdbfa9;
-  --color-muted: #a39580;
-  --color-lamp: #ffc873;
-  --color-brass: #c2964c;
-  --color-refuse: #ff9b7d;
-  --color-panel: #1c1712;
-  --color-hair: rgb(244 234 217 / 0.12);
-  --color-one: #c98a2b;
-  --color-zero: #4f93d8;
+  /* Surfaces */
+  --color-page: #fbf3e1;
+  --color-card: #ffffff;
+  --color-well: #fdf9ef;
+  --color-tint: #f3e6c9;
+  --color-hair: rgb(43 42 51 / 0.16);
+  /* Text */
+  --color-ink: #2b2a33;
+  --color-soft: #4b4854;
+  --color-muted: #625e6c;
+  /* You can press this */
+  --color-press: #1d5fd0;
+  --color-press-deep: #143f8c;
+  --color-press-tint: #e4edfc;
+  /* You can change this */
+  --color-change: #b84e00;
+  --color-change-deep: #7d3500;
+  --color-change-tint: #fdeadb;
+  /* Finished or right, wrong or broken. Always with a sign and a word. */
+  --color-done: #1e7b3a;
+  --color-done-tint: #e0f2e4;
+  --color-wrong: #bf2436;
+  --color-wrong-tint: #fce6e8;
+  /* The two groups in charts. Never text, never controls. */
+  --color-group-a: #5b1f57;
+  --color-group-b: #0f9488;
 }
 
 @layer base {
   html {
-    color-scheme: dark;
-    background: var(--color-room);
+    color-scheme: light;
+    background: var(--color-page);
+    /* 17 px body text: easier to read, and every size and press area grows with it. */
+    font-size: 106.25%;
   }
   body {
-    background: var(--color-room);
-    color: var(--color-paper);
+    background: var(--color-page);
+    color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+  /* This font draws tabular list numbers with a gap before the point. */
+  ::marker {
+    font-variant-numeric: normal;
   }
   h1,
   h2 {
     text-wrap: balance;
   }
   :focus-visible {
-    outline: 2px solid var(--color-lamp);
+    outline: 3px solid var(--color-ink);
     outline-offset: 3px;
   }
   button,
-  a {
+  a,
+  label {
     touch-action: manipulation;
+  }
+}
+
+@layer components {
+  /* Press: solid blue with a lower edge that sinks under the finger. */
+  .btn,
+  .btn-soft {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 2px solid var(--color-press);
+    border-radius: 0.75rem;
+    padding: 0.375rem 1.125rem;
+    font-weight: 600;
+    line-height: 1.25;
+    cursor: pointer;
+    transition:
+      transform 80ms ease-out,
+      box-shadow 80ms ease-out,
+      background-color 120ms ease-out;
+  }
+  .btn {
+    background: var(--color-press);
+    color: #fff;
+    box-shadow: 0 4px 0 var(--color-press-deep);
+  }
+  .btn-soft {
+    background: var(--color-card);
+    color: var(--color-press);
+    box-shadow: 0 3px 0 var(--color-press);
+  }
+  .btn:hover {
+    background: #1a56bd;
+  }
+  .btn-soft:hover {
+    background: var(--color-press-tint);
+  }
+  .btn:active,
+  .btn-soft:active {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 var(--color-press-deep);
+  }
+  .btn:disabled,
+  .btn-soft:disabled {
+    border-color: #8d8996;
+    background: #ece8df;
+    color: var(--color-muted);
+    box-shadow: none;
+    transform: none;
+    cursor: not-allowed;
+  }
+
+  /* Change: orange edge on everything that sets a value. */
+  .control {
+    border: 2px solid var(--color-change);
+    border-radius: 0.75rem;
+    background: var(--color-card);
+    color: var(--color-ink);
+  }
+  select.control {
+    cursor: pointer;
+  }
+  .control:disabled {
+    border-color: #8d8996;
+    background: #ece8df;
+  }
+  /* One option out of a few. The chosen one is filled. */
+  .option {
+    min-height: 3rem;
+    border: 2px solid var(--color-change);
+    border-radius: 0.75rem;
+    background: var(--color-card);
+    padding-inline: 1rem;
+    color: var(--color-change);
+    font-weight: 600;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: background-color 120ms ease-out;
+  }
+  .option:hover {
+    background: var(--color-change-tint);
+  }
+  .option[aria-pressed="true"] {
+    background: var(--color-change);
+    color: #fff;
+  }
+
+  /* A whole card you can press. It holds one stretched link. */
+  .tile {
+    position: relative;
+    border: 2px solid rgb(29 95 208 / 0.35);
+    border-radius: 1rem;
+    background: var(--color-card);
+    padding: 1.25rem;
+    box-shadow: 0 4px 0 rgb(29 95 208 / 0.35);
+    transition:
+      transform 80ms ease-out,
+      box-shadow 80ms ease-out,
+      background-color 120ms ease-out;
+  }
+  .tile:hover {
+    border-color: var(--color-press);
+    background: var(--color-press-tint);
+  }
+  .tile:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 transparent;
+  }
+  .tile h3 a {
+    color: var(--color-press);
+    font-weight: 600;
+  }
+  .tile h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .link {
+    color: var(--color-press);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+  .link:hover {
+    text-decoration-thickness: 3px;
+  }
+
+  input[type="range"] {
+    appearance: none;
+    height: 2.5rem;
+    width: 100%;
+    background: transparent;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 0.625rem;
+    border-radius: 1rem;
+    background: #ecc8a8;
+  }
+  input[type="range"]::-moz-range-track {
+    height: 0.625rem;
+    border-radius: 1rem;
+    background: #ecc8a8;
+  }
+  input[type="range"]::-moz-range-progress {
+    height: 0.625rem;
+    border-radius: 1rem;
+    background: var(--color-change);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-top: -0.5625rem;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: var(--color-change);
+    box-shadow: 0 0 0 1px var(--color-change-deep);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 1.4rem;
+    height: 1.4rem;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: var(--color-change);
+    box-shadow: 0 0 0 1px var(--color-change-deep);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn-soft,
+  .tile,
+  .option {
+    transition: none;
   }
 }

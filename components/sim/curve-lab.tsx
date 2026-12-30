@@ -38,21 +38,21 @@ export function CurveLab({ lab, lang }: { lab: Config; lang: Lang }) {
       lang={lang} intro={t.curve} tries={lab.tries}
       picture={
         <>
-          <svg viewBox="0 0 400 300" role="img" aria-label={`${t.truth}, ${t.fit}`} className="w-full rounded-lg bg-field">
+          <svg viewBox="0 0 400 300" role="img" aria-label={`${t.truth}, ${t.fit}`} className="w-full rounded-lg bg-well">
             {band && <path d={band} fill={ONE} fillOpacity="0.18" />}
-            {points.map((p, i) => <circle key={i} cx={px(p.x)} cy={py(p.y)} r="3.5" fill="none" stroke="#8dbdf0" strokeWidth="1.6" />)}
-            <path d={path} fill="none" stroke="#ffc873" strokeWidth="2.5" strokeLinejoin="round" />
+            {points.map((p, i) => <circle key={i} cx={px(p.x)} cy={py(p.y)} r="3.5" fill="none" stroke="#0f9488" strokeWidth="1.6" />)}
+            <path d={path} fill="none" stroke="#5b1f57" strokeWidth="2.5" strokeLinejoin="round" />
           </svg>
           <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-soft">
-            <span><span aria-hidden="true" className="mr-2 inline-block size-2.5 rounded-full border-2 border-[#8dbdf0]" />{t.truth}</span>
-            <span><span aria-hidden="true" className="mr-2 inline-block h-0.5 w-5 bg-lamp align-middle" />{t.fit}</span>
-            {band && <span><span aria-hidden="true" className="mr-2 inline-block h-3 w-5 bg-one/30 align-middle" />{t.band}</span>}
+            <span><span aria-hidden="true" className="mr-2 inline-block size-2.5 rounded-full border-2 border-[#0f9488]" />{t.truth}</span>
+            <span><span aria-hidden="true" className="mr-2 inline-block h-0.5 w-5 bg-group-a align-middle" />{t.fit}</span>
+            {band && <span><span aria-hidden="true" className="mr-2 inline-block h-3 w-5 bg-group-a/30 align-middle" />{t.band}</span>}
           </p>
           {curve.weights && lab.kind !== "linear" && (
             <div className="mt-6 text-sm">
               <p className="text-muted">{t.weights}</p>
               <div className="mt-2 flex h-20 items-end gap-1" aria-hidden="true">
-                {curve.weights.map((w, i) => <span key={i} className="flex-1 rounded-t-sm bg-one" style={{ height: w === 0 ? 0 : `${Math.max(3, (Math.abs(w) / biggest!) * 100)}%` }} />)}
+                {curve.weights.map((w, i) => <span key={i} className="flex-1 rounded-t-sm bg-group-a" style={{ height: w === 0 ? 0 : `${Math.max(3, (Math.abs(w) / biggest!) * 100)}%` }} />)}
               </div>
               <div className="h-px bg-hair" />
               <p className="mt-2 tabular-nums text-soft">{t.zero(curve.weights.filter((w) => w === 0).length)}</p>
@@ -67,7 +67,7 @@ export function CurveLab({ lab, lang }: { lab: Config; lang: Lang }) {
             <Slider id="lab-noise" label={t.noise} shown={fixed(noise, 2, lang)} min={0.02} max={0.4} step={0.02} value={noise} onChange={setNoise} />
             {lab.mix && <Pick label={t.mix} value={mix} options={[0.1, 0.5, 0.9].map((v, i) => ({ value: v, label: t.mixes[i] }))} onChange={setMix} />}
             <Pick label={t.shape} value={truth} options={(["wave", "line", "bend"] as const).map((s) => ({ value: s, label: t[s] }))} onChange={setTruth} />
-            <button type="button" onClick={() => setSeed((s) => s + 1)} className="h-11 cursor-pointer self-end rounded-lg border border-hair px-3 text-paper transition-colors hover:bg-white/5">{t.shuffle}</button>
+            <button type="button" onClick={() => setSeed((s) => s + 1)} className="btn-soft self-end">{t.shuffle}</button>
           </div>
           {scores ? (
             <div className={stale ? "opacity-50" : undefined} aria-busy={stale}>

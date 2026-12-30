@@ -4,6 +4,8 @@ A private study site for data science competitions, in English and Indonesian. E
 
 All nine phases are done: the login, the 3D home page, the roadmap with saved progress, search, the winners page, 91 lessons (classic models, trees and ensembles, methods without labels, neural networks for tables, text, images, sound, time series, recommendations and networks, preprocessing and validation), twelve practice competitions with charts and a scored submission box, a cleaning desk for text and tables, a page that reads your own CSV in the browser and suggests a split, an experiment lab for seeds, epochs and repeated runs, and the winning playbook: a model picker, a dated competition checklist, a metric guide, six notebook templates, an ensembling lab and timed runs of every practice case against a board of real models.
 
+A redesign in eight phases is under way. Phase 1 is done: a light cream look where blue means you can press it, orange means you can change it, and green or red always come with a sign and a word. The reasons and sources are in `docs/design.md`. Next is the learning map with a rhino guide.
+
 ## Where things come from
 
 - `research/winners`: the study of winning write-ups (match_links, stream_messages, compare, build, usage)

@@ -18,7 +18,7 @@ export function Plot({ dots, lines = [], x, y, xTicks, yTicks, xLabel, alt, heig
       {xTicks.map(([v, name]) => <text key={v} x={px(v)} y={height - B + 18} textAnchor="middle" fontSize="13" fill="var(--color-muted)" className="tabular-nums">{name}</text>)}
       {xLabel && <text x={(L + W - R) / 2} y={height - 5} textAnchor="middle" fontSize="13" fill="var(--color-muted)">{xLabel}</text>}
       {lines.map((l, i) => <polyline key={i} points={l.points.map(([a, b]) => `${px(a).toFixed(1)},${py(b).toFixed(1)}`).join(" ")} fill="none" stroke={l.color} strokeWidth="2.5" strokeLinejoin="round" strokeDasharray={l.dashed ? "5 4" : undefined} />)}
-      {dots.map((d, i) => <circle key={i} cx={px(d.x).toFixed(1)} cy={py(d.y).toFixed(1)} r={d.size ?? 4.5} fill={d.hollow ? "var(--color-panel)" : d.color} fillOpacity={d.hollow ? 1 : 0.85} stroke={d.ring ? "var(--color-paper)" : d.color} strokeWidth={d.ring || d.hollow ? 2 : 0} />)}
+      {dots.map((d, i) => <circle key={i} cx={px(d.x).toFixed(1)} cy={py(d.y).toFixed(1)} r={d.size ?? 4.5} fill={d.hollow ? "var(--color-card)" : d.color} fillOpacity={d.hollow ? 1 : 0.85} stroke={d.ring ? "var(--color-ink)" : d.color} strokeWidth={d.ring || d.hollow ? 2 : 0} />)}
     </svg>
   );
 }

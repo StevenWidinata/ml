@@ -95,19 +95,19 @@ export default async function WinnersPage() {
         </thead>
         <tbody>
           {body.map((r) => (
-            <tr key={r[0]}>{r.map((c, i) => <td key={i} className={`${cell} ${i ? "text-soft" : "text-paper"}`}>{c}</td>)}</tr>
+            <tr key={r[0]}>{r.map((c, i) => <td key={i} className={`${cell} ${i ? "text-soft" : "text-ink"}`}>{c}</td>)}</tr>
           ))}
         </tbody>
       </table>
     </div>
   );
   const trend = (part: { posts: number[]; share: Record<string, number[]> }, title: string, note: string, a: string, b: string, more: string[]) => (
-    <div className="min-w-0 rounded-2xl bg-panel p-5 md:p-7">
+    <div className="min-w-0 rounded-2xl bg-card p-5 md:p-7">
       <h3 className="mb-4 text-xl font-medium">{title}</h3>
-      <LineChart lang={lang} x={x} even xLabel={t.period} yLabel={t.share} range={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} series={[{ name: tools[a], color: "#c98a2b", values: part.share[a] }, { name: tools[b], color: "#4f93d8", values: part.share[b], dashed: true }]} />
+      <LineChart lang={lang} x={x} even xLabel={t.period} yLabel={t.share} range={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} series={[{ name: tools[a], color: "#5b1f57", values: part.share[a] }, { name: tools[b], color: "#0f9488", values: part.share[b], dashed: true }]} />
       <p className="mt-4 leading-7 text-soft">{note}</p>
       <details className="mt-3">
-        <summary className="cursor-pointer py-3 text-sm text-muted hover:text-paper">{t.moreTools}</summary>
+        <summary className="cursor-pointer py-3 text-sm text-muted hover:text-ink">{t.moreTools}</summary>
         {table(["", ...x], [[t.posts, ...part.posts.map(String)], ...[a, b, ...more].map((k) => [tools[k], ...part.share[k].map(pct)])])}
       </details>
     </div>
@@ -119,9 +119,9 @@ export default async function WinnersPage() {
         <div>
           <h1 className="text-4xl font-medium leading-[1.06] md:text-6xl">{t.title}</h1>
           <p className="mt-7 max-w-[60ch] text-lg leading-8 text-soft">{t.intro}</p>
-          <p className="mt-5 max-w-[60ch] text-lg leading-8 text-paper">{t.intro2}</p>
+          <p className="mt-5 max-w-[60ch] text-lg leading-8 text-ink">{t.intro2}</p>
         </div>
-        <figure className="min-w-0 self-start rounded-2xl bg-panel p-5 md:p-7">
+        <figure className="min-w-0 self-start rounded-2xl bg-card p-5 md:p-7">
           <figcaption className="text-lg font-medium">{t.gapTitle}</figcaption>
           <div className="mt-4 text-sm">
             {gaps.map((g) => (
@@ -129,10 +129,10 @@ export default async function WinnersPage() {
                 <span className="leading-4 text-soft">{tools[g.tag]}</span>
                 <span className="relative h-full" aria-hidden="true">
                   <span className="absolute inset-y-0 w-px bg-soft/60" style={{ left: "50%" }} />
-                  <span className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-white/20" style={{ left: at(g.low), right: `calc(100% - ${at(g.high)})` }} />
-                  <span className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-lamp ring-2 ring-panel" style={{ left: at(g.difference) }} />
+                  <span className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-ink/20" style={{ left: at(g.low), right: `calc(100% - ${at(g.high)})` }} />
+                  <span className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-group-a ring-2 ring-card" style={{ left: at(g.difference) }} />
                 </span>
-                <span className="text-right tabular-nums text-paper">{points(g.difference, lang)}</span>
+                <span className="text-right tabular-nums text-ink">{points(g.difference, lang)}</span>
               </div>
             ))}
             <div className="mt-2 flex justify-between pl-[7rem] text-muted sm:pl-[12.25rem] sm:pr-[3.75rem]">
@@ -142,7 +142,7 @@ export default async function WinnersPage() {
           </div>
           <p className="mt-4 text-sm leading-6 text-muted">{t.gapNote}</p>
           <details className="mt-2">
-            <summary className="cursor-pointer py-3 text-sm text-muted hover:text-paper">{t.all}</summary>
+            <summary className="cursor-pointer py-3 text-sm text-muted hover:text-ink">{t.all}</summary>
             {table([t.name, t.first, t.lower, t.gap, t.range], comparison.tags.map((g) => [tools[g.tag], pct(g.first), pct(g.lower), points(g.difference, lang), `${points(g.low, lang)} … ${points(g.high, lang)}`]))}
           </details>
         </figure>
@@ -158,7 +158,7 @@ export default async function WinnersPage() {
               <section key={habit.slug} id={habit.slug} className="scroll-mt-20 border-t border-hair py-10 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
                 <div>
                   <h3 className="text-2xl font-medium leading-8">{habit.title[lang]}</h3>
-                  <p className="mt-2 text-sm tabular-nums text-lamp">{count} {t.of} {read}</p>
+                  <p className="mt-2 text-sm font-semibold tabular-nums text-ink">{count} {t.of} {read}</p>
                   <p className="mt-4 max-w-[56ch] leading-7 text-soft">{habit.why[lang]}</p>
                   <p className="mt-5 text-sm text-muted">{t.next}</p>
                   <p className="mt-1 max-w-[56ch] leading-7">{habit.next[lang]}</p>
@@ -170,7 +170,7 @@ export default async function WinnersPage() {
                       const w = byId.get(id)!;
                       return (
                         <li key={id}>
-                          <a href={w.url} target="_blank" rel="noreferrer" className="font-medium underline decoration-hair underline-offset-4 hover:decoration-lamp">{w.title}</a>
+                          <a href={w.url} target="_blank" rel="noreferrer" className="link">{w.title}</a>
                           <p className="mt-1 max-w-[60ch] leading-7 text-soft">{w.note![lang]}</p>
                         </li>
                       );
@@ -205,8 +205,8 @@ export default async function WinnersPage() {
         </ul>
         <p className="mt-8 text-sm leading-7 text-muted">
           {t.sources}:{" "}
-          <a href="https://github.com/faridrashidi/kaggle-solutions" target="_blank" rel="noreferrer" className="text-soft underline underline-offset-4 hover:text-paper">{t.index}</a>,{" "}
-          <a href="https://www.kaggle.com/datasets/kaggle/meta-kaggle" target="_blank" rel="noreferrer" className="text-soft underline underline-offset-4 hover:text-paper">{t.meta}</a>. research/winners
+          <a href="https://github.com/faridrashidi/kaggle-solutions" target="_blank" rel="noreferrer" className="link">{t.index}</a>,{" "}
+          <a href="https://www.kaggle.com/datasets/kaggle/meta-kaggle" target="_blank" rel="noreferrer" className="link">{t.meta}</a>. research/winners
         </p>
       </section>
     </article>

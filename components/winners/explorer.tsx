@@ -29,7 +29,7 @@ export function Explorer({ rows, read, practices, kinds, labels }: Props) {
     update();
     setShown(PAGE);
   }
-  const field = "h-12 w-full rounded-lg border border-hair bg-room px-3 text-base text-paper";
+  const field = "control h-12 w-full px-3 text-base";
 
   return (
     <div className="grid gap-10 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-14">
@@ -49,8 +49,8 @@ export function Explorer({ rows, read, practices, kinds, labels }: Props) {
             </select>
           </label>
         </div>
-        <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-3 leading-6 text-soft">
-          <input type="checkbox" checked={onlyRead} onChange={(e) => change(() => { setOnlyRead(e.target.checked); setPractice(""); })} className="size-5 shrink-0 cursor-pointer accent-lamp" />
+        <label className="mt-3 flex min-h-12 cursor-pointer items-center gap-3 leading-6 text-soft">
+          <input type="checkbox" checked={onlyRead} onChange={(e) => change(() => { setOnlyRead(e.target.checked); setPractice(""); })} className="size-5 shrink-0 cursor-pointer accent-change" />
           {labels.onlyRead}
         </label>
         <p className="mb-2 mt-6 text-sm leading-6 text-muted">{labels.bars}</p>
@@ -61,13 +61,13 @@ export function Explorer({ rows, read, practices, kinds, labels }: Props) {
                 type="button"
                 aria-pressed={practice === p.code}
                 onClick={() => change(() => { setPractice(practice === p.code ? "" : p.code); setOnlyRead(true); })}
-                className="group grid min-h-11 w-full cursor-pointer grid-cols-[minmax(0,1fr)_2rem] items-center gap-3 rounded-lg px-2 text-left text-sm transition-colors hover:bg-white/5"
+                className="group grid min-h-12 w-full cursor-pointer grid-cols-[minmax(0,1fr)_2rem] items-center gap-3 rounded-lg px-2 text-left text-sm transition-colors hover:bg-press-tint"
               >
                 <span>
-                  <span className="block leading-5 text-soft group-hover:text-paper group-aria-pressed:text-lamp">{p.label}</span>
-                  <span className="mt-1 block h-1.5 rounded-r bg-white/20 group-aria-pressed:bg-one" style={{ width: `${(p.count / read) * 100}%` }} />
+                  <span className="block leading-5 font-medium text-change group-aria-pressed:font-semibold group-aria-pressed:underline">{p.label}</span>
+                  <span className="mt-1 block h-1.5 rounded-r bg-ink/20 group-aria-pressed:bg-group-a" style={{ width: `${(p.count / read) * 100}%` }} />
                 </span>
-                <span className="text-right tabular-nums text-paper">{p.count}</span>
+                <span className="text-right tabular-nums text-ink">{p.count}</span>
               </button>
             </li>
           ))}
@@ -75,13 +75,13 @@ export function Explorer({ rows, read, practices, kinds, labels }: Props) {
       </div>
       <div>
         <p aria-live="polite" className="text-sm text-muted">
-          <span className="tabular-nums text-paper">{found.length}</span> {labels.found}
+          <span className="tabular-nums text-ink">{found.length}</span> {labels.found}
         </p>
         <ol className="mt-2">
           {found.slice(0, shown).map((r) => (
             <li key={r.id} className="border-b border-hair py-5">
               <h3 className="font-medium leading-6">
-                <a href={r.url} target="_blank" rel="noreferrer" className="underline decoration-hair decoration-1 underline-offset-4 hover:decoration-lamp">
+                <a href={r.url} target="_blank" rel="noreferrer" className="link">
                   {r.title}
                 </a>
               </h3>
@@ -100,13 +100,13 @@ export function Explorer({ rows, read, practices, kinds, labels }: Props) {
         {!found.length && (
           <div className="py-8">
             <p className="text-soft">{labels.none}</p>
-            <button type="button" onClick={() => change(() => { setQuery(""); setKind(""); setPractice(""); setOnlyRead(false); })} className="mt-3 h-11 cursor-pointer rounded-lg border border-hair px-4 text-sm hover:bg-white/5">
+            <button type="button" onClick={() => change(() => { setQuery(""); setKind(""); setPractice(""); setOnlyRead(false); })} className="btn-soft mt-3">
               {labels.clear}
             </button>
           </div>
         )}
         {found.length > shown && (
-          <button type="button" onClick={() => setShown(shown + PAGE)} className="mt-6 h-12 cursor-pointer rounded-lg border border-hair px-5 transition-colors hover:bg-white/5">
+          <button type="button" onClick={() => setShown(shown + PAGE)} className="btn-soft mt-6">
             {labels.more}
           </button>
         )}

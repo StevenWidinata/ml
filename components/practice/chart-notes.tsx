@@ -6,7 +6,7 @@ import { fixed, type Lang } from "@/lib/i18n";
 import { scale } from "@/lib/scale";
 
 export type ChartData = Record<string, { x: (string | number)[]; series: Record<string, (number | null)[]> }>;
-const COLORS = ["#c98a2b", "#4f93d8"];
+const COLORS = ["#5b1f57", "#0f9488"];
 
 /** One chart per row with what it shows and what to do about it. */
 export function ChartNotes({ charts, data, lang }: { charts: NonNullable<Case["charts"]>; data: ChartData; lang: Lang }) {
@@ -24,7 +24,7 @@ export function ChartNotes({ charts, data, lang }: { charts: NonNullable<Case["c
               <p className="mt-2 max-w-[56ch] text-soft">{c.text[lang]}</p>
               <p className="mt-3 max-w-[56ch]">{c.action[lang]}</p>
             </div>
-            <div className="min-w-0 rounded-2xl bg-panel p-5 md:p-6">
+            <div className="min-w-0 rounded-2xl bg-card p-5 md:p-6">
               {bars ? (
                 <figure>
                   {names.length > 1 && <figcaption className="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-soft">{names.map((n, i) => <span key={n} className="flex items-center gap-2"><span className="size-3 rounded-[3px]" style={{ background: COLORS[i] }} />{c.names[n][lang]}</span>)}</figcaption>}

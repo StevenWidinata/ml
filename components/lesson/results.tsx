@@ -14,7 +14,7 @@ import unsupervised from "@/research/lessons/unsupervised.json";
 type Range = { mean: number; min: number; max: number };
 type Sweep = { data: string; metric: string } & ({ type: "lines"; x: number[]; xLabel: string; series: Record<string, number[]> } | { type: "dots"; rows: Record<string, Range> });
 const all = { ...sweeps, ...unsupervised, ...neural, ...signals, ...prep } as unknown as Record<string, Sweep>;
-const COLORS = ["#c98a2b", "#4f93d8", "#cdbfa9", "#c55a9a"];
+const COLORS = ["#5b1f57", "#0f9488", "#6e7b91", "#a87b00"];
 
 const names: Record<string, Localized> = {
   cv: { en: "Cross-validation", id: "Cross-validation" }, train: { en: "Its own training rows", id: "Baris latihnya sendiri" },
@@ -56,7 +56,7 @@ const copy = {
 export function Numbers({ lang, head, rows }: { lang: Lang; head: string[]; rows: string[][] }) {
   return (
     <details className="mt-3 text-sm">
-      <summary className="cursor-pointer py-2 text-muted hover:text-paper">{text[lang].showTable}</summary>
+      <summary className="cursor-pointer py-2 text-muted hover:text-ink">{text[lang].showTable}</summary>
       <div className="overflow-x-auto">
         <table className="w-full text-left tabular-nums text-soft">
           <thead className="text-muted"><tr>{head.map((h, i) => (h ? <th key={i} className="py-1 pr-4 font-normal">{h}</th> : <td key={i} />))}</tr></thead>
@@ -121,7 +121,7 @@ function Block({ title, body, action, label: tag, children }: { title: string; b
         <p className="mt-3 max-w-[58ch] leading-7 text-soft">{body}</p>
         {action && <p className="mt-4 max-w-[58ch] leading-7"><span className="text-muted">{tag}</span> {action}</p>}
       </div>
-      <div className="min-w-0 rounded-2xl bg-panel p-5 md:p-6">{children}</div>
+      <div className="min-w-0 rounded-2xl bg-card p-5 md:p-6">{children}</div>
     </div>
   );
 }
@@ -149,15 +149,15 @@ export function Results({ lesson, lang }: { lesson: Lesson; lang: Lang }) {
               const digits = set === "diabetes" ? 1 : 3;
               return (
                 <div key={set}>
-                  <p className="flex flex-wrap justify-between gap-x-4 text-sm"><span className="text-soft">{datasets[set][lang]}</span><span className="tabular-nums text-paper">{t.place(place, order.length)}</span></p>
+                  <p className="flex flex-wrap justify-between gap-x-4 text-sm"><span className="text-soft">{datasets[set][lang]}</span><span className="tabular-nums text-ink">{t.place(place, order.length)}</span></p>
                   <div className="relative mt-3 h-4" aria-hidden="true">
                     <span className="absolute inset-x-0 top-1/2 h-px bg-hair" />
                     {[...order].sort(([a], [b]) => +(a === mine) - +(b === mine)).map(([k, r]) => {
                       const at = (r.mean - lo) / (hi - lo);
-                      return <span key={k} title={`${label(k, lang)} ${fixed(r.mean, digits, lang)}`} className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-panel ${k === mine ? "size-4 bg-lamp" : "size-2.5 bg-[#6f6656]"}`} style={{ left: `${(auc ? at : 1 - at) * 100}%` }} />;
+                      return <span key={k} title={`${label(k, lang)} ${fixed(r.mean, digits, lang)}`} className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-card ${k === mine ? "size-4 bg-group-a" : "size-2.5 bg-[#8a8595]"}`} style={{ left: `${(auc ? at : 1 - at) * 100}%` }} />;
                     })}
                   </div>
-                  <p className="mt-1 flex justify-between text-sm tabular-nums text-muted"><span>{fixed(auc ? lo : hi, digits, lang)}</span><span className="text-lamp">{fixed(models[mine].mean, digits, lang)}</span><span>{fixed(auc ? hi : lo, digits, lang)} {label(order[0][0], lang)}</span></p>
+                  <p className="mt-1 flex justify-between text-sm tabular-nums text-muted"><span>{fixed(auc ? lo : hi, digits, lang)}</span><span className="font-semibold text-ink">{fixed(models[mine].mean, digits, lang)}</span><span>{fixed(auc ? hi : lo, digits, lang)} {label(order[0][0], lang)}</span></p>
                   <p className="sr-only">{better(auc ? "AUC" : set === "prices" ? "log" : "", lang)}</p>
                 </div>
               );

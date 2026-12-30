@@ -8,8 +8,8 @@ import { curve, makeRows, neighbours, vote, type Metric, type Row, type Shape, t
 const MAX_K = 60;
 const GRID = 48;
 const RAW_SCALE = 0.03; // Income spans about 30 times more units than age once both are in thousands.
-const ONE = "#c98a2b";
-const ZERO = "#4f93d8";
+const ONE = "#5b1f57";
+const ZERO = "#0f9488";
 
 const copy = {
   en: {
@@ -138,12 +138,12 @@ export function KnnLab({ lang }: { lang: Lang }) {
     g.stroke();
     const chosen = new Set(near.map((n) => n.index));
     rows.forEach((row: Row, i) => {
-      g.strokeStyle = row.label ? "#ffc873" : "#8dbdf0";
+      g.strokeStyle = row.label ? "#5b1f57" : "#0f9488";
       g.lineWidth = chosen.has(i) ? 3 : 1.6;
       mark(g, ...px(row), row.label, chosen.has(i) ? 5.5 : 4);
     });
-    g.fillStyle = "#f4ead9";
-    g.strokeStyle = "#17130f";
+    g.fillStyle = "#2b2a33";
+    g.strokeStyle = "#fbf3e1";
     g.lineWidth = 2.5;
     g.beginPath();
     g.arc(qx, qy, 8, 0, Math.PI * 2);
@@ -163,9 +163,9 @@ export function KnnLab({ lang }: { lang: Lang }) {
     setQuery((q) => ({ x: clamp(q.x + move[0] * 0.05), y: clamp(q.y + move[1] * 0.05) }));
   }
 
-  const select = "mt-1 h-11 w-full cursor-pointer rounded-lg border border-hair bg-field px-3 text-paper";
+  const select = "control mt-1 h-12 w-full px-3";
   return (
-    <section aria-labelledby="lab" className="rounded-2xl bg-panel p-5 md:p-8">
+    <section aria-labelledby="lab" className="rounded-2xl bg-card p-5 md:p-8">
       <h2 id="lab" className="text-2xl font-medium">{t.title}</h2>
       <p className="mt-2 max-w-[65ch] leading-7 text-soft">{t.intro}</p>
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -176,8 +176,8 @@ export function KnnLab({ lang }: { lang: Lang }) {
             <span>{t.age} →</span>
           </div>
           <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-soft">
-            <span><span aria-hidden="true" className="mr-2 inline-block size-2.5 rounded-full border-2 border-lamp" />{t.stays}</span>
-            <span><span aria-hidden="true" className="mr-1.5 text-[#8dbdf0]">×</span>{t.leaves}</span>
+            <span><span aria-hidden="true" className="mr-2 inline-block size-2.5 rounded-full border-2 border-group-a" />{t.stays}</span>
+            <span><span aria-hidden="true" className="mr-1.5 text-[#0f9488]">×</span>{t.leaves}</span>
           </p>
           <p className="mt-2 text-lg tabular-nums" aria-live="polite">{t.voteText(agree, k, says ? t.stays : t.leaves)}</p>
         </div>
@@ -186,12 +186,12 @@ export function KnnLab({ lang }: { lang: Lang }) {
           <div className="grid grid-cols-2 gap-x-5 gap-y-4 text-sm text-soft">
             {/* An output inside a label would steal it from the slider. */}
             <div className="col-span-2">
-              <div className="flex justify-between"><label htmlFor="lab-k">{t.k}</label><output htmlFor="lab-k" className="text-base font-medium tabular-nums text-paper">{k}</output></div>
-              <input id="lab-k" type="range" min={1} max={MAX_K} value={k} onChange={(e) => setK(+e.target.value)} className="h-8 w-full cursor-pointer accent-lamp" />
+              <div className="flex justify-between"><label htmlFor="lab-k">{t.k}</label><output htmlFor="lab-k" className="text-base font-medium tabular-nums text-ink">{k}</output></div>
+              <input id="lab-k" type="range" min={1} max={MAX_K} value={k} onChange={(e) => setK(+e.target.value)} className="h-8 w-full cursor-pointer accent-change" />
             </div>
             <div className="col-span-2">
-              <div className="flex justify-between"><label htmlFor="lab-noise">{t.noise}</label><output htmlFor="lab-noise" className="text-base font-medium tabular-nums text-paper">{fixed(noise, 2, lang)}</output></div>
-              <input id="lab-noise" type="range" min={0.04} max={0.4} step={0.02} value={noise} onChange={(e) => setNoise(+e.target.value)} className="h-8 w-full cursor-pointer accent-lamp" />
+              <div className="flex justify-between"><label htmlFor="lab-noise">{t.noise}</label><output htmlFor="lab-noise" className="text-base font-medium tabular-nums text-ink">{fixed(noise, 2, lang)}</output></div>
+              <input id="lab-noise" type="range" min={0.04} max={0.4} step={0.02} value={noise} onChange={(e) => setNoise(+e.target.value)} className="h-8 w-full cursor-pointer accent-change" />
             </div>
             <label>{t.shape}
               <select value={shape} onChange={(e) => setShape(e.target.value as Shape)} className={select}>
@@ -208,9 +208,9 @@ export function KnnLab({ lang }: { lang: Lang }) {
                 {(["euclidean", "manhattan"] as const).map((s) => <option key={s} value={s}>{t[s]}</option>)}
               </select>
             </label>
-            <button type="button" onClick={() => setSeed((s) => s + 1)} className="mt-6 h-11 cursor-pointer rounded-lg border border-hair px-3 text-paper transition-colors hover:bg-white/5">{t.shuffle}</button>
-            <label className="col-span-2 flex min-h-11 cursor-pointer items-center gap-3 text-base text-paper">
-              <input type="checkbox" checked={scaled} onChange={(e) => setScaled(e.target.checked)} className="size-5 cursor-pointer accent-lamp" />
+            <button type="button" onClick={() => setSeed((s) => s + 1)} className="btn-soft mt-6">{t.shuffle}</button>
+            <label className="col-span-2 flex min-h-12 cursor-pointer items-center gap-3 text-base text-ink">
+              <input type="checkbox" checked={scaled} onChange={(e) => setScaled(e.target.checked)} className="size-5 cursor-pointer accent-change" />
               {t.scale}
             </label>
           </div>
@@ -228,11 +228,11 @@ export function KnnLab({ lang }: { lang: Lang }) {
         </div>
       </div>
       <h3 className="mt-8 font-medium">{t.tryTitle}</h3>
-      <ol className="mt-2 list-decimal space-y-1 pl-5 leading-7 text-soft marker:text-lamp">
+      <ol className="mt-2 list-decimal space-y-1 pl-5 leading-7 text-soft marker:text-muted">
         {t.tries.map((line) => <li key={line}>{line}</li>)}
       </ol>
       <details className="mt-5">
-        <summary className="cursor-pointer py-2 text-soft hover:text-paper">{t.rows}</summary>
+        <summary className="font-medium text-press hover:underline underline-offset-4 cursor-pointer py-2">{t.rows}</summary>
         <table className="mt-2 w-full max-w-md text-left text-sm tabular-nums">
           <thead className="text-muted"><tr><th className="py-1.5 font-normal">{t.age}</th><th className="font-normal">{t.income}</th><th className="font-normal">{t.label}</th></tr></thead>
           <tbody>

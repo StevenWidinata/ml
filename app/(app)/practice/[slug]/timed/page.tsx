@@ -22,12 +22,12 @@ export default async function TimedPage({ params }: Props) {
   const lang = await getLang(), t = copy[lang], metric = metrics[c.metric];
   return (
     <div className="mx-auto max-w-6xl px-5 pb-28 pt-10 md:px-8 lg:pt-16">
-      <Link href={`/practice/${c.slug}`} className="text-sm text-soft underline underline-offset-4 hover:text-paper">{c.name[lang]}</Link>
+      <Link href={`/practice/${c.slug}`} className="link text-sm">{c.name[lang]}</Link>
       <h1 className="mt-4 text-4xl font-medium leading-[1.08] md:text-6xl">{c.name[lang]}, {t.title}</h1>
       <p className="mt-6 max-w-[62ch] text-lg leading-8 text-soft">{c.story[lang]} {c.task[lang]}.</p>
-      <p className="mt-4 max-w-[62ch] leading-7 text-soft"><span className="text-paper">{t.scored} {metric.label}.</span> {c.metricNote[lang]}</p>
+      <p className="mt-4 max-w-[62ch] leading-7 text-soft"><span className="text-ink">{t.scored} {metric.label}.</span> {c.metricNote[lang]}</p>
       <p className="mb-14 mt-6 flex flex-wrap gap-3" aria-label={t.files}>
-        {dataFiles(c).map((f) => <a key={f} href={`/api/practice/${c.slug}/files/${f}`} download className="flex min-h-11 items-center rounded-lg bg-surface px-4 text-sm font-medium text-lamp transition-colors hover:bg-[#2c241c]">{f}</a>)}
+        {dataFiles(c).map((f) => <a key={f} href={`/api/practice/${c.slug}/files/${f}`} download className="btn-soft">{f}</a>)}
       </p>
       {/* Only public scores reach the browser here. The rest comes from /reveal at the end. */}
       <Timed slug={c.slug} metric={metric.label} higher={metric.higher} rivals={rivals[c.slug].map((r) => r.public)} lang={lang} />

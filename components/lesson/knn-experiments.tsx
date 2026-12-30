@@ -59,7 +59,7 @@ function Experiment({ title, body, action, label, note, children }: { title: str
         <p className="mt-4 max-w-[58ch] leading-7"><span className="text-muted">{label}</span> {action}</p>
         {note && <p className="mt-4 max-w-[58ch] text-sm leading-6 text-muted">{note}</p>}
       </div>
-      <div className="min-w-0 rounded-2xl bg-panel p-5 md:p-6">{children}</div>
+      <div className="min-w-0 rounded-2xl bg-card p-5 md:p-6">{children}</div>
     </div>
   );
 }
@@ -70,7 +70,7 @@ export function KnnExperiments({ lang }: { lang: Lang }) {
   const model: Record<string, string> = { Average: t.average };
   const numbers = (head: string[], rows: string[][]) => (
     <details className="mt-3 text-sm">
-      <summary className="cursor-pointer py-2 text-muted hover:text-paper">{text[lang].showTable}</summary>
+      <summary className="cursor-pointer py-2 text-muted hover:text-ink">{text[lang].showTable}</summary>
       <div className="overflow-x-auto">
         <table className="w-full text-left tabular-nums text-soft">
           <thead className="text-muted"><tr>{head.map((h) => (h ? <th key={h} className="py-1 pr-4 font-normal">{h}</th> : <td key={h} />))}</tr></thead>
@@ -95,7 +95,7 @@ export function KnnExperiments({ lang }: { lang: Lang }) {
         <LineChart
  lang={lang}
           x={noise.map((n) => n.extra)} even
-          series={[{ name: "KNN", color: "#c98a2b", values: noise.map((n) => n.knn.mean) }, { name: t.forest, color: "#4f93d8", values: noise.map((n) => n.forest.mean), dashed: true }]}
+          series={[{ name: "KNN", color: "#5b1f57", values: noise.map((n) => n.knn.mean) }, { name: t.forest, color: "#0f9488", values: noise.map((n) => n.forest.mean), dashed: true }]}
           xLabel={t.bAxis} yLabel={t.acc} range={[0.6, 1]} ticks={[0.6, 0.7, 0.8, 0.9, 1]}
         />
         {numbers([t.bAxis, "KNN", t.forest], noise.map((n) => [String(n.extra), pct(n.knn.mean, lang), pct(n.forest.mean, lang)]))}

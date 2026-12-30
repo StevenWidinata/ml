@@ -44,7 +44,7 @@ const FIRST: Record<Kind, Setup> = { boosting: { kind: "boosting", key: "0.05|31
 const EMPTY: Log = { list: [], opened: false };
 const isLog = (v: unknown): v is Log => !!v && typeof v === "object" && Array.isArray((v as Log).list) && (v as Log).list.every(isSetup);
 const same = (a: Setup, b: Setup) => a.kind === b.kind && a.key === b.key && a.at === b.at;
-const quiet = "min-h-11 cursor-pointer rounded-lg bg-surface px-4 text-sm font-medium text-lamp transition-colors hover:bg-[#2c241c] disabled:cursor-default disabled:text-muted disabled:hover:bg-surface";
+const quiet = "btn-soft";
 const signed = (v: number, lang: Lang) => `${v < 0 ? "−" : "+"}${fixed(Math.abs(v), 4, lang)}`;
 
 function SeedStrip({ lang, values, range, ticks }: { lang: Lang; values: number[]; range: [number, number]; ticks: number[] }) {
@@ -53,8 +53,8 @@ function SeedStrip({ lang, values, range, ticks }: { lang: Lang; values: number[
     <div className="px-4" aria-hidden="true">
       <div className="relative h-12">
         {ticks.map((t) => <span key={t} className="absolute inset-y-0 w-px bg-hair" style={{ left: at(t) }} />)}
-        <span className="absolute inset-y-1 w-0.5 -translate-x-1/2 bg-paper" style={{ left: at(mean(values)) }} />
-        {values.map((v, i) => <span key={i} className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-one/85 ring-2 ring-panel transition-[left] duration-200" style={{ left: at(v) }} />)}
+        <span className="absolute inset-y-1 w-0.5 -translate-x-1/2 bg-ink" style={{ left: at(mean(values)) }} />
+        {values.map((v, i) => <span key={i} className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-group-a/85 ring-2 ring-card transition-[left] duration-200" style={{ left: at(v) }} />)}
       </div>
       <div className="relative h-5 text-sm tabular-nums text-muted">{ticks.map((t, i) => <span key={t} className={`absolute -translate-x-1/2 ${i % 2 ? "max-sm:hidden" : ""}`} style={{ left: at(t) }}>{decimal(t, lang)}</span>)}</div>
     </div>
@@ -97,11 +97,11 @@ export function ExperimentLab({ lang }: { lang: Lang }) {
 
   return (
     <div className="space-y-20 md:space-y-28">
-      <section className="grid gap-8 rounded-2xl bg-panel p-5 md:p-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-12">
+      <section className="grid gap-8 rounded-2xl bg-card p-5 md:p-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-12">
         <div>
-          <div role="group" aria-label={t.model} className="flex gap-1 rounded-xl bg-field p-1">
+          <div role="group" aria-label={t.model} className="flex flex-wrap gap-2">
             {(Object.keys(grids) as Kind[]).map((k) => (
-              <button key={k} type="button" aria-pressed={k === kind} onClick={() => k !== kind && setNow(FIRST[k])} className="min-h-11 flex-1 cursor-pointer rounded-lg px-2 text-sm text-soft transition-colors hover:text-paper aria-pressed:bg-surface aria-pressed:text-lamp">{t.kinds[k]}</button>
+              <button key={k} type="button" aria-pressed={k === kind} onClick={() => k !== kind && setNow(FIRST[k])} className="option flex-1 px-2 text-sm">{t.kinds[k]}</button>
             ))}
           </div>
           <p className="mt-4 text-sm leading-6 text-muted">{t.data[data]}</p>
@@ -116,7 +116,7 @@ export function ExperimentLab({ lang }: { lang: Lang }) {
         </div>
         <div className="min-w-0">
           <h2 className="mb-3 font-medium">{t.curve}</h2>
-          <LineChart lang={lang} x={grid.steps} even percent={false} marker={step} range={frame.curve.range} ticks={frame.curve.ticks} xLabel={t.unit[kind]} yLabel="ROC AUC" series={[{ name: t.local, color: "#c98a2b", values: cv }, { name: t.train, color: "#4f93d8", values: run.train, dashed: true }]} />
+          <LineChart lang={lang} x={grid.steps} even percent={false} marker={step} range={frame.curve.range} ticks={frame.curve.ticks} xLabel={t.unit[kind]} yLabel="ROC AUC" series={[{ name: t.local, color: "#5b1f57", values: cv }, { name: t.train, color: "#0f9488", values: run.train, dashed: true }]} />
           <h2 className="mt-8 font-medium">{t.seeds}</h2>
           <p className="mb-3 mt-1 text-sm leading-6 text-muted">{t.seedsText(folds)}</p>
           <SeedStrip lang={lang} values={scores} {...strip} />
@@ -144,9 +144,9 @@ export function ExperimentLab({ lang }: { lang: Lang }) {
                   <tr key={`${s.kind}${s.key}${s.at}`} className="border-t border-hair align-top">
                     <td className="py-3 pr-3 text-muted">{i + 1}</td>
                     <td className="py-3 leading-6 text-soft">{label(s)}</td>
-                    <td className={`py-3 pl-4 text-right tabular-nums ${s === ranked[0] ? "text-lamp" : ""}`}>{fixed(mean(seedScores(s)), 4, lang)}</td>
+                    <td className={`py-3 pl-4 text-right tabular-nums ${s === ranked[0] ? "font-semibold text-ink" : ""}`}>{fixed(mean(seedScores(s)), 4, lang)}</td>
                     <td className="py-3 pl-4 text-right tabular-nums">{opened ? fixed(mean(seedScores(s, "new")), 4, lang) : <span className="text-muted">{t.hidden}</span>}</td>
-                    <td className="w-12 text-right"><button type="button" aria-label={`${t.remove} ${i + 1}`} onClick={() => setLog({ ...log, list: log.list.filter((x) => x !== s) })} className="size-11 cursor-pointer rounded-lg text-muted transition-colors hover:text-paper">×</button></td>
+                    <td className="w-12 text-right"><button type="button" aria-label={`${t.remove} ${i + 1}`} onClick={() => setLog({ ...log, list: log.list.filter((x) => x !== s) })} className="size-12 cursor-pointer rounded-lg text-muted transition-colors hover:text-ink">×</button></td>
                   </tr>
                 ))}
               </tbody>
@@ -166,8 +166,8 @@ export function ExperimentLab({ lang }: { lang: Lang }) {
           <p className="mt-4 max-w-[58ch] leading-7 text-soft">{t.luckText(chance.tries.at(-1)!, { boosting: "LightGBM", network: lang === "en" ? "the neural network" : "jaringan saraf", transformer: lang === "en" ? "the transformer" : "transformer" }[kind], fixed(chance.local.at(-1)!, 4, lang), fixed(chance.real.at(-1)!, 4, lang))}</p>
           <p className="mt-4 max-w-[58ch] leading-7">{t.luckDo}</p>
         </div>
-        <div className="min-w-0 rounded-2xl bg-panel p-5 md:p-6">
-          <LineChart lang={lang} x={chance.tries} even percent={false} range={chanceScale.range} ticks={chanceScale.ticks} xLabel={t.tries} yLabel="ROC AUC" series={[{ name: t.gainLocal, color: "#c98a2b", values: chance.local }, { name: t.gainReal, color: "#4f93d8", values: chance.real, dashed: true }]} />
+        <div className="min-w-0 rounded-2xl bg-card p-5 md:p-6">
+          <LineChart lang={lang} x={chance.tries} even percent={false} range={chanceScale.range} ticks={chanceScale.ticks} xLabel={t.tries} yLabel="ROC AUC" series={[{ name: t.gainLocal, color: "#5b1f57", values: chance.local }, { name: t.gainReal, color: "#0f9488", values: chance.real, dashed: true }]} />
         </div>
       </section>
 
@@ -177,8 +177,8 @@ export function ExperimentLab({ lang }: { lang: Lang }) {
           <p className="mt-4 max-w-[58ch] leading-7 text-soft">{t.moreText(signed(averaged.cv[4] - mean(scores), lang), signed(averaged.fresh[4] - mean(seedScores(now, "new")), lang), folds)}</p>
           <p className="mt-4 max-w-[58ch] leading-7 text-soft">{t.fullText(fixed(mean(seedScores(now, "full")), 4, lang), fixed(mean(seedScores(now, "new")), 4, lang), folds)}</p>
         </div>
-        <div className="min-w-0 rounded-2xl bg-panel p-5 md:p-6">
-          <LineChart lang={lang} x={[1, 2, 3, 4, 5]} even percent={false} range={averagedScale.range} ticks={averagedScale.ticks} xLabel={t.count} yLabel="ROC AUC" series={[{ name: t.local, color: "#c98a2b", values: averaged.cv }, { name: t.sealed, color: "#4f93d8", values: averaged.fresh, dashed: true }]} />
+        <div className="min-w-0 rounded-2xl bg-card p-5 md:p-6">
+          <LineChart lang={lang} x={[1, 2, 3, 4, 5]} even percent={false} range={averagedScale.range} ticks={averagedScale.ticks} xLabel={t.count} yLabel="ROC AUC" series={[{ name: t.local, color: "#5b1f57", values: averaged.cv }, { name: t.sealed, color: "#0f9488", values: averaged.fresh, dashed: true }]} />
         </div>
       </section>
 
@@ -190,7 +190,7 @@ export function ExperimentLab({ lang }: { lang: Lang }) {
           <p className="mt-3 text-soft">{plan.combos} × {plan.folds} × {plan.seeds} = {total} {t.runs.toLowerCase()}</p>
           <p className="mt-4 max-w-[58ch] leading-7">{t.cheap(hours(plan.combos * plan.folds + 3 * plan.folds * (plan.seeds - 1)))}</p>
         </div>
-        <div className="grid grid-cols-2 gap-x-5 gap-y-4 self-start rounded-2xl bg-panel p-5 text-sm text-soft md:p-6">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-4 self-start rounded-2xl bg-card p-5 text-sm text-soft md:p-6">
           <Slider id="plan-combos" label={t.combos} shown={String(plan.combos)} min={1} max={100} value={plan.combos} onChange={(combos) => setPlan({ ...plan, combos })} />
           <Slider id="plan-folds" label={t.folds} shown={String(plan.folds)} min={2} max={20} value={plan.folds} onChange={(folds) => setPlan({ ...plan, folds })} />
           <Slider id="plan-seeds" label={t.seedCount} shown={String(plan.seeds)} min={1} max={10} value={plan.seeds} onChange={(seeds) => setPlan({ ...plan, seeds })} />
@@ -201,7 +201,7 @@ export function ExperimentLab({ lang }: { lang: Lang }) {
       <section>
         <div className="flex flex-wrap items-end justify-between gap-2"><h2 className={h2}>{t.code}</h2><CopyCode code={script} lang={lang} /></div>
         <p className="mt-3 max-w-[62ch] leading-7 text-soft">{t.codeText[data]}</p>
-        <pre tabIndex={0} aria-label={t.code} className="mt-4 max-h-[32rem] overflow-auto rounded-2xl bg-field p-5 text-sm leading-6 text-soft md:p-6"><code translate="no">{script}</code></pre>
+        <pre tabIndex={0} aria-label={t.code} className="mt-4 max-h-[32rem] overflow-auto rounded-2xl bg-well p-5 text-sm leading-6 text-soft md:p-6"><code translate="no">{script}</code></pre>
       </section>
     </div>
   );

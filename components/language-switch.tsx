@@ -15,7 +15,7 @@ export function LanguageSwitch({ lang }: { lang: Lang }) {
           value={code}
           lang={code}
           aria-pressed={code === lang}
-          className="h-11 cursor-pointer rounded-lg px-3 text-sm text-muted transition-colors hover:text-paper aria-pressed:text-paper aria-pressed:underline aria-pressed:decoration-lamp aria-pressed:decoration-2 aria-pressed:underline-offset-8"
+          className="h-12 cursor-pointer rounded-xl px-3 text-sm font-medium text-change transition-colors hover:bg-change-tint aria-pressed:font-semibold aria-pressed:underline aria-pressed:decoration-3 aria-pressed:underline-offset-6"
         >
           {names[code]}
         </button>

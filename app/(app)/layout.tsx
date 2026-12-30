@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { signOut } from "@/app/login/actions";
 import { LanguageSwitch } from "@/components/language-switch";
-import { Menu } from "@/components/menu";
+import { BottomNav, TopNav, type NavItem } from "@/components/menu";
 import { Search, type SearchItem } from "@/components/search";
 import { lessons } from "@/content/lessons";
 import { metricGroups } from "@/content/playbook/metrics";
@@ -26,35 +26,42 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   items.push({ title: t.playbook, detail: t.playbookDetail, href: "/playbook" }, { title: t.checklist, detail: t.checklistDetail, href: "/playbook/checklist" }, { title: t.metricGuide, detail: t.metricGuideDetail, href: "/playbook/metrics" }, { title: t.notebooks, detail: t.notebooksDetail, href: "/playbook/notebooks" }, { title: t.ensembling, detail: t.ensemblingDetail, href: "/lab/ensembling" });
   items.push(...metricGroups.flatMap((g) => g.metrics.map((m) => ({ title: m.name, detail: m.asks[lang], href: `/playbook/metrics#${m.slug}` }))));
   items.push({ title: t.lab, detail: t.labDetail, href: "/lab" }, { title: t.cleaning, detail: t.cleaningDetail, href: "/lab/cleaning" }, { title: t.ownData, detail: t.ownDataDetail, href: "/practice/your-data" });
+  const nav: NavItem[] = [
+    { href: "/roadmap", label: t.roadmap, short: t.navShort.roadmap, icon: "map" },
+    { href: "/learn", label: t.lessons, short: t.lessons, icon: "lessons" },
+    { href: "/practice", label: t.practice, short: t.practice, icon: "practice" },
+    { href: "/lab", label: t.lab, short: t.navShort.lab, icon: "lab" },
+    { href: "/playbook", label: t.playbook, short: t.playbook, icon: "playbook" },
+    { href: "/winners", label: t.winners, short: t.winners, icon: "winners" },
+  ];
   const account = (
     <>
       <LanguageSwitch lang={lang} />
       <form action={signOut}>
-        <button className="h-11 cursor-pointer rounded-lg px-3 text-sm text-soft transition-colors hover:text-paper">{t.signOut}</button>
+        <button className="font-medium text-press hover:underline underline-offset-4 h-12 cursor-pointer rounded-lg px-3 text-sm">{t.signOut}</button>
       </form>
     </>
   );
   return (
-    <div className="flex min-h-dvh flex-col">
-      <a href="#content" className="sr-only z-50 rounded-lg bg-lamp px-4 py-3 text-room focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+    <div className="flex min-h-dvh flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] xl:pb-0">
+      <a href="#content" className="sr-only z-50 rounded-lg bg-press px-4 py-3 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         {t.skip}
       </a>
-      <header className="sticky top-0 z-30 border-b border-hair bg-room">
+      <header className="sticky top-0 z-30 border-b border-hair bg-page">
         <div className="mx-auto flex h-16 max-w-7xl items-center px-3 md:px-6">
-          <Link href="/" className="flex h-11 items-center rounded-lg px-2 text-xl font-semibold">
+          <Link href="/" className="flex h-12 items-center rounded-lg px-2 text-xl font-semibold">
             ml
           </Link>
-          <Menu label={t.menu} items={[["/roadmap", t.roadmap], ["/learn", t.lessons], ["/practice", t.practice], ["/lab", t.lab], ["/playbook", t.playbook], ["/winners", t.winners]].map(([href, label]) => ({ href, label }))} />
+          <TopNav label={t.menu} items={nav} />
+          <span className="flex-1 xl:hidden" />
           <Search items={items} labels={{ search: t.search, hint: t.searchHint, none: t.noResults, close: t.close }} />
-          <div className="ml-2 hidden items-center md:flex">{account}</div>
+          <div className="ml-2 hidden items-center xl:flex">{account}</div>
         </div>
       </header>
       <main id="content" className="flex-1">
         {children}
       </main>
-      <footer className="border-t border-hair px-3 py-4 md:hidden">
-        <div className="flex justify-between">{account}</div>
-      </footer>
+      <BottomNav label={t.menu} more={t.more} items={nav}>{account}</BottomNav>
     </div>
   );
 }

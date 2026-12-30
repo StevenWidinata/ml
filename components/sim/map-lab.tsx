@@ -65,7 +65,7 @@ export function MapLab({ lab, lang }: { lab: Config; lang: Lang }) {
     g.drawImage(small, 0, 0, size, size);
     for (const row of drawn.rows) {
       const x = ((row.x + 1) / 2) * size, y = ((1 - row.y) / 2) * size;
-      g.strokeStyle = row.label ? "#ffc873" : "#8dbdf0";
+      g.strokeStyle = row.label ? "#5b1f57" : "#0f9488";
       g.lineWidth = 1.8;
       g.beginPath();
       if (row.label) g.arc(x, y, 4, 0, Math.PI * 2);
@@ -83,8 +83,8 @@ export function MapLab({ lab, lang }: { lab: Config; lang: Lang }) {
         <>
           <canvas ref={canvas} role="img" aria-label={t.alt} className="aspect-square w-full rounded-lg" />
           <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-soft">
-            <span><span aria-hidden="true" className="mr-2 inline-block size-2.5 rounded-full border-2 border-lamp" />{t.classes[1]}</span>
-            <span><span aria-hidden="true" className="mr-1.5 text-[#8dbdf0]">×</span>{t.classes[0]}</span>
+            <span><span aria-hidden="true" className="mr-2 inline-block size-2.5 rounded-full border-2 border-group-a" />{t.classes[1]}</span>
+            <span><span aria-hidden="true" className="mr-1.5 text-[#0f9488]">×</span>{t.classes[0]}</span>
           </p>
         </>
       }
@@ -97,7 +97,7 @@ export function MapLab({ lab, lang }: { lab: Config; lang: Lang }) {
               <Pick key={c.key} label={c.label[lang]} value={chosen[c.key]} options={c.options.map((o) => ({ value: o.value, label: o.label[lang] }))} onChange={(v) => setChosen((p) => ({ ...p, [c.key]: v }))} />
             ))}
             <Pick label={t.shape} value={shape} options={(["moons", "rings", "blobs"] as const).map((s) => ({ value: s, label: t[s] }))} onChange={setShape} />
-            <button type="button" onClick={() => setSeed((s) => s + 1)} className="h-11 cursor-pointer self-end rounded-lg border border-hair px-3 text-paper transition-colors hover:bg-white/5">{t.shuffle}</button>
+            <button type="button" onClick={() => setSeed((s) => s + 1)} className="btn-soft self-end">{t.shuffle}</button>
           </div>
           {!scores ? (
             <p className="mt-6 min-h-40 text-sm text-muted">{t.computing}</p>

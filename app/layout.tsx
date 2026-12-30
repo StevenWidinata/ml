@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: { default: "ml", template: "%s | ml" },
   robots: { index: false, follow: false },
 };
-export const viewport: Viewport = { themeColor: "#17130f" };
+export const viewport: Viewport = { themeColor: "#fbf3e1" };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (

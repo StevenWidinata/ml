@@ -50,15 +50,15 @@ export function Submit({ slug, metric, higher, lang }: { slug: string; metric: s
               {board.list.map((e) => (
                 <tr key={e.at} className="border-t border-hair">
                   <td className="max-w-40 truncate py-3 pr-3 text-soft">{e.file}</td>
-                  <td className={`text-right ${e.public === best("public") ? "text-lamp" : ""}`}>{fixed(e.public, 4, lang)}</td>
-                  <td className={`text-right ${board.ended && e.private === best("private") ? "text-lamp" : ""}`}>{board.ended && e.private !== undefined ? fixed(e.private, 4, lang) : <span className="text-muted">{t.hidden}</span>}</td>
+                  <td className={`text-right ${e.public === best("public") ? "font-semibold text-ink" : ""}`}>{fixed(e.public, 4, lang)}</td>
+                  <td className={`text-right ${board.ended && e.private === best("private") ? "font-semibold text-ink" : ""}`}>{board.ended && e.private !== undefined ? fixed(e.private, 4, lang) : <span className="text-muted">{t.hidden}</span>}</td>
                 </tr>
               ))}
             </tbody>
           </table>
           {board.ended && <p className="mt-4 max-w-[62ch] leading-7 text-soft">{t.ended}</p>}
-          <button type="button" disabled={busy} onClick={() => (board.ended ? setBoard(EMPTY) : end())} className="mt-5 min-h-11 cursor-pointer rounded-lg bg-surface px-4 py-2 text-sm text-paper transition-colors hover:bg-[#2c241c]">{board.ended ? t.again : t.end}</button>
-          <p role="alert" className="mt-3 min-h-6 text-refuse">{problem}</p>
+          <button type="button" disabled={busy} onClick={() => (board.ended ? setBoard(EMPTY) : end())} className="btn-soft mt-5">{board.ended ? t.again : t.end}</button>
+          <p role="alert" className="mt-3 min-h-6 text-wrong">{problem}</p>
         </>
       )}
     </div>

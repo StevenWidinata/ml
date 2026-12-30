@@ -16,8 +16,8 @@ export default async function YourDataPage() {
   const lang = await getLang();
   return (
     <div className="mx-auto max-w-6xl px-5 pb-28 pt-12 md:px-8 lg:pt-20">
-      <p><Link href="/practice" className="inline-flex min-h-11 items-center text-sm text-soft underline underline-offset-4 hover:text-paper">{text[lang].practice}</Link></p>
-      <h1 className="mt-2 text-5xl font-medium leading-none md:text-6xl">{text[lang].ownData}</h1>
+      <p><Link href="/practice" className="link inline-flex min-h-12 items-center text-sm">{text[lang].practice}</Link></p>
+      <h1 className="mt-2 text-4xl font-medium leading-[1.05] md:text-6xl">{text[lang].ownData}</h1>
       <p className="mb-10 mt-6 max-w-[66ch] leading-7 text-soft">{copy[lang]}</p>
       <YourData lang={lang} />
     </div>

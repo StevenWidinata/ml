@@ -24,13 +24,13 @@ export default async function PlaybookPage() {
   const more = [["/playbook/checklist", s.checklist, s.checklistDetail], ["/playbook/metrics", s.metricGuide, s.metricGuideDetail], ["/playbook/notebooks", s.notebooks, s.notebooksDetail], ["/lab/ensembling", s.ensembling, s.ensemblingDetail]];
   return (
     <div className="mx-auto max-w-6xl px-5 pb-28 pt-12 md:px-8 lg:pt-20">
-      <h1 className="max-w-[16ch] text-5xl font-medium leading-none md:text-6xl">{t.title}</h1>
+      <h1 className="max-w-[16ch] text-4xl font-medium leading-[1.05] md:text-6xl">{t.title}</h1>
       <p className="mb-14 mt-6 max-w-[62ch] leading-7 text-soft">{t.intro}</p>
       <Picker lang={lang} evidence={evidence} names={names} cases={Object.fromEntries(cases.map((c) => [c.slug, c.name[lang]]))} />
       <h2 className="mb-6 mt-20 text-3xl font-medium md:mt-28">{t.more}</h2>
-      <ul>{more.map(([href, name, about]) => (
-        <li key={href} className="group relative grid gap-2 border-t border-hair py-7 md:grid-cols-[18rem_minmax(0,1fr)] md:gap-8">
-          <h3 className="text-xl font-medium leading-7"><Link href={href} className="text-lamp decoration-1 underline-offset-4 after:absolute after:inset-0 group-hover:underline">{name}</Link></h3>
+      <ul className="space-y-4">{more.map(([href, name, about]) => (
+        <li key={href} className="tile grid gap-2 md:grid-cols-[18rem_minmax(0,1fr)] md:gap-8">
+          <h3 className="text-xl font-medium leading-7"><Link href={href}>{name}</Link></h3>
           <p className="max-w-[62ch] leading-7 text-soft">{about}</p>
         </li>
       ))}</ul>

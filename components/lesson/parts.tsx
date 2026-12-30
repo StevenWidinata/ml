@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Icon } from "@/components/ui/icons";
 import type { Lesson } from "@/content/lessons/types";
 import { text, type Lang } from "@/lib/i18n";
 import { lessonId, setDone, useProgress } from "@/lib/progress";
@@ -13,7 +14,7 @@ export function CopyCode({ code, lang }: { code: string; lang: Lang }) {
     setTimeout(() => setCopied(false), 2000);
   }
   return (
-    <button type="button" onClick={copy} aria-live="polite" className="h-11 cursor-pointer rounded-lg px-3 text-sm text-soft transition-colors hover:text-paper">
+    <button type="button" onClick={copy} aria-live="polite" className="font-medium text-press hover:underline underline-offset-4 h-12 cursor-pointer rounded-lg px-3 text-sm">
       {copied ? text[lang].copied : text[lang].copy}
     </button>
   );
@@ -30,18 +31,23 @@ export function Quiz({ quiz, lang }: { quiz: Lesson["quiz"]; lang: Lang }) {
           <li key={i}>
             <fieldset>
               <legend className="max-w-[62ch] text-lg font-medium leading-7">{item.question[lang]}</legend>
-              <div className="mt-3">
-                {item.options.map((option, j) => (
-                  <label key={j} className="flex min-h-11 cursor-pointer items-center gap-3 leading-6 text-soft has-checked:text-paper">
-                    <input type="radio" name={`quiz-${i}`} checked={chosen === j} onChange={() => setAnswers({ ...answers, [i]: j })} className="size-5 shrink-0 cursor-pointer accent-lamp" />
-                    {option[lang]}
-                  </label>
-                ))}
+              <div className="mt-4 grid max-w-[62ch] gap-3">
+                {item.options.map((option, j) => {
+                  const right = chosen === j && j === item.answer, wrong = chosen === j && j !== item.answer;
+                  return (
+                    <label key={j} className={`relative flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border-2 px-4 py-3 font-medium leading-6 transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink ${right ? "border-done bg-done-tint" : wrong ? "border-wrong bg-wrong-tint" : "border-press bg-card text-press hover:bg-press-tint"}`}>
+                      <input type="radio" name={`quiz-${i}`} checked={chosen === j} onChange={() => setAnswers({ ...answers, [i]: j })} className="absolute inset-0 size-full cursor-pointer opacity-0" />
+                      <span className="flex-1">{option[lang]}</span>
+                      {right && <Icon name="check" className="size-6 text-done" />}
+                      {wrong && <Icon name="cross" className="size-6 text-wrong" />}
+                    </label>
+                  );
+                })}
               </div>
               <p aria-live="polite" className="mt-2 min-h-7 max-w-[62ch] leading-7 text-soft">
                 {chosen !== undefined && (
                   <>
-                    <span className={chosen === item.answer ? "text-lamp" : "text-refuse"}>{chosen === item.answer ? t.right : t.wrong}</span>
+                    <span className={`font-semibold ${chosen === item.answer ? "text-done" : "text-wrong"}`}>{chosen === item.answer ? t.right : t.wrong}</span>
                     {chosen === item.answer && ` ${item.why[lang]}`}
                   </>
                 )}
@@ -58,7 +64,8 @@ export function MarkDone({ slug, lang }: { slug: string; lang: Lang }) {
   const t = text[lang];
   const done = useProgress().has(lessonId(slug));
   return (
-    <button type="button" aria-pressed={done} onClick={() => setDone(lessonId(slug), !done)} className="h-12 cursor-pointer rounded-lg bg-lamp px-5 font-medium text-room transition-colors hover:bg-[#ffd48f] aria-pressed:bg-surface aria-pressed:text-lamp">
+    <button type="button" aria-pressed={done} onClick={() => setDone(lessonId(slug), !done)} className={done ? "btn border-done bg-done-tint text-done shadow-none hover:bg-done-tint" : "btn"}>
+      {done && <Icon name="check" />}
       {done ? t.markedDone : t.markDone}
     </button>
   );

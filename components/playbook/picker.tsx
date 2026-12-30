@@ -16,7 +16,7 @@ const copy = {
 export function Picker({ lang, evidence, names, cases }: { lang: Lang; evidence: Record<Plan["kind"], Evidence>; names: Record<string, string>; cases: Record<string, string> }) {
   const t = copy[lang], [a, setA] = useState<Answers>({ data: "table", goal: "yesno", rows: "small", gpu: false, hidden: "same" });
   const plan = choose(a), e = evidence[plan.kind], goals = goalsFor[a.data], options = <K extends string>(set: Record<K, Localized>, keys = Object.keys(set) as K[]) => keys.map((value) => ({ value, label: set[value][lang] }));
-  const link = "text-lamp underline decoration-1 underline-offset-4 hover:decoration-2";
+  const link = "link";
   return (
     <div className="grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,5fr)] lg:gap-20">
       <div className="space-y-5 self-start text-soft lg:sticky lg:top-28">
@@ -40,13 +40,13 @@ export function Picker({ lang, evidence, names, cases }: { lang: Lang; evidence:
             {plan.notebook && <span>{t.notebook}: <Link href={`/playbook/notebooks#${plan.notebook}`} className={link}>{names[`notebook:${plan.notebook}`]}</Link></span>}
           </p>
         </div>
-        <div className="mt-8 rounded-2xl bg-panel p-6 md:p-8">
+        <div className="mt-8 rounded-2xl bg-card p-6 md:p-8">
           <p className="max-w-[62ch] text-sm leading-6 text-muted">{t.evidence(e.posts, e.since, plan.kind === "other")}</p>
           <ul className="mt-5 grid gap-x-10 gap-y-3 sm:grid-cols-2">{e.tools.map((x) => (
-            <li key={x.name}><div className="flex justify-between gap-4"><span>{x.name}</span><span className="whitespace-nowrap tabular-nums text-muted">{t.of(x.count, e.posts)}</span></div><div aria-hidden="true" className="mt-1.5 h-1.5 bg-field"><div className="h-full bg-brass" style={{ width: `${(x.count / e.posts) * 100}%` }} /></div></li>
+            <li key={x.name}><div className="flex justify-between gap-4"><span>{x.name}</span><span className="whitespace-nowrap tabular-nums text-muted">{t.of(x.count, e.posts)}</span></div><div aria-hidden="true" className="mt-1.5 h-2 rounded-full bg-tint"><div className="h-full rounded-full bg-group-a" style={{ width: `${(x.count / e.posts) * 100}%` }} /></div></li>
           ))}</ul>
           {e.examples.length > 0 && <h3 className="mt-8 font-medium">{t.similar}</h3>}
-          <ul className="mt-3 space-y-4 leading-7">{e.examples.map((x) => <li key={x.url}><p className="text-soft">{x.note[lang]}</p><a href={x.url} target="_blank" rel="noreferrer" className="text-sm text-muted underline underline-offset-4 hover:text-paper">{x.title}, {x.year}</a></li>)}</ul>
+          <ul className="mt-3 space-y-4 leading-7">{e.examples.map((x) => <li key={x.url}><p className="text-soft">{x.note[lang]}</p><a href={x.url} target="_blank" rel="noreferrer" className="link text-sm">{x.title}, {x.year}</a></li>)}</ul>
         </div>
       </div>
     </div>

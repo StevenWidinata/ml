@@ -81,19 +81,19 @@ function Report({ data, lang }: { data: Data; lang: Lang }) {
   const report = useMemo(() => review(data.train.cols, goal, data.train.table, data.test), [data, goal]);
   const profile = useMemo(() => profileOf(data, goal, report.ids), [data, goal, report]);
   const split = splitText(report.split, lang), code = script(data.train.name, data.train.table, data.train.cols, goal, report), filled = goal.type === "none" ? Infinity : goal.type === "number" ? goal.y.filter((v) => v !== null).length : goal.classes.reduce((s, c) => s + c[1], 0);
-  const link = "underline underline-offset-4 hover:text-paper", ok = filled >= 10 && (goal.type === "none" || goal.type === "number" || goal.classes.length > 1) && profile.columns.length > 0;
+  const link = "link", ok = filled >= 10 && (goal.type === "none" || goal.type === "number" || goal.classes.length > 1) && profile.columns.length > 0;
   return (
     <div className="mt-10">
       <p className="flex flex-wrap gap-x-6 text-sm tabular-nums text-muted">{[data.train, data.test].filter((f) => f !== undefined).map((f) => <span key={f === data.test ? "test" : "train"} className="flex max-w-full gap-2"><span className="min-w-0 max-w-72 truncate text-soft">{f.name}</span><span className="shrink-0">{t.rows(f.table.rows.length, f.cols.length)}</span></span>)}{data.train.cut && <span className="w-full">{t.cut}</span>}</p>
       <div className="mt-5 max-w-sm text-soft"><Pick label={t.target} value={target} options={[{ value: "", label: t.none }, ...data.train.cols.map((c) => ({ value: c.name, label: c.name }))]} onChange={setTarget} /></div>
       {!ok ? <p className="mt-8 text-lg text-soft">{t.small}</p> : <>
-        <section aria-live="polite" className="mt-10 grid gap-8 rounded-2xl bg-panel p-6 md:p-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-14">
+        <section aria-live="polite" className="mt-10 grid gap-8 rounded-2xl bg-card p-6 md:p-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-14">
           <div><h2 className="text-sm text-muted">{t.split}</h2><p className="mt-2 text-3xl font-medium leading-tight [overflow-wrap:anywhere] md:text-4xl">{split.title}</p><p className="mt-4 max-w-[58ch] leading-7 text-soft">{split.text} <Link href={`/learn/${split.lesson}`} className={link}>{t.why}</Link></p></div>
-          <div><h2 className="text-sm text-muted">{t.models}</h2><ul className="mt-2 space-y-4">{report.models.map((m) => <li key={m} className="leading-7"><Link href={`/learn/${starters[m].slug}`} className="font-medium text-lamp underline-offset-4 hover:underline">{starters[m].name}</Link><span className="block text-sm leading-6 text-soft">{starters[m][lang]}</span></li>)}</ul></div>
+          <div><h2 className="text-sm text-muted">{t.models}</h2><ul className="mt-2 space-y-4">{report.models.map((m) => <li key={m} className="leading-7"><Link href={`/learn/${starters[m].slug}`} className="link">{starters[m].name}</Link><span className="block text-sm leading-6 text-soft">{starters[m][lang]}</span></li>)}</ul></div>
         </section>
         <section className="mt-14"><h2 className="text-3xl font-medium">{t.check}</h2>{report.warnings.length ? <ul className="mt-5">{report.warnings.map((w, i) => <li key={i} className="border-t border-hair py-4 leading-7 [overflow-wrap:anywhere]">{warningText(w, lang)}</li>)}</ul> : <p className="mt-4 text-soft">{t.clear}</p>}</section>
         <section className="mt-16"><h2 className="mb-8 text-3xl font-medium">{t.explore}</h2>{data.train.cols.length > COLUMNS + 1 && <p className="mb-6 text-sm text-muted">{t.wide}</p>}<Explorer key={target} profile={profile} notes={{}} lang={lang} split={data.test !== undefined} /></section>
-        {code && <section className="mt-16"><div className="flex flex-wrap items-end justify-between gap-2"><h2 className="text-3xl font-medium">{t.code}</h2><CopyCode code={code} lang={lang} /></div><p className="mt-3 max-w-[62ch] leading-7 text-soft">{t.codeNote}</p><pre tabIndex={0} className="mt-4 max-h-[32rem] overflow-auto rounded-2xl bg-panel p-5 text-sm leading-6 text-soft"><code>{code}</code></pre></section>}
+        {code && <section className="mt-16"><div className="flex flex-wrap items-end justify-between gap-2"><h2 className="text-3xl font-medium">{t.code}</h2><CopyCode code={code} lang={lang} /></div><p className="mt-3 max-w-[62ch] leading-7 text-soft">{t.codeNote}</p><pre tabIndex={0} className="mt-4 max-h-[32rem] overflow-auto rounded-2xl bg-card p-5 text-sm leading-6 text-soft"><code>{code}</code></pre></section>}
       </>}
     </div>
   );
@@ -125,17 +125,17 @@ export function YourData({ lang }: { lang: Lang }) {
     const [train, test] = await Promise.all(["train.csv", "test.csv"].map(async (f) => { const r = await fetch(`/api/practice/tremor/files/${f}`); if (!r.ok) throw new Error(f); return load(f, 0, () => r.text()); }));
     return train && test ? { train, test } : null;
   });
-  const input = "mt-2 block w-full cursor-pointer text-sm text-soft file:mr-3 file:h-11 file:cursor-pointer file:rounded-lg file:border-0 file:bg-surface file:px-4 file:font-medium file:text-lamp disabled:cursor-not-allowed disabled:opacity-50";
+  const input = "mt-2 block w-full cursor-pointer text-sm text-soft file:mr-3 file:h-12 file:cursor-pointer file:rounded-xl file:border-0 file:bg-press file:px-4 file:font-semibold file:text-white disabled:cursor-not-allowed disabled:opacity-50";
   return (
     <>
       <div className="grid gap-6 border-y border-hair py-7 md:grid-cols-2 md:gap-10">
         <label className="font-medium">{t.train}<input type="file" accept=".csv,.tsv,.txt,text/csv" onChange={choose("train")} disabled={busy} className={input} /></label>
         <div><label className={data ? "font-medium" : "font-medium text-muted"}>{t.test}<input key={data?.opened ?? 0} type="file" accept=".csv,.tsv,.txt,text/csv" onChange={choose("test")} disabled={!data || busy} aria-describedby="test-note" className={input} /></label><p id="test-note" className="mt-2 text-sm text-muted">{t.testNote}</p></div>
       </div>
-      <div className="mt-4 flex min-h-11 flex-wrap items-center gap-4">
-        {!data && <button type="button" onClick={example} disabled={busy} className="h-11 cursor-pointer rounded-lg border border-hair px-4 text-sm text-paper transition-colors hover:bg-white/5 disabled:opacity-50">{t.example}</button>}
+      <div className="mt-4 flex min-h-12 flex-wrap items-center gap-4">
+        {!data && <button type="button" onClick={example} disabled={busy} className="btn-soft">{t.example}</button>}
         <p role="status" className="text-sm text-soft">{busy && t.reading}</p>
-        {problem && <p role="alert" className="text-refuse">{t.problems[problem]}</p>}
+        {problem && <p role="alert" className="text-wrong">{t.problems[problem]}</p>}
       </div>
       {data && <Report key={data.id} data={data.value} lang={lang} />}
     </>

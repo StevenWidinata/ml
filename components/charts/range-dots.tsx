@@ -16,15 +16,15 @@ export function RangeDots({ lang, groups, range, ticks, format, axis }: Props) {
           <p className="mb-1 text-muted">{group.title}</p>
           {group.rows.map((r) => (
             <div key={r.label} className={`${row} h-9`} title={`${r.label}: ${show(r.mean)} (${show(r.min)} – ${show(r.max)})`}>
-              <span className={r.strong ? "font-medium text-paper" : "text-soft"}>{r.label}</span>
+              <span className={r.strong ? "font-medium text-ink" : "text-soft"}>{r.label}</span>
               <span className="relative h-full" aria-hidden="true">
                 {ticks.map((tick) => (
                   <span key={tick} className="absolute inset-y-0 w-px bg-hair" style={{ left: at(tick) }} />
                 ))}
-                <span className={`absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full ${r.strong ? "bg-one/50" : "bg-white/20"}`} style={{ left: at(r.min), right: `calc(100% - ${at(r.max)})` }} />
-                <span className={`absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-panel ${r.strong ? "bg-lamp" : "bg-soft"}`} style={{ left: at(r.mean) }} />
+                <span className={`absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full ${r.strong ? "bg-group-a/50" : "bg-ink/20"}`} style={{ left: at(r.min), right: `calc(100% - ${at(r.max)})` }} />
+                <span className={`absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-card ${r.strong ? "bg-group-a" : "bg-soft"}`} style={{ left: at(r.mean) }} />
               </span>
-              <span className="text-right tabular-nums text-paper">{show(r.mean)}</span>
+              <span className="text-right tabular-nums text-ink">{show(r.mean)}</span>
             </div>
           ))}
         </div>

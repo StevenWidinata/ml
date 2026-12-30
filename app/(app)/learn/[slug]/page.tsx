@@ -41,7 +41,7 @@ export default async function LessonPage({ params }: Props) {
   const used = (usage.methods as Record<string, { all: number; tabular: number }>)[usageKey[lesson.slug] ?? lesson.slug];
   const h2 = "text-3xl font-medium";
   const source = (key: string) => (
-    <a href={lesson.sources[key].url} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-paper">
+    <a href={lesson.sources[key].url} target="_blank" rel="noreferrer" className="link">
       {lesson.sources[key].title}
     </a>
   );
@@ -49,13 +49,13 @@ export default async function LessonPage({ params }: Props) {
     <article className="mx-auto max-w-6xl space-y-20 px-5 pb-28 pt-10 md:space-y-28 md:px-8 lg:pt-16">
       <header className="grid gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16">
         <div>
-          <p className="text-lg text-lamp">{lesson.name}</p>
+          <p className="text-lg font-semibold text-soft">{lesson.name}</p>
           <h1 className="mt-3 text-4xl font-medium leading-[1.08] md:text-6xl">{lesson.headline[lang]}</h1>
           {lesson.idea.map((p) => (
             <p key={p.en} className="mt-6 max-w-[62ch] text-lg leading-8 text-soft">{p[lang]}</p>
           ))}
         </div>
-        <aside className="self-start rounded-2xl bg-panel p-6">
+        <aside className="self-start rounded-2xl bg-card p-6">
           <h2 className="text-sm text-muted">{t.inCompetitions}</h2>
           <p className="mt-1 text-xl font-medium">{lesson.verdict.roles.map((r) => t.roles[r]).join(", ")}</p>
           <p className="mt-3 leading-7 text-soft">{lesson.verdict.text[lang]}</p>
@@ -82,7 +82,7 @@ export default async function LessonPage({ params }: Props) {
         {([["useWhen", lesson.useWhen], ["avoidWhen", lesson.avoidWhen]] as const).map(([key, list]) => (
           <div key={key}>
             <h2 className={h2}>{t[key]}</h2>
-            <ul className="mt-5 list-disc space-y-3 pl-5 leading-7 text-soft marker:text-brass">
+            <ul className="mt-5 list-disc space-y-3 pl-5 leading-7 text-soft marker:text-muted">
               {list.map((item) => <li key={item.en}>{item[lang]}</li>)}
             </ul>
           </div>
@@ -101,7 +101,7 @@ export default async function LessonPage({ params }: Props) {
             {lesson.settings.map((s) => (
               <tr key={s.name} className="border-t border-hair align-top max-md:block max-md:py-4">
                 <th scope="row" className="py-3 pr-6 font-medium max-md:block max-md:py-0"><code className="font-mono text-[0.95em]">{s.name}</code></th>
-                <td className="py-3 pr-6 text-lamp max-md:block max-md:py-0"><code className="font-mono text-[0.95em] md:whitespace-nowrap">{s.start}</code></td>
+                <td className="py-3 pr-6 font-semibold text-ink max-md:block max-md:py-0"><code className="font-mono text-[0.95em] md:whitespace-nowrap">{s.start}</code></td>
                 <td className="max-w-[56ch] py-3 text-soft max-md:block max-md:py-0">{s.effect[lang]}</td>
               </tr>
             ))}
@@ -126,8 +126,8 @@ export default async function LessonPage({ params }: Props) {
           <h2 className={h2}>{lesson.code.title[lang]}</h2>
           <CopyCode code={lesson.code.text} lang={lang} />
         </div>
-        <pre tabIndex={0} aria-label={t.code} className="mt-4 overflow-x-auto rounded-2xl bg-field p-5 text-sm leading-6 text-soft md:p-6"><code translate="no">{lesson.code.text}</code></pre>
-        <p className="mt-4 max-w-[70ch] leading-7 text-soft">{lesson.code.untested && <span className="text-paper">{t.untested} </span>}{lesson.code.result[lang]}</p>
+        <pre tabIndex={0} aria-label={t.code} className="mt-4 overflow-x-auto rounded-2xl bg-well p-5 text-sm leading-6 text-soft md:p-6"><code translate="no">{lesson.code.text}</code></pre>
+        <p className="mt-4 max-w-[70ch] leading-7 text-soft">{lesson.code.untested && <span className="text-ink">{t.untested} </span>}{lesson.code.result[lang]}</p>
       </section>
 
       <section>
@@ -135,7 +135,7 @@ export default async function LessonPage({ params }: Props) {
         <Quiz quiz={lesson.quiz} lang={lang} />
         <div className="mt-10 flex flex-wrap items-center gap-4">
           <MarkDone slug={lesson.slug} lang={lang} />
-          <Link href="/roadmap" className="flex h-12 items-center rounded-lg px-3 text-soft hover:text-paper">{t.roadmap}</Link>
+          <Link href="/roadmap" className="flex h-12 items-center rounded-lg px-3 text-soft hover:text-ink">{t.roadmap}</Link>
         </div>
       </section>
 

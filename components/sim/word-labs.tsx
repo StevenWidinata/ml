@@ -36,9 +36,9 @@ export function WordsLab({ lab, lang }: { lab: TextLab; lang: Lang }) {
   return (
     <LabFrame lang={lang} intro={t.intro} tries={lab.tries}
       picture={<div className="text-sm text-soft">
-        <label className="block">{t.yours}<textarea value={review} maxLength={300} rows={3} onChange={(e) => setReview(e.target.value)} className="mt-1 w-full rounded-lg border border-hair bg-field p-3 text-base leading-6 text-paper" /></label>
+        <label className="block">{t.yours}<textarea value={review} maxLength={300} rows={3} onChange={(e) => setReview(e.target.value)} className="control mt-1 w-full p-3 text-base leading-6" /></label>
         <div className="mt-4 grid"><Pick label={t.by} value={by} options={[{ value: "words", label: t.words }, { value: "characters", label: t.characters }]} onChange={setBy} /></div>
-        <p className="mt-6 font-medium text-paper">{t.alike}</p>
+        <p className="mt-6 font-medium text-ink">{t.alike}</p>
         <Bars rows={OTHERS.map((name, i) => { const v = cosine(table[0], table[i + 1]); return { name: String(i + 1), value: v, shown: fixed(v, 2, lang) }; })} />
         <ol className="mt-3 list-decimal space-y-1 pl-5 leading-6 text-muted">{OTHERS.map((o) => <li key={o}>{o}</li>)}</ol>
       </div>}
@@ -58,7 +58,7 @@ export function MaskLab({ lab, lang }: { lab: TextLab; lang: Lang }) {
         <div className="grid"><Pick label={t.sentence} value={text} options={guesses.texts.map((s, i) => ({ value: i, label: s.words.join(" ") }))} onChange={(v) => { setText(v); setAt(3); }} /></div>
         <p className="mb-2 mt-6">{t.hide}</p>
         <div className="flex flex-wrap gap-1.5">
-          {words.map((w, i) => <button key={i} type="button" aria-pressed={at === i} onClick={() => setAt(i)} className={`h-11 min-w-11 cursor-pointer rounded-lg px-3 text-base transition-colors ${at === i ? "bg-lamp text-room" : "bg-field text-paper hover:bg-surface"}`}>{w}</button>)}
+          {words.map((w, i) => <button key={i} type="button" aria-pressed={at === i} onClick={() => setAt(i)} className={"option min-w-12 px-3"}>{w}</button>)}
         </div>
       </div>}
       controls={<div aria-live="polite">

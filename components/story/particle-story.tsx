@@ -22,14 +22,14 @@ const vertex = /* glsl */ `
     float a = part(0.0), b = part(1.0), c = part(2.0), d = part(3.0), e = part(4.0);
     vec3 p = mix(mix(mix(mix(mix(position, p1, a), p2, b), p3, c), p4, d), p5, e);
 
-    vec3 pale = vec3(0.80, 0.74, 0.64), amber = vec3(1.0, 0.74, 0.38), blue = vec3(0.42, 0.66, 0.95), red = vec3(1.0, 0.45, 0.32);
-    vec3 kind = mix(blue, amber, trait.x);
+    vec3 pale = vec3(0.47, 0.45, 0.52), plum = vec3(0.36, 0.12, 0.34), teal = vec3(0.06, 0.58, 0.53), red = vec3(0.75, 0.14, 0.21);
+    vec3 kind = mix(teal, plum, trait.x);
     float held = step(0.5, trait.w) * step(trait.w, 1.5);
     float first = step(1.5, trait.w);
     vColor = mix(pale, red, trait.y);
-    vColor = mix(vColor, mix(pale * 0.62, amber, held), b);
+    vColor = mix(vColor, mix(vec3(0.66, 0.64, 0.70), plum, held), b);
     vColor = mix(vColor, kind, c);
-    vColor = mix(vColor, mix(pale * 0.7, amber, first), e);
+    vColor = mix(vColor, mix(vec3(0.62, 0.60, 0.66), plum, first), e);
     vAlpha = mix(0.8, 0.8 * (1.0 - trait.y), a);
     vAlpha = mix(vAlpha, 0.85, b);
 
@@ -101,14 +101,14 @@ export function ParticleStory({ slides, actions }: { slides: Slide[]; actions: {
         const wide = w >= 1024;
         camera.position.z = wide ? 8.6 : 7.6 + 4.6 / Math.max(0.45, camera.aspect);
         // Move the picture beside the text on wide screens and above it on narrow ones.
-        camera.setViewOffset(w, h, wide ? -w * 0.21 : 0, wide ? 0 : h * 0.27, w, h);
+        camera.setViewOffset(w, h, wide ? -w * 0.21 : 0, wide ? 0 : h * 0.33, w, h);
         camera.updateProjectionMatrix();
         material.uniforms.uSize.value = h * ratio * (small ? 0.042 : 0.036);
         wake();
       }
       function target() {
         const rect = trackBox.getBoundingClientRect();
-        const raw = Math.max(0, Math.min(STAGES - 1, ((64 - rect.top) / (rect.height - innerHeight + 64)) * (STAGES - 1)));
+        const raw = Math.max(0, Math.min(STAGES - 1, ((64 - rect.top) / (rect.height - box.clientHeight)) * (STAGES - 1)));
         if (calm.matches) return Math.round(raw);
         // Rest on each shape while its text is on screen.
         const base = Math.floor(raw);
@@ -173,19 +173,19 @@ export function ParticleStory({ slides, actions }: { slides: Slide[]; actions: {
 
   return (
     <div ref={track} className="relative">
-      <div ref={holder} aria-hidden="true" className="pointer-events-none sticky top-16 h-[calc(100dvh-4rem)] w-full [&>canvas]:size-full" />
-      <div className="relative -mt-[calc(100dvh-4rem)]">
+      <div ref={holder} aria-hidden="true" className="pointer-events-none sticky top-16 h-[calc(100dvh-8rem)] w-full xl:h-[calc(100dvh-4rem)] [&>canvas]:size-full" />
+      <div className="relative -mt-[calc(100dvh-8rem)] xl:-mt-[calc(100dvh-4rem)]">
         {slides.map((slide, i) => {
           const Heading = i ? "h2" : "h1";
           return (
-            <section key={slide.title} className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-7xl items-end px-5 pb-10 md:px-8 lg:items-center lg:pb-0">
+            <section key={slide.title} className="mx-auto flex min-h-[calc(100dvh-8rem)] max-w-7xl xl:min-h-[calc(100dvh-4rem)] items-end px-5 pb-10 md:px-8 lg:items-center lg:pb-0">
               <div className="lg:w-[40%]">
-                <Heading className={i ? "text-4xl font-medium leading-[1.05] md:text-5xl" : "text-4xl font-medium leading-[1.05] md:text-6xl"}>{slide.title}</Heading>
+                <Heading className={i ? "text-3xl font-medium leading-[1.05] md:text-5xl" : "text-3xl font-medium leading-[1.05] md:text-6xl"}>{slide.title}</Heading>
                 <p className="mt-4 max-w-[46ch] leading-7 md:mt-5 md:text-lg md:leading-8 text-soft">{slide.body}</p>
                 {(i === 0 || i === slides.length - 1) && (
                   <div className="mt-7 flex flex-wrap gap-3">
                     {actions.map((action, j) => (
-                      <Link key={action.href} href={action.href} className={`flex h-12 items-center rounded-lg px-5 font-medium transition-colors ${j ? "text-soft hover:text-paper" : "bg-lamp text-room hover:bg-[#ffd48f]"}`}>
+                      <Link key={action.href} href={action.href} className={j ? "btn-soft" : "btn"}>
                         {action.label}
                       </Link>
                     ))}

@@ -50,7 +50,7 @@ function Clips({ clips, lang }: { clips: Clip[]; lang: Lang }) {
       {clips.map((c, i) => (
         <li key={i}>
           <Grey digits={c.picture} width={c.size[0]} height={c.size[1]} label={c.label} className="aspect-square" />
-          <div className="mt-1 flex items-center justify-between text-sm"><span className="text-soft">{c.label}</span><button type="button" onClick={() => play(i)} aria-label={`${playing === i ? t.stop : t.play} ${c.label} ${Math.floor(i % 2) + 1}`} className="h-11 cursor-pointer rounded-lg px-2 font-medium text-lamp transition-colors hover:text-paper">{playing === i ? t.stop : t.play}</button></div>
+          <div className="mt-1 flex items-center justify-between text-sm"><span className="text-soft">{c.label}</span><button type="button" onClick={() => play(i)} aria-label={`${playing === i ? t.stop : t.play} ${c.label} ${Math.floor(i % 2) + 1}`} className="h-12 cursor-pointer rounded-lg px-2 font-medium text-press hover:underline">{playing === i ? t.stop : t.play}</button></div>
         </li>
       ))}
     </ul>
@@ -71,7 +71,7 @@ export function Gallery({ data, lang }: { data: Media; lang: Lang }) {
       )}
       {clips && <><p className="text-soft">{t.clips}</p><Clips clips={clips} lang={lang} /></>}
       {graph && (
-        <figure className="rounded-2xl bg-panel p-5 md:p-6">
+        <figure className="rounded-2xl bg-card p-5 md:p-6">
           <figcaption className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-soft"><span className="mr-auto text-base">{t.graph}</span>{graph.names.map((n, k) => <span key={n} className="flex items-center gap-2"><svg width="12" height="12" viewBox="-6 -6 12 12" aria-hidden="true"><Mark k={k} /></svg>{n}</span>)}</figcaption>
           <svg viewBox="-12 -12 1024 624" className="mt-4 w-full" role="img" aria-label={t.alt}>
             {graph.links.map(([a, b], i) => <line key={i} x1={graph.nodes[a][0] * 1000} y1={graph.nodes[a][1] * 600} x2={graph.nodes[b][0] * 1000} y2={graph.nodes[b][1] * 600} stroke="var(--color-muted)" strokeOpacity="0.45" />)}

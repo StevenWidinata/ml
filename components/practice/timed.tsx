@@ -61,7 +61,7 @@ export function Timed({ slug, metric, higher, rivals, lang }: { slug: string; me
   const [format, setFormat] = useState(0), [asking, setAsking] = useState(false), [busy, setBusy] = useState(false), [problem, setProblem] = useState("");
   const now = useNow(!!run && !run.end), left = run && now !== null ? Math.max(0, run.start + run.hours * 3_600_000 - now) : null;
   const better = (a: number, b: number) => (higher ? a > b : a < b), change = (next: (r: Run) => Partial<Run>) => setSaved((s) => (s.run ? { ...s, run: { ...s.run, ...next(s.run) } } : s));
-  const button = "min-h-11 cursor-pointer rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50", quiet = `${button} bg-surface text-paper hover:bg-[#2c241c]`, strong = `${button} bg-lamp text-room hover:bg-[#ffd48f]`;
+  const quiet = "btn-soft", strong = "btn";
 
   if (!run) {
     return (
@@ -70,16 +70,16 @@ export function Timed({ slug, metric, higher, rivals, lang }: { slug: string; me
           <legend className="text-3xl font-medium">{t.choose}</legend>
           <div className="mt-6 max-w-2xl">
             {FORMATS.map((f, i) => (
-              <label key={f.hours} className="flex cursor-pointer items-start gap-4 border-t border-hair py-4 has-focus-visible:outline-2 has-focus-visible:outline-lamp">
-                <input type="radio" name="format" checked={format === i} onChange={() => setFormat(i)} className="mt-1 size-5 shrink-0 cursor-pointer accent-lamp outline-none" />
+              <label key={f.hours} className="flex cursor-pointer items-start gap-4 border-t border-hair py-4 has-focus-visible:outline-2 has-focus-visible:outline-ink">
+                <input type="radio" name="format" checked={format === i} onChange={() => setFormat(i)} className="mt-1 size-5 shrink-0 cursor-pointer accent-change outline-none" />
                 <span className="leading-7"><span className="font-medium">{t.format(f.hours)}</span> <span className="text-muted">{t.sends(f.limit)}</span><span className="block text-soft">{t.about[i]}</span></span>
               </label>
             ))}
           </div>
         </fieldset>
-        <ul className="mt-6 max-w-[62ch] list-disc space-y-2 pl-5 leading-7 text-soft marker:text-brass">{t.rules.map((r) => <li key={r}>{r}</li>)}</ul>
+        <ul className="mt-6 max-w-[62ch] list-disc space-y-2 pl-5 leading-7 text-soft marker:text-muted">{t.rules.map((r) => <li key={r}>{r}</li>)}</ul>
         <button type="button" onClick={() => setSaved({ ...saved, run: { start: Date.now(), ...FORMATS[format], list: [], picks: [], end: null } })} className={`${strong} mt-8 h-12 px-6 text-base`}>{t.start}</button>
-        {saved.past.length > 0 && <div className="mt-14"><h2 className="font-medium">{t.past}</h2><ul className="mt-3 text-soft">{saved.past.map((p) => <li key={p.at} className="flex max-w-sm justify-between border-t border-hair py-3 tabular-nums"><span>{new Intl.DateTimeFormat(lang, { dateStyle: "medium" }).format(p.at)}, {t.format(p.hours).toLowerCase()}</span><span className="text-paper">{t.pastRow(p.place, p.of)}</span></li>)}</ul></div>}
+        {saved.past.length > 0 && <div className="mt-14"><h2 className="font-medium">{t.past}</h2><ul className="mt-3 text-soft">{saved.past.map((p) => <li key={p.at} className="flex max-w-sm justify-between border-t border-hair py-3 tabular-nums"><span>{new Intl.DateTimeFormat(lang, { dateStyle: "medium" }).format(p.at)}, {t.format(p.hours).toLowerCase()}</span><span className="text-ink">{t.pastRow(p.place, p.of)}</span></li>)}</ul></div>}
       </section>
     );
   }
@@ -124,7 +124,7 @@ export function Timed({ slug, metric, higher, rivals, lang }: { slug: string; me
               {over || asking ? <button type="button" disabled={busy} onClick={finish} className={strong}>{over ? t.open : t.sure}</button> : <button type="button" onClick={() => setAsking(true)} className={quiet}>{t.finish}</button>}
               {asking && !over && <button type="button" onClick={() => setAsking(false)} className={quiet}>{t.back}</button>}
             </div>
-            <p role="alert" className="mt-3 min-h-6 text-refuse">{problem}</p>
+            <p role="alert" className="mt-3 min-h-6 text-wrong">{problem}</p>
           </div>
           <Upload slug={slug} lang={lang} disabled={over || list.length >= run.limit} onScored={(e) => change((r) => ({ list: [...r.list, e] }))} />
         </section>
@@ -141,7 +141,7 @@ export function Timed({ slug, metric, higher, rivals, lang }: { slug: string; me
                   <tbody>{list.map((e) => (
                     <tr key={e.at} className="border-t border-hair">
                       <td className="truncate pr-3 text-soft">{e.file}</td><td className="text-right tabular-nums">{fixed(e.public, 4, lang)}</td>
-                      <td><label className="ml-auto flex size-11 cursor-pointer items-center justify-end"><input type="checkbox" aria-label={`${t.pick}: ${e.file}`} checked={run.picks.includes(e.at)} disabled={!run.picks.includes(e.at) && run.picks.length >= 2} onChange={(x) => { const on = x.target.checked; change((r) => ({ picks: on ? [...r.picks, e.at] : r.picks.filter((p) => p !== e.at) })); }} className="size-5 cursor-pointer accent-lamp disabled:cursor-not-allowed" /></label></td>
+                      <td><label className="ml-auto flex size-12 cursor-pointer items-center justify-end"><input type="checkbox" aria-label={`${t.pick}: ${e.file}`} checked={run.picks.includes(e.at)} disabled={!run.picks.includes(e.at) && run.picks.length >= 2} onChange={(x) => { const on = x.target.checked; change((r) => ({ picks: on ? [...r.picks, e.at] : r.picks.filter((p) => p !== e.at) })); }} className="size-5 cursor-pointer accent-change disabled:cursor-not-allowed" /></label></td>
                     </tr>
                   ))}</tbody>
                 </table>
@@ -158,7 +158,7 @@ export function Timed({ slug, metric, higher, rivals, lang }: { slug: string; me
             <tbody>{rows.map((r, i) => {
               const up = r.before === undefined ? 0 : r.before - (i + 1);
               return (
-                <tr key={r.name} className={`border-t border-hair ${r.me ? "bg-surface font-medium text-lamp" : ""}`}>
+                <tr key={r.name} className={`border-t border-hair ${r.me ? "bg-tint font-semibold text-ink" : ""}`}>
                   <td className="py-2.5 pl-2 tabular-nums text-muted">{i + 1}</td>
                   <td className="py-2.5 pr-3">{r.me ? <>{r.name}{r.did && <span className="font-normal text-soft [overflow-wrap:anywhere]">, {r.did}</span>}</> : <span className="text-soft">{r.did ?? r.name}</span>}</td>
                   {end && <td className="text-right tabular-nums text-muted">{up > 0 ? `+${up}` : up < 0 ? `−${-up}` : "0"}</td>}

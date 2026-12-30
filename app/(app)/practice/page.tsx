@@ -19,36 +19,36 @@ export default async function PracticePage() {
   const t = copy[lang];
   return (
     <div className="mx-auto max-w-6xl px-5 pb-28 pt-12 md:px-8 lg:pt-20">
-      <h1 className="text-5xl font-medium leading-none md:text-6xl">{text[lang].practice}</h1>
+      <h1 className="text-4xl font-medium leading-[1.05] md:text-6xl">{text[lang].practice}</h1>
       <p className="mt-6 max-w-[62ch] leading-7 text-soft">{t.intro}</p>
       <h2 className="mb-6 mt-16 text-3xl font-medium">{t.made}</h2>
-      <ul>
+      <ul className="space-y-4">
         {cases.map((c) => {
           const m = metrics[c.metric];
           const scores = recorded[c.slug].map((s) => s.private);
           const goal = (m.higher ? Math.max : Math.min)(...scores);
           return (
-            <li key={c.slug} className="group relative grid gap-3 border-t border-hair py-7 md:grid-cols-[14rem_minmax(0,1fr)_11rem] md:gap-8">
+            <li key={c.slug} className="tile grid gap-3 md:grid-cols-[14rem_minmax(0,1fr)_11rem] md:gap-8">
               <h3 className="text-xl font-medium leading-7">
-                <Link href={`/practice/${c.slug}`} className="text-lamp decoration-1 underline-offset-4 after:absolute after:inset-0 group-hover:underline">{c.name[lang]}</Link>
+                <Link href={`/practice/${c.slug}`}>{c.name[lang]}</Link>
               </h3>
-              <div><p className="max-w-[60ch] leading-7 text-soft">{c.story[lang]}</p><Link href={`/practice/${c.slug}/timed`} className="relative z-10 mt-1 inline-flex min-h-11 items-center text-sm text-soft underline underline-offset-4 hover:text-paper">{t.timed}<span className="sr-only">: {c.name[lang]}</span></Link></div>
-              <p className="text-sm leading-6 text-muted md:text-right">{m.label}<span className="block">{t.goal} <span className="tabular-nums text-paper">{fixed(goal, 3, lang)}</span>, {m.higher ? t.higher : t.lower}</span></p>
+              <div><p className="max-w-[60ch] leading-7 text-soft">{c.story[lang]}</p><Link href={`/practice/${c.slug}/timed`} className="link relative z-10 mt-1 inline-flex min-h-12 items-center text-sm">{t.timed}<span className="sr-only">: {c.name[lang]}</span></Link></div>
+              <p className="text-sm leading-6 text-muted md:text-right">{m.label}<span className="block">{t.goal} <span className="tabular-nums text-ink">{fixed(goal, 3, lang)}</span>, {m.higher ? t.higher : t.lower}</span></p>
             </li>
           );
         })}
       </ul>
       <h2 className="mb-6 mt-16 text-3xl font-medium">{t.own}</h2>
-      <div className="group relative grid gap-3 border-t border-hair py-7 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-8">
-        <h3 className="text-xl font-medium leading-7"><Link href="/practice/your-data" className="text-lamp decoration-1 underline-offset-4 after:absolute after:inset-0 group-hover:underline">{t.ownTitle}</Link></h3>
+      <div className="tile grid gap-3 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-8">
+        <h3 className="text-xl font-medium leading-7"><Link href="/practice/your-data" >{t.ownTitle}</Link></h3>
         <p className="max-w-[62ch] leading-7 text-soft">{t.ownText}</p>
       </div>
       <h2 className="mt-16 text-3xl font-medium">{t.real}</h2>
       <p className="mb-6 mt-3 max-w-[62ch] leading-7 text-soft">{t.realText}</p>
-      <ul>
+      <ul className="space-y-4">
         {realData.map((d) => (
-          <li key={d.slug} className="group relative grid gap-3 border-t border-hair py-6 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-8">
-            <h3 className="text-lg font-medium leading-7"><Link href={`/practice/data/${d.slug}`} className="text-lamp decoration-1 underline-offset-4 after:absolute after:inset-0 group-hover:underline">{d.name[lang]}</Link></h3>
+          <li key={d.slug} className="tile grid gap-3 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-8">
+            <h3 className="text-lg font-medium leading-7"><Link href={`/practice/data/${d.slug}`}>{d.name[lang]}</Link></h3>
             <p className="max-w-[62ch] leading-7 text-soft">{d.about[lang]}</p>
           </li>
         ))}

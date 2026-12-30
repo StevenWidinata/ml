@@ -53,12 +53,12 @@ export function Upload({ slug, lang, onScored, disabled = false }: { slug: strin
   }
   return (
     <div>
-      <label onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); send(e.dataTransfer.files[0]); }} className={`flex min-h-32 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed px-5 text-center transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-lamp ${over ? "border-lamp bg-surface" : "border-white/25 hover:bg-panel"}`}>
+      <label onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); send(e.dataTransfer.files[0]); }} className={`flex min-h-32 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed px-5 text-center transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink ${over ? "border-group-a bg-tint" : "border-white/25 hover:bg-card"}`}>
         <input ref={input} type="file" accept=".csv,text/csv" disabled={busy || disabled} onChange={(e) => send(e.target.files?.[0])} className="sr-only" />
-        <span className="font-medium text-lamp">{busy ? t.sending : t.choose}</span>
+        <span className="font-semibold text-press">{busy ? t.sending : t.choose}</span>
         <span className="mt-1 text-sm text-muted">{t.drop}</span>
       </label>
-      <p role="alert" className="mt-3 min-h-6 text-refuse">{problem}</p>
+      <p role="alert" className="mt-3 min-h-6 text-wrong">{problem}</p>
     </div>
   );
 }

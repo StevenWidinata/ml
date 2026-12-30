@@ -10,8 +10,8 @@ import { Points } from "./points";
 type Method = { steps: { error: number; images: string[] }[]; parts?: number[][] };
 const methods = data.methods as Record<string, Method>;
 const copy = {
-  en: { intro: "Four handwritten digits of 64 pixels each, squeezed into a few numbers and rebuilt. Recorded results.", before: "Original", after: "Rebuilt", error: "Average error per pixel", saved: "Numbers kept per picture", parts: "The first eight building blocks. Amber adds ink, blue removes it.", map: "400 handwritten digits placed on a flat map. The method never saw which digit is which. Recorded results.", straight: "The same digits with PCA", alt: "Map of digits, coloured by the true digit", perplexity: "Colour and shape show the true digit. Ten digits share nine styles, so 0 and 9 look the same." },
-  id: { intro: "Empat angka tulisan tangan, masing-masing 64 piksel, diperas menjadi beberapa angka lalu dibangun lagi. Hasil rekaman.", before: "Asli", after: "Dibangun lagi", error: "Kesalahan rata-rata per piksel", saved: "Angka yang disimpan per gambar", parts: "Delapan bagian penyusun pertama. Kuning menambah tinta, biru menghapusnya.", map: "400 angka tulisan tangan di peta datar. Metodenya tidak pernah tahu angka apa itu. Hasil rekaman.", straight: "Angka yang sama dengan PCA", alt: "Peta angka, berwarna menurut angka aslinya", perplexity: "Warna dan bentuk menunjukkan angka aslinya. Sepuluh angka berbagi sembilan gaya, jadi 0 dan 9 terlihat sama." },
+  en: { intro: "Four handwritten digits of 64 pixels each, squeezed into a few numbers and rebuilt. Recorded results.", before: "Original", after: "Rebuilt", error: "Average error per pixel", saved: "Numbers kept per picture", parts: "The first eight building blocks. Purple adds ink, teal removes it.", map: "400 handwritten digits placed on a flat map. The method never saw which digit is which. Recorded results.", straight: "The same digits with PCA", alt: "Map of digits, coloured by the true digit", perplexity: "Colour and shape show the true digit. Ten digits share nine styles, so 0 and 9 look the same." },
+  id: { intro: "Empat angka tulisan tangan, masing-masing 64 piksel, diperas menjadi beberapa angka lalu dibangun lagi. Hasil rekaman.", before: "Asli", after: "Dibangun lagi", error: "Kesalahan rata-rata per piksel", saved: "Angka yang disimpan per gambar", parts: "Delapan bagian penyusun pertama. Ungu menambah tinta, toska menghapusnya.", map: "400 angka tulisan tangan di peta datar. Metodenya tidak pernah tahu angka apa itu. Hasil rekaman.", straight: "Angka yang sama dengan PCA", alt: "Peta angka, berwarna menurut angka aslinya", perplexity: "Warna dan bentuk menunjukkan angka aslinya. Sepuluh angka berbagi sembilan gaya, jadi 0 dan 9 terlihat sama." },
 };
 const decode = (s: string) => [...s].map((c) => parseInt(c, 17) / 16);
 
@@ -19,11 +19,11 @@ function Tile({ values, signed, label }: { values: number[]; signed?: boolean; l
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const g = canvas.current!.getContext("2d")!;
-    g.fillStyle = "#15110d";
+    g.fillStyle = "#ffffff";
     g.fillRect(0, 0, 8, 8);
     values.forEach((v, i) => {
       g.globalAlpha = Math.abs(v);
-      g.fillStyle = signed && v < 0 ? "#4f93d8" : signed ? "#c98a2b" : "#f4ead9";
+      g.fillStyle = signed && v < 0 ? "#0f9488" : signed ? "#5b1f57" : "#2b2a33";
       g.fillRect(i % 8, Math.floor(i / 8), 1, 1);
     });
     g.globalAlpha = 1;
@@ -56,7 +56,7 @@ export function PictureLab({ lab, lang }: { lab: Config; lang: Lang }) {
         controls={<div className="text-sm text-soft">
           <Slider id="lab-main" label="perplexity" shown={key} min={0} max={keys.length - 1} value={at} onChange={setAt} />
           <p className="mt-3 leading-6 text-muted">{t.perplexity}</p>
-          <p className="mb-2 mt-6 font-medium text-paper">{t.straight}</p>
+          <p className="mb-2 mt-6 font-medium text-ink">{t.straight}</p>
           <div className="max-w-64"><Points points={flat} groups={data.tsne.labels} alt={`PCA. ${t.alt}`} /></div>
         </div>}
       />
@@ -71,7 +71,7 @@ export function PictureLab({ lab, lang }: { lab: Config; lang: Lang }) {
       </div>}
       controls={<div className="text-sm text-soft">
         <Slider id="lab-main" label={t.saved} shown={`${data.ranks[at]} / 64`} min={0} max={data.ranks.length - 1} value={at} onChange={setAt} />
-        <dl className="mt-5 flex items-baseline justify-between border-t border-hair pt-3"><dt>{t.error}</dt><dd className="text-xl font-medium tabular-nums text-paper" aria-live="polite">{fixed(step.error, 3, lang)}</dd></dl>
+        <dl className="mt-5 flex items-baseline justify-between border-t border-hair pt-3"><dt>{t.error}</dt><dd className="text-xl font-medium tabular-nums text-ink" aria-live="polite">{fixed(step.error, 3, lang)}</dd></dl>
         {method.parts && <><p className="mb-2 mt-6 max-w-[46ch] leading-6">{t.parts}</p><div className="grid grid-cols-8 gap-1.5">{method.parts.map((v, i) => <Tile key={i} values={v} signed label={`${i + 1}`} />)}</div></>}
       </div>}
     />

@@ -20,7 +20,7 @@ export default async function ChecklistPage() {
   const notes = Object.fromEntries(winners.winners.filter((w) => used.has(w.id)).map((w) => [w.id, { title: `${w.title}, ${w.year}`, url: w.url, note: w.note?.[lang] ?? "" }]));
   return (
     <div className="mx-auto max-w-6xl px-5 pb-28 pt-12 md:px-8 lg:pt-20">
-      <h1 className="text-5xl font-medium leading-none md:text-6xl">{t.checklist}</h1>
+      <h1 className="text-4xl font-medium leading-[1.05] md:text-6xl">{t.checklist}</h1>
       <p className="mb-10 mt-6 max-w-[62ch] leading-7 text-soft">{intro[lang]}</p>
       <Checklist lang={lang} winners={notes} names={names} />
     </div>

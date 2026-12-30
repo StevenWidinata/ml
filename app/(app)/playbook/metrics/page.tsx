@@ -15,10 +15,10 @@ const copy = {
 
 export default async function MetricsPage() {
   await requireSession();
-  const lang = await getLang(), t = copy[lang], link = "underline underline-offset-4 hover:text-paper";
+  const lang = await getLang(), t = copy[lang], link = "link";
   return (
     <div className="mx-auto max-w-6xl px-5 pb-28 pt-12 md:px-8 lg:pt-20">
-      <h1 className="text-5xl font-medium leading-none md:text-6xl">{text[lang].metricGuide}</h1>
+      <h1 className="text-4xl font-medium leading-[1.05] md:text-6xl">{text[lang].metricGuide}</h1>
       <p className="mb-12 mt-6 max-w-[62ch] leading-7 text-soft">{t.intro}</p>
       <MetricLab lang={lang} />
       {metricGroups.map((g) => (
@@ -32,7 +32,7 @@ export default async function MetricsPage() {
                 <div>
                   <p className="max-w-[60ch] text-lg leading-8">{m.asks[lang]}</p>
                   <dl className="mt-4 grid gap-x-10 gap-y-4 sm:grid-cols-2">{([[t.constant, m.constant], [t.train, m.train], [t.end, m.end], [t.trap, m.trap]] as const).map(([name, value]) => <div key={name}><dt className="text-sm text-muted">{name}</dt><dd className="max-w-[48ch] text-soft">{value[lang]}</dd></div>)}</dl>
-                  {c && <p className="mt-4 text-sm text-muted">{t.practise} <Link href={`/practice/${c.slug}`} className={`text-lamp ${link}`}>{c.name[lang]}</Link></p>}
+                  {c && <p className="mt-4 text-sm text-muted">{t.practise} <Link href={`/practice/${c.slug}`} className={"link"}>{c.name[lang]}</Link></p>}
                 </div>
               </article>
             );

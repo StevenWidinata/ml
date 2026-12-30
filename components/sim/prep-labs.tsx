@@ -14,10 +14,10 @@ import { useScores } from "./use-scores";
 
 export type LabProps = { lab: TextLab; lang: Lang };
 export const say = (lang: Lang) => (en: string, id: string) => (lang === "en" ? en : id);
-export const SAND = "#cdbfa9";
+export const SAND = "#6e7b91";
 export const grid = "grid grid-cols-2 gap-x-5 gap-y-4 text-sm text-soft";
 export function Switch({ label, on, onChange }: { label: string; on: boolean; onChange: (on: boolean) => void }) {
-  return <label className="col-span-2 flex min-h-11 cursor-pointer items-center gap-3 text-base text-paper"><input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} className="size-5 shrink-0 cursor-pointer accent-lamp" />{label}</label>;
+  return <label className="col-span-2 flex min-h-12 cursor-pointer items-center gap-3 text-base text-ink"><input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} className="size-5 shrink-0 cursor-pointer accent-change" />{label}</label>;
 }
 
 /** What the local score says against what new rows give, for every position of one slider. `run` must be stable. */
@@ -69,8 +69,8 @@ export function CopiesLab({ lab, lang }: LabProps) {
       picture={<Gap lang={lang} values={SHARES} at={at} run={runCopies} xLabel={t("Copies per 100 rows", "Salinan per 100 baris")} yLabel="AUC" names={[t("Random folds", "Fold acak"), t("Copies kept in one fold", "Salinan di satu fold"), t("New rows", "Baris baru")]} />}
       controls={<><div className={grid}><Slider id="lab-copies" label={t("Copies per 100 rows", "Salinan per 100 baris")} shown={String(SHARES[at])} min={0} max={SHARES.length - 1} value={at} onChange={setAt} /></div>
         <p className="mt-6 text-sm text-soft">{t("Rows of fold 1 whose twin sits in the training part", "Baris fold 1 yang kembarannya ada di bagian latih")}</p>
-        <div className="mt-2 grid grid-cols-10 gap-1" aria-hidden="true">{Array.from({ length: 40 }, (_, i) => <span key={i} className="h-6 rounded-[3px]" style={{ background: (i * 17) % 100 < SHARES[at] * 1.05 ? ONE : "var(--color-surface)" }} />)}</div>
-        <p className="mt-2 text-sm leading-6 text-muted">{t("For an amber row the model has already seen the answer.", "Untuk baris kuning, model sudah melihat jawabannya.")}</p></>} />
+        <div className="mt-2 grid grid-cols-10 gap-1" aria-hidden="true">{Array.from({ length: 40 }, (_, i) => <span key={i} className="h-6 rounded-[3px]" style={{ background: (i * 17) % 100 < SHARES[at] * 1.05 ? ONE : "var(--color-tint)" }} />)}</div>
+        <p className="mt-2 text-sm leading-6 text-muted">{t("For a purple row the model has already seen the answer.", "Untuk baris ungu, model sudah melihat jawabannya.")}</p></>} />
   );
 }
 
@@ -79,8 +79,8 @@ export function RulerLab({ lab, lang }: LabProps) {
   const r = useMemo(() => rulers(ruler, rich), [ruler, rich]);
   const near = new Set(r.order);
   return (
-    <LabFrame lang={lang} intro={t("KNN looks for the five customers most like the white one, who earns 5,400 and paid late 4 times. The ruler decides who counts as near.", "KNN mencari lima pelanggan yang paling mirip dengan yang putih, berpenghasilan 5.400 dan telat bayar 4 kali. Penggarisnya menentukan siapa yang dianggap dekat.")} tries={lab.tries}
-      picture={<><Plot alt={t("Customers by income and late payments, neighbours in amber", "Pelanggan menurut penghasilan dan telat bayar, tetangga berwarna kuning")} x={[1000, 14000]} y={[-0.4, 6.4]} xTicks={[[2000, t("2,000", "2.000")], [6000, t("6,000", "6.000")], [10000, t("10,000", "10.000")], [14000, t("14,000+", "14.000+")]]} yTicks={[0, 2, 4, 6].map((v) => [v, String(v)])} xLabel={t("Income (late payments upwards)", "Penghasilan (telat bayar ke atas)")} dots={r.rows.map(([a, b], i) => ({ x: a, y: b + (i ? (((i * 7) % 5) - 2) * 0.06 : 0), color: i === 0 ? "#f4ead9" : near.has(i) ? ONE : ZERO, ring: i === 0, size: near.has(i) || !i ? 7 : 4.5 }))} /><Key items={[["#f4ead9", t("Asked about", "Yang ditanyakan")], [ONE, t("Its five neighbours", "Lima tetangganya")]]} /></>}
+    <LabFrame lang={lang} intro={t("KNN looks for the five customers most like the black one, who earns 5,400 and paid late 4 times. The ruler decides who counts as near.", "KNN mencari lima pelanggan yang paling mirip dengan yang hitam, berpenghasilan 5.400 dan telat bayar 4 kali. Penggarisnya menentukan siapa yang dianggap dekat.")} tries={lab.tries}
+      picture={<><Plot alt={t("Customers by income and late payments, neighbours in purple", "Pelanggan menurut penghasilan dan telat bayar, tetangga berwarna ungu")} x={[1000, 14000]} y={[-0.4, 6.4]} xTicks={[[2000, t("2,000", "2.000")], [6000, t("6,000", "6.000")], [10000, t("10,000", "10.000")], [14000, t("14,000+", "14.000+")]]} yTicks={[0, 2, 4, 6].map((v) => [v, String(v)])} xLabel={t("Income (late payments upwards)", "Penghasilan (telat bayar ke atas)")} dots={r.rows.map(([a, b], i) => ({ x: a, y: b + (i ? (((i * 7) % 5) - 2) * 0.06 : 0), color: i === 0 ? "#2b2a33" : near.has(i) ? ONE : ZERO, ring: i === 0, size: near.has(i) || !i ? 7 : 4.5 }))} /><Key items={[["#2b2a33", t("Asked about", "Yang ditanyakan")], [ONE, t("Its five neighbours", "Lima tetangganya")]]} /></>}
       controls={<><div className={grid}>
         <div className="col-span-2 grid"><Pick label={t("Ruler", "Penggaris")} value={ruler} options={[{ value: "raw", label: t("Raw numbers", "Angka mentah") }, { value: "standard", label: t("Standard: average 0, spread 1", "Standar: rata-rata 0, sebaran 1") }, { value: "minmax", label: t("Lowest to highest: 0 to 1", "Terendah ke tertinggi: 0 sampai 1") }, { value: "rank", label: t("Rank in the queue", "Peringkat dalam antrean") }]} onChange={setRuler} /></div>
         <Switch label={t("Add one customer who earns 400,000", "Tambah satu pelanggan berpenghasilan 400.000")} on={rich} onChange={setRich} />
@@ -103,7 +103,7 @@ export function EncodingLab({ lab, lang }: LabProps) {
   return (
     <LabFrame lang={lang} intro={t("Five cities and one that appears only in the test file. This is what the model receives.", "Lima kota dan satu yang hanya muncul di file test. Inilah yang diterima model.")} tries={lab.tries}
       picture={<div className="overflow-x-auto"><table className="w-full text-left text-sm tabular-nums"><thead className="text-muted"><tr><th className="py-2 pr-4 font-normal">city</th>{head.map((h) => <th key={h} className="px-2 py-2 text-right font-mono text-xs font-normal">{h}</th>)}</tr></thead>
-        <tbody>{[...CITIES, "Lombok"].map((c, i) => <tr key={c} className="border-t border-hair"><th scope="row" className="py-2.5 pr-4 font-medium">{c}{i === 5 && <span className="block text-xs font-normal text-muted">{t("only in test", "hanya di test")}</span>}</th>{cells(i === 5 ? -1 : i).map((v, j) => <td key={j} className={`px-2 text-right ${v === "0" ? "text-muted" : "text-lamp"}`}>{v}</td>)}</tr>)}</tbody></table></div>}
+        <tbody>{[...CITIES, "Lombok"].map((c, i) => <tr key={c} className="border-t border-hair"><th scope="row" className="py-2.5 pr-4 font-medium">{c}{i === 5 && <span className="block text-xs font-normal text-muted">{t("only in test", "hanya di test")}</span>}</th>{cells(i === 5 ? -1 : i).map((v, j) => <td key={j} className={`px-2 text-right ${v === "0" ? "text-muted" : "font-semibold text-ink"}`}>{v}</td>)}</tr>)}</tbody></table></div>}
       controls={<><div className="grid text-sm text-soft"><Pick label={t("Encoding", "Encoding")} value={how} options={[{ value: "codes", label: t("Codes by alphabet", "Kode menurut abjad") }, { value: "onehot", label: "One-hot" }, { value: "counts", label: t("How often it occurs", "Seberapa sering muncul") }, { value: "target", label: t("Average target, smoothed", "Rata-rata target, dihaluskan") }]} onChange={setHow} /></div>
         <p className="mt-5 leading-7 text-soft" aria-live="polite">{notes[how]}</p>
         <Facts rows={[[t("New columns", "Kolom baru"), String(head.length)], [t("Columns with 5,000 cities", "Kolom untuk 5.000 kota"), how === "onehot" ? (5000).toLocaleString(lang) : "1"], [t("Lombok becomes", "Lombok menjadi"), how === "codes" ? t("an error, or -1", "error, atau -1") : how === "onehot" ? t("all zeros", "nol semua") : how === "counts" ? "0" : t("the average, 0.27", "rata-rata, 0,27")]]} /></>} />
@@ -130,8 +130,8 @@ export function PeopleLab({ lab, lang }: LabProps) {
   const t = say(lang), [differ, setDiffer] = useState(14), [own, setOwn] = useState(false);
   const r = useMemo(() => people(differ, own), [differ, own]);
   return (
-    <LabFrame lang={lang} intro={t("Eight patients, twelve heart rates each. During a tremor the rate goes up by about 9. The white tick is each patient's median.", "Delapan pasien, masing-masing dua belas detak jantung. Saat tremor detaknya naik sekitar 9. Garis putih adalah median tiap pasien.")} tries={lab.tries}
-      picture={<><Plot height={300} alt={t("Heart rate per patient, tremor in amber", "Detak jantung per pasien, tremor berwarna kuning")} x={own ? [-30, 40] : [30, 130]} y={[7.6, -0.6]} xTicks={(own ? [-20, 0, 20, 40] : [40, 70, 100, 130]).map((v) => [v, v > 0 && own ? `+${v}` : String(v)])} yTicks={Array.from({ length: 8 }, (_, i) => [i, `P${i + 1}`])} xLabel={own ? t("Beats above or below the patient's own median", "Detak di atas atau di bawah median pasien sendiri") : t("Beats per minute", "Detak per menit")} lines={r.middle.map((m, i) => ({ points: [[m, i - 0.34], [m, i + 0.34]], color: "#f4ead9" }))} dots={[...r.rows].sort((a, b) => a.event - b.event).map((d) => ({ x: d.value, y: d.who, color: d.event ? ONE : ZERO }))} /><Key items={[[ONE, t("Tremor", "Tremor")], [ZERO, t("Calm", "Tenang")]]} /></>}
+    <LabFrame lang={lang} intro={t("Eight patients, twelve heart rates each. During a tremor the rate goes up by about 9. The black tick is each patient's median.", "Delapan pasien, masing-masing dua belas detak jantung. Saat tremor detaknya naik sekitar 9. Garis hitam adalah median tiap pasien.")} tries={lab.tries}
+      picture={<><Plot height={300} alt={t("Heart rate per patient, tremor in purple", "Detak jantung per pasien, tremor berwarna ungu")} x={own ? [-30, 40] : [30, 130]} y={[7.6, -0.6]} xTicks={(own ? [-20, 0, 20, 40] : [40, 70, 100, 130]).map((v) => [v, v > 0 && own ? `+${v}` : String(v)])} yTicks={Array.from({ length: 8 }, (_, i) => [i, `P${i + 1}`])} xLabel={own ? t("Beats above or below the patient's own median", "Detak di atas atau di bawah median pasien sendiri") : t("Beats per minute", "Detak per menit")} lines={r.middle.map((m, i) => ({ points: [[m, i - 0.34], [m, i + 0.34]], color: "#2b2a33" }))} dots={[...r.rows].sort((a, b) => a.event - b.event).map((d) => ({ x: d.value, y: d.who, color: d.event ? ONE : ZERO }))} /><Key items={[[ONE, t("Tremor", "Tremor")], [ZERO, t("Calm", "Tenang")]]} /></>}
       controls={<><div className={grid}><Slider id="lab-differ" label={t("How different the patients are", "Seberapa berbeda pasiennya")} shown={t(`about ${differ} beats`, `sekitar ${differ} detak`)} min={0} max={20} value={differ} onChange={setDiffer} /><Switch label={t("Subtract each patient's own median", "Kurangi dengan median pasien sendiri")} on={own} onChange={setOwn} /></div>
         <Facts rows={[[t("AUC of this one column", "AUC satu kolom ini"), fixed(r.auc, 2, lang)]]} /></>} />
   );
@@ -162,7 +162,7 @@ export function LuckLab({ lab, lang }: LabProps) {
 const STEPS = [0.01, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9];
 export function AlarmLab({ lab, lang }: LabProps) {
   const t = say(lang), [at, setAt] = useState(8), [weight, setWeight] = useState(1), r = alarm(STEPS[at], weight);
-  const box = (n: number, name: string, good: boolean) => <div className="rounded-lg bg-field p-4"><p className={`text-3xl font-medium tabular-nums ${good ? "text-paper" : "text-refuse"}`}>{n}</p><p className="mt-1 text-sm leading-5 text-soft">{name}</p></div>;
+  const box = (n: number, name: string, good: boolean) => <div className="rounded-lg bg-well p-4"><p className={`text-3xl font-medium tabular-nums ${good ? "text-ink" : "text-wrong"}`}>{n}</p><p className="mt-1 text-sm leading-5 text-soft">{name}</p></div>;
   return (
     <LabFrame lang={lang} intro={t("1,000 payments, 20 of them fraud. The model gives each a probability. You choose from where on it raises the alarm.", "1.000 pembayaran, 20 di antaranya penipuan. Model memberi peluang untuk masing-masing. Kamu memilih mulai dari mana alarmnya berbunyi.")} tries={lab.tries}
       picture={<div className="grid grid-cols-2 gap-3" aria-live="polite">{box(r.caught, t("fraud, caught", "penipuan, tertangkap"), true)}{box(r.missed, t("fraud, missed", "penipuan, terlewat"), r.missed === 0)}{box(r.wrong, t("honest, but blocked", "jujur, tapi diblokir"), r.wrong === 0)}{box(r.quiet, t("honest, left alone", "jujur, dibiarkan"), true)}</div>}
@@ -184,7 +184,7 @@ export function DigitLab({ lab, lang }: LabProps) {
       picture={<div className="grid grid-cols-2 gap-4 text-sm text-soft"><div><p className="mb-2">{t("Before", "Sebelum")}</p><Plane values={start} side={8} label={t(`The digit ${digit}`, `Angka ${digit}`)} /></div><div><p className="mb-2">{t("After", "Sesudah")}</p><Plane values={picture} side={8} label={t(`The changed digit, looks like ${votes[0][0]}`, `Angka yang diubah, mirip ${votes[0][0]}`)} /></div></div>}
       controls={<><div className={grid}>
         <Pick label={t("Digit", "Angka")} value={digit} options={Array.from({ length: 10 }, (_, i) => ({ value: i, label: String(i) }))} onChange={setDigit} />
-        <button type="button" onClick={() => setC({ down: 0, right: 0, mirror: false, turn: false, noise: 0 })} className="h-11 cursor-pointer self-end rounded-lg border border-hair px-3 text-paper transition-colors hover:bg-white/5">{t("Undo changes", "Batalkan perubahan")}</button>
+        <button type="button" onClick={() => setC({ down: 0, right: 0, mirror: false, turn: false, noise: 0 })} className="btn-soft self-end">{t("Undo changes", "Batalkan perubahan")}</button>
         <Slider id="lab-right" label={t("Move right", "Geser ke kanan")} shown={`${c.right} px`} min={-3} max={3} value={c.right} onChange={(right) => setC({ ...c, right })} />
         <Slider id="lab-down" label={t("Move down", "Geser ke bawah")} shown={`${c.down} px`} min={-3} max={3} value={c.down} onChange={(down) => setC({ ...c, down })} />
         <Slider id="lab-dust" label={t("Noise", "Noise")} shown={String(c.noise)} min={0} max={8} value={c.noise} onChange={(noise) => setC({ ...c, noise })} />

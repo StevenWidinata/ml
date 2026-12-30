@@ -39,7 +39,7 @@ export function EnsembleLab({ lang }: { lang: Lang }) {
   const show = (v: number) => (set === "diabetes" ? fixed(v, 2, lang) : fixed(v, 4, lang)), solo = g.map((r, i) => Math.sqrt(r[i])), best = solo.indexOf(Math.min(...solo)), any = copies.some(Boolean);
   const mine = any ? error(g, copies) : null, next = nextStep(g, copies), wins = any ? p.folds.filter((f) => error(f, copies) < Math.sqrt(f[best][best])).length : 0;
   const curve = { cv: path.map((w) => error(g, w)), test: path.map((w) => error(p.test, w)) }, axis = scale([...curve.cv, ...(open ? curve.test : [])], 4);
-  const button = "min-h-11 cursor-pointer rounded-lg bg-surface px-4 py-2 text-sm text-paper transition-colors hover:bg-[#2c241c] disabled:cursor-not-allowed disabled:opacity-50", small = "size-11 cursor-pointer rounded-lg text-xl text-soft transition-colors hover:bg-surface hover:text-paper disabled:cursor-not-allowed disabled:opacity-30";
+  const button = "btn-soft", small = "font-medium text-press hover:underline underline-offset-4 size-12 cursor-pointer rounded-lg text-xl hover:bg-tint disabled:cursor-not-allowed disabled:opacity-30";
   const line = (name: string, value: string, strong = false) => <div className="flex items-baseline justify-between gap-6 border-t border-hair py-3"><dt className="text-soft">{name}</dt><dd className={`whitespace-nowrap tabular-nums ${strong ? "text-2xl font-medium" : ""}`}>{value}</dd></div>;
   function choose(name: Name) { setSet(name); setCopies(pools[name].models.map(() => 0)); setOpen(false); }
   return (
@@ -54,9 +54,9 @@ export function EnsembleLab({ lang }: { lang: Lang }) {
               const change = mine === null ? null : error(g, copies.map((c, j) => c + +(i === j))) - mine;
               return (
                 <tr key={m} className="border-t border-hair">
-                  <th scope="row" className={`py-1 text-left text-base font-normal ${copies[i] ? "text-paper" : "text-soft"}`}>{names[i]}</th>
-                  <td className={`text-right ${i === best ? "text-lamp" : ""}`}>{show(solo[i])}</td>
-                  <td className={`hidden text-right sm:table-cell ${change !== null && change < 0 ? "text-paper" : "text-muted"}`}>{change === null ? "" : `${change < 0 ? "−" : "+"}${show(Math.abs(change))}`}</td>
+                  <th scope="row" className={`py-1 text-left text-base font-normal ${copies[i] ? "text-ink" : "text-soft"}`}>{names[i]}</th>
+                  <td className={`text-right ${i === best ? "font-semibold text-ink" : ""}`}>{show(solo[i])}</td>
+                  <td className={`hidden text-right sm:table-cell ${change !== null && change < 0 ? "text-ink" : "text-muted"}`}>{change === null ? "" : `${change < 0 ? "−" : "+"}${show(Math.abs(change))}`}</td>
                   <td><div className="flex items-center justify-end">
                     <button type="button" aria-label={t.fewer(names[i])} disabled={!copies[i]} onClick={() => setCopies(copies.map((c, j) => c - +(i === j)))} className={small}>−</button>
                     <span className="w-7 text-center text-base">{copies[i]}</span>
@@ -74,7 +74,7 @@ export function EnsembleLab({ lang }: { lang: Lang }) {
           </div>
           <p role="status" className="mt-3 min-h-6 text-sm text-muted">{any && next < 0 ? t.top : ""}</p>
         </div>
-        <div className="self-start rounded-2xl bg-panel p-6">
+        <div className="self-start rounded-2xl bg-card p-6">
           <dl aria-live="polite">
             <dt className="text-sm text-muted">{t.score}</dt>
             <dd className="mb-5 mt-1 text-4xl font-medium tabular-nums">{mine === null ? <span className="text-xl text-soft">{t.empty}</span> : show(mine)}</dd>
@@ -96,7 +96,7 @@ export function EnsembleLab({ lang }: { lang: Lang }) {
             <table className="text-xs tabular-nums"><thead><tr><td />{names.map((n, i) => <th key={n} scope="col" className="pb-1 text-center font-normal text-muted"><span aria-hidden="true">{i + 1}</span><span className="sr-only">{n}</span></th>)}</tr></thead><tbody>{p.models.map((m, i) => (
               <tr key={m}><th scope="row" className="whitespace-nowrap pr-3 text-right font-normal text-muted">{names[i]} <span aria-hidden="true" className="ml-1 inline-block w-4">{i + 1}</span></th>{p.models.map((n, j) => {
                 const r = together(g, i, j);
-                return <td key={n} title={`${names[i]}, ${names[j]}`} className="size-10 border-2 border-room text-center" style={i === j ? undefined : { background: `rgb(201 138 43 / ${(Math.max(0, r - 0.2) * 0.62).toFixed(2)})` }}>{i === j ? "" : fixed(r, 2, lang).replace(/0([.,])/, "$1")}</td>;
+                return <td key={n} title={`${names[i]}, ${names[j]}`} className="size-10 border-2 border-page text-center" style={i === j ? undefined : { background: `rgb(91 31 87 / ${(Math.max(0, r - 0.2) * 0.4).toFixed(2)})` }}>{i === j ? "" : fixed(r, 2, lang).replace(/0([.,])/, "$1")}</td>;
               })}</tr>
             ))}</tbody></table>
           </div>

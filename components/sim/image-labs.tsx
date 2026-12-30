@@ -15,20 +15,20 @@ const FILTERS: { en: string; id: string; k: number[] }[] = [
   { en: "Do nothing", id: "Tidak mengubah", k: [0, 0, 0, 0, 1, 0, 0, 0, 0] },
 ];
 const copy = {
-  en: { cnn: "A filter is nine numbers. It slides over the picture, multiplies and adds. A CNN learns these numbers itself. Here you set them.", shape: "Picture", preset: "Filter", own: "Your own", numbers: "The nine numbers", before: "Picture", after: "After the filter", pool: "Negative parts removed, then halved in size", key: "Amber is positive, blue is negative.", weight: "Row and column", box: "A detector proposes many boxes. Two settings decide which ones stay. The dashed boxes are the true objects.", sure: "Smallest confidence that counts", same: "Overlap that makes two boxes the same", kept: "Boxes kept", found: "Objects found", wrong: "Extra boxes", alt: "Three objects with the boxes a detector proposed", note: "A box counts as a hit when it overlaps a free object by at least 0.5." },
-  id: { cnn: "Filter adalah sembilan angka. Ia bergeser di atas gambar, mengalikan, dan menjumlahkan. CNN mempelajari angka ini sendiri. Di sini kamu yang mengaturnya.", shape: "Gambar", preset: "Filter", own: "Buatanmu", numbers: "Sembilan angkanya", before: "Gambar", after: "Setelah filter", pool: "Bagian negatif dibuang, lalu ukurannya dibagi dua", key: "Kuning berarti positif, biru berarti negatif.", weight: "Baris dan kolom", box: "Detektor mengusulkan banyak kotak. Dua setelan menentukan mana yang tersisa. Kotak putus-putus adalah objek aslinya.", sure: "Keyakinan terkecil yang dihitung", same: "Tumpang tindih yang berarti kotak sama", kept: "Kotak tersisa", found: "Objek ditemukan", wrong: "Kotak berlebih", alt: "Tiga objek dengan kotak usulan detektor", note: "Kotak dihitung kena kalau tumpang tindihnya dengan objek yang belum terpakai minimal 0,5." },
+  en: { cnn: "A filter is nine numbers. It slides over the picture, multiplies and adds. A CNN learns these numbers itself. Here you set them.", shape: "Picture", preset: "Filter", own: "Your own", numbers: "The nine numbers", before: "Picture", after: "After the filter", pool: "Negative parts removed, then halved in size", key: "Purple is positive, teal is negative.", weight: "Row and column", box: "A detector proposes many boxes. Two settings decide which ones stay. The dashed boxes are the true objects.", sure: "Smallest confidence that counts", same: "Overlap that makes two boxes the same", kept: "Boxes kept", found: "Objects found", wrong: "Extra boxes", alt: "Three objects with the boxes a detector proposed", note: "A box counts as a hit when it overlaps a free object by at least 0.5." },
+  id: { cnn: "Filter adalah sembilan angka. Ia bergeser di atas gambar, mengalikan, dan menjumlahkan. CNN mempelajari angka ini sendiri. Di sini kamu yang mengaturnya.", shape: "Gambar", preset: "Filter", own: "Buatanmu", numbers: "Sembilan angkanya", before: "Gambar", after: "Setelah filter", pool: "Bagian negatif dibuang, lalu ukurannya dibagi dua", key: "Ungu berarti positif, toska berarti negatif.", weight: "Baris dan kolom", box: "Detektor mengusulkan banyak kotak. Dua setelan menentukan mana yang tersisa. Kotak putus-putus adalah objek aslinya.", sure: "Keyakinan terkecil yang dihitung", same: "Tumpang tindih yang berarti kotak sama", kept: "Kotak tersisa", found: "Objek ditemukan", wrong: "Kotak berlebih", alt: "Tiga objek dengan kotak usulan detektor", note: "Kotak dihitung kena kalau tumpang tindihnya dengan objek yang belum terpakai minimal 0,5." },
 };
 export function Plane({ values, side, signed, label }: { values: number[]; side: number; signed?: boolean; label: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const g = canvas.current!.getContext("2d")!, top = Math.max(1e-9, ...values.map(Math.abs)), image = g.createImageData(side, side);
     values.forEach((v, i) => {
-      const a = Math.abs(v) / top, to = !signed ? [244, 234, 217] : v < 0 ? [79, 147, 216] : [255, 200, 115];
-      image.data.set([...[21, 17, 13].map((c, k) => c + (to[k] - c) * a), 255], i * 4);
+      const a = Math.abs(v) / top, from = signed ? 255 : 24, to = !signed ? [250, 250, 250] : v < 0 ? [15, 148, 136] : [91, 31, 87];
+      image.data.set([...to.map((c) => from + (c - from) * a), 255], i * 4);
     });
     g.putImageData(image, 0, 0);
   }, [values, side, signed]);
-  return <canvas ref={canvas} width={side} height={side} role="img" aria-label={label} className="aspect-square w-full rounded-lg [image-rendering:pixelated]" />;
+  return <canvas ref={canvas} width={side} height={side} role="img" aria-label={label} className="aspect-square w-full rounded-lg border border-hair [image-rendering:pixelated]" />;
 }
 const pictures = [0, 4, 8, 12, 16].map((i) => images.tiles[i]);
 
@@ -53,7 +53,7 @@ export function FilterLab({ lab, lang }: { lab: TextLab; lang: Lang }) {
           <Pick label={t.preset} value={preset} options={[...FILTERS.map((f, i) => ({ value: i, label: f[lang] })), ...(preset < 0 ? [{ value: -1, label: t.own }] : [])]} onChange={(i) => i >= 0 && setKernel(FILTERS[i].k)} />
         </div>
         <div className="mt-6 grid grid-cols-2 gap-5">
-          <div><p className="mb-2">{t.numbers}</p><div className="grid grid-cols-3 gap-1.5">{kernel.map((v, i) => <input key={i} type="number" min={-9} max={9} step={1} value={v} aria-label={`${t.weight} ${Math.floor(i / 3) + 1}, ${(i % 3) + 1}`} onChange={(e) => setKernel(kernel.map((k, j) => (j === i ? Math.max(-9, Math.min(9, Math.round(+e.target.value) || 0)) : k)))} className="h-11 w-full rounded-lg border border-hair bg-field text-center text-base tabular-nums text-paper" />)}</div></div>
+          <div><p className="mb-2">{t.numbers}</p><div className="grid grid-cols-3 gap-1.5">{kernel.map((v, i) => <input key={i} type="number" min={-9} max={9} step={1} value={v} aria-label={`${t.weight} ${Math.floor(i / 3) + 1}, ${(i % 3) + 1}`} onChange={(e) => setKernel(kernel.map((k, j) => (j === i ? Math.max(-9, Math.min(9, Math.round(+e.target.value) || 0)) : k)))} className="control h-12 w-full text-center text-base tabular-nums" />)}</div></div>
           <div><p className="mb-2">{t.pool}</p><Plane values={pooled} side={8} signed label={t.pool} /></div>
         </div>
       </div>}
@@ -73,9 +73,9 @@ export function BoxLab({ lab, lang }: { lab: TextLab; lang: Lang }) {
   const facts: [string, string][] = [[t.kept, String(kept.length)], [t.found, `${hits} / 3`], [t.wrong, String(kept.length - hits)]];
   return (
     <LabFrame lang={lang} intro={t.box} tries={lab.tries}
-      picture={<svg viewBox="0 0 100 64" role="img" aria-label={t.alt} className="w-full rounded-lg bg-field">
-        {OBJECTS.map((o, i) => <g key={i}><ellipse cx={o.x + o.w / 2} cy={o.y + o.h * 0.66} rx={o.w / 2} ry={o.h * 0.34} fill="#4a4034" /><circle cx={o.x + o.w / 2} cy={o.y + o.h * 0.22} r={o.h * 0.22} fill="#5d5142" /><rect x={o.x} y={o.y} width={o.w} height={o.h} fill="none" stroke="#cdbfa9" strokeWidth="0.4" strokeDasharray="1.4 1" /></g>)}
-        {kept.map((i) => { const b = PROPOSED[i]; return <g key={i}><rect x={b.x} y={b.y} width={b.w} height={b.h} fill="none" stroke="#ffc873" strokeWidth="0.7" /><text x={b.x + 0.8} y={b.y - 0.9} fontSize="3.4" fill="#f4ead9">{fixed(b.score, 2, lang)}</text></g>; })}
+      picture={<svg viewBox="0 0 100 64" role="img" aria-label={t.alt} className="w-full rounded-lg bg-well">
+        {OBJECTS.map((o, i) => <g key={i}><ellipse cx={o.x + o.w / 2} cy={o.y + o.h * 0.66} rx={o.w / 2} ry={o.h * 0.34} fill="#d8cbb0" /><circle cx={o.x + o.w / 2} cy={o.y + o.h * 0.22} r={o.h * 0.22} fill="#c2b28f" /><rect x={o.x} y={o.y} width={o.w} height={o.h} fill="none" stroke="#6e7b91" strokeWidth="0.4" strokeDasharray="1.4 1" /></g>)}
+        {kept.map((i) => { const b = PROPOSED[i]; return <g key={i}><rect x={b.x} y={b.y} width={b.w} height={b.h} fill="none" stroke="#5b1f57" strokeWidth="0.7" /><text x={b.x + 0.8} y={b.y - 0.9} fontSize="3.4" fill="#2b2a33">{fixed(b.score, 2, lang)}</text></g>; })}
       </svg>}
       controls={<>
         <div className="grid grid-cols-2 gap-y-4 text-sm text-soft">

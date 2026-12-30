@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icons";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
@@ -36,7 +37,8 @@ export function Search({ items, labels }: { items: SearchItem[]; labels: Labels 
 
   return (
     <>
-      <button type="button" onClick={() => dialog.current?.showModal()} className="flex h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-soft transition-colors hover:text-paper">
+      <button type="button" onClick={() => dialog.current?.showModal()} className="font-medium text-press hover:underline underline-offset-4 flex h-12 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm">
+        <Icon name="search" />
         {labels.search}
         <kbd className="hidden rounded border border-hair px-1.5 font-sans text-xs leading-5 text-muted lg:inline">Ctrl K</kbd>
       </button>
@@ -45,19 +47,19 @@ export function Search({ items, labels }: { items: SearchItem[]; labels: Labels 
         aria-label={labels.search}
         onClose={() => setQuery("")}
         onClick={(event) => event.target === dialog.current && dialog.current?.close()}
-        className="mx-auto mt-[12dvh] w-[min(36rem,calc(100vw-2rem))] overscroll-contain rounded-2xl border border-hair bg-surface p-0 text-paper backdrop:bg-black/60"
+        className="mx-auto mt-[12dvh] w-[min(36rem,calc(100vw-2rem))] overscroll-contain rounded-2xl border border-hair bg-card p-0 text-ink backdrop:bg-black/60"
       >
         <form onSubmit={onSubmit} className="flex items-center border-b border-hair pr-2">
           <input autoFocus type="search" value={query} onChange={(event) => setQuery(event.target.value)} aria-label={labels.hint} placeholder={labels.hint} className="h-14 min-w-0 flex-1 bg-transparent px-5 text-base placeholder:text-muted focus-visible:outline-none" />
-          <button type="button" onClick={() => dialog.current?.close()} className="h-11 cursor-pointer rounded-lg px-3 text-sm text-muted hover:text-paper">
+          <button type="button" onClick={() => dialog.current?.close()} className="h-12 cursor-pointer rounded-lg px-3 text-sm font-medium text-press">
             {labels.close}
           </button>
         </form>
         <ul className="max-h-[55dvh] overflow-y-auto p-2" aria-live="polite">
           {found.map((item) => (
             <li key={item.href + item.title}>
-              <button type="button" onClick={() => go(item.href)} className="w-full cursor-pointer rounded-lg px-3 py-2 text-left transition-colors hover:bg-white/5">
-                <span className="block font-medium">{item.title}</span>
+              <button type="button" onClick={() => go(item.href)} className="w-full cursor-pointer rounded-lg px-3 py-2 text-left transition-colors hover:bg-press-tint">
+                <span className="block font-medium text-press">{item.title}</span>
                 <span className="block truncate text-sm text-muted">{item.detail}</span>
               </button>
             </li>

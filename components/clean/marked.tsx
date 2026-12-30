@@ -5,7 +5,7 @@ export function Marked({ before, after }: { before: string; after: string }) {
   return (
     <>
       {difference(before, after).map((p, i) => (
-        <span key={i}>{i > 0 && " "}{p.kind === "gone" ? <del className="text-muted decoration-muted/70">{p.text}</del> : p.kind === "new" ? <ins className="text-lamp no-underline">{p.text}</ins> : p.text}</span>
+        <span key={i}>{i > 0 && " "}{p.kind === "gone" ? <del className="text-muted decoration-muted/70">{p.text}</del> : p.kind === "new" ? <ins className="rounded bg-tint px-0.5 font-semibold text-ink no-underline">{p.text}</ins> : p.text}</span>
       ))}
     </>
   );

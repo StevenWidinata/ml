@@ -39,7 +39,7 @@ async def main():
             page = await tab("/", **options)
             await expect(page.locator("canvas")).to_be_attached(timeout=30_000)  # the first software-drawn WebGL page takes about 8 s to start
             for i in range(6):
-                await page.evaluate("i => { const t = document.querySelector('canvas').parentElement.parentElement; scrollTo(0, (t.offsetHeight - innerHeight + 64) * i / 5) }", i)
+                await page.evaluate("i => { const t = document.querySelector('canvas').parentElement.parentElement; scrollTo(0, (t.offsetHeight - document.querySelector('canvas').parentElement.clientHeight) * i / 5) }", i)
                 await page.wait_for_timeout(1500)
                 await page.screenshot(path=f"{OUT}/{name}-{i}.png")
             assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -377,11 +377,11 @@ async def main():
 
         async def menu():
             page = await tab("/learn", viewport={"width": 360, "height": 740}, has_touch=True, is_mobile=True)
-            await page.get_by_role("button", name="Menu").click()
+            await page.get_by_role("button", name="More").click()
             await page.screenshot(path=f"{OUT}/menu.png")
-            await page.get_by_role("link", name="Practice").click()
-            await page.wait_for_url("**/practice")
-            await expect(page.locator("#menu")).to_be_hidden()
+            await page.get_by_role("link", name="Playbook").click()
+            await page.wait_for_url("**/playbook")
+            await expect(page.locator("#more")).to_be_hidden()
             assert not page.problems, page.problems
 
         async def phone():

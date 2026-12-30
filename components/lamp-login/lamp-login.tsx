@@ -194,7 +194,7 @@ export function LampLogin({ lang }: { lang: Lang }) {
             spellCheck={false}
             value={username}
             onChange={(event) => setUsername(event.target.value)}
-            className="mt-2 h-12 w-full rounded-t-lg border-b-2 border-brass bg-field px-4 text-base text-paper"
+            className="mt-2 h-12 w-full rounded-t-lg border-b-2 border-change bg-well px-4 text-base text-ink"
           />
 
           <label htmlFor="password" className="mt-5 block text-sm text-soft">
@@ -213,13 +213,13 @@ export function LampLogin({ lang }: { lang: Lang }) {
               onChange={(event) => setPassword(event.target.value)}
               aria-invalid={refused}
               aria-describedby="login-message"
-              className="h-12 w-full rounded-t-lg bg-field pl-4 pr-20 text-base text-paper"
+              className="h-12 w-full rounded-t-lg bg-well pl-4 pr-20 text-base text-ink"
             />
             <button
               type="button"
               aria-label={visible ? t.hideLabel : t.showLabel}
               onClick={() => setVisible(!visible)}
-              className="absolute right-1 top-0.5 h-11 cursor-pointer rounded-lg px-3 text-sm text-muted transition-colors hover:text-paper"
+              className="absolute right-1 top-0.5 h-11 cursor-pointer rounded-lg px-3 text-sm font-medium text-press hover:underline"
             >
               {visible ? t.hide : t.show}
             </button>
@@ -228,14 +228,14 @@ export function LampLogin({ lang }: { lang: Lang }) {
             </svg>
           </div>
 
-          <p id="login-message" role="alert" className="mt-3 min-h-10 text-sm leading-5 text-refuse">
+          <p id="login-message" role="alert" className="mt-3 min-h-10 text-sm leading-5 text-wrong">
             {message}
           </p>
 
           <button
             type="submit"
             aria-disabled={busy}
-            className="mt-3 h-12 w-full cursor-pointer rounded-lg bg-lamp text-base font-medium text-room transition-[background-color,transform] duration-150 hover:bg-[#ffd48f] active:scale-[0.985]"
+            className="btn mt-3 w-full"
           >
             {busy ? t.checking : t.submit}
           </button>

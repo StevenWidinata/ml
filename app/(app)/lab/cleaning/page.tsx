@@ -17,11 +17,11 @@ export default async function CleaningPage() {
   const lang = await getLang(), t = copy[lang];
   return (
     <div className="mx-auto max-w-6xl px-5 pb-28 pt-12 md:px-8 lg:pt-20">
-      <p><Link href="/lab" className="inline-flex min-h-11 items-center text-sm text-soft underline underline-offset-4 hover:text-paper">{t.back}</Link></p>
-      <h1 className="mt-2 text-5xl font-medium leading-none md:text-6xl">{text[lang].cleaning}</h1>
+      <p><Link href="/lab" className="link inline-flex min-h-12 items-center text-sm">{t.back}</Link></p>
+      <h1 className="mt-2 text-4xl font-medium leading-[1.05] md:text-6xl">{text[lang].cleaning}</h1>
       <p className="mb-10 mt-6 max-w-[66ch] leading-7 text-soft">{t.intro}</p>
       <CleanDesk lang={lang} />
-      <p className="mt-14 flex flex-wrap items-center gap-x-5 border-t border-hair pt-6 text-sm text-muted">{t.read} {more.map(([slug, name]) => <Link key={slug} href={`/learn/${slug}`} className="inline-flex min-h-11 items-center text-soft underline underline-offset-4 hover:text-paper">{name}</Link>)}</p>
+      <p className="mt-14 flex flex-wrap items-center gap-x-5 border-t border-hair pt-6 text-sm text-muted">{t.read} {more.map(([slug, name]) => <Link key={slug} href={`/learn/${slug}`} className="link inline-flex min-h-12 items-center">{name}</Link>)}</p>
     </div>
   );
 }
