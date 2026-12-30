@@ -62,6 +62,14 @@ MISSIONS = {
     "stacking": [("slide", "C of the model on top", -2)],
     "autogluon": [("tick", "Leave the leaky column in")],
     "gaussian-process": [("slide", "Length scale", 1)],
+    "lag-features": [("slide", "Shortest lag, in days", 6)],
+    "exponential-smoothing": [("pick", "Trend", "Turns before the forecast"), ("slide", "alpha", 2)],
+    "arima": [("slide", "Past days it uses", 4)],
+    "prophet": [("pick", "Trend", "Turns before the forecast"), ("slide", "Places where the trend may bend", 2)],
+    "ranking": [("press", "Move up Item C"), ("press", "Move up Item C")],
+    "matrix-factorisation": [("slide", "Numbers per person and film", 1)],
+    "graph-networks": [("slide", "Rounds", 3)],
+    "reinforcement-learning": [("slide", "Games played", 2)],
 }
 UNTESTED = {"umap", "tabnet", "tabpfn", "autogluon", "roberta", "deberta", "sentence-embeddings", "llm", "swin", "yolo", "whisper", "reinforcement-learning"}  # no recorded experiment
 os.makedirs(OUT, exist_ok=True)

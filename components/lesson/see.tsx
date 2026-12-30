@@ -14,6 +14,7 @@ const areas: [ComponentType<Props & { slug: string }>, string][] = [
   [dynamic(() => import("./pictures/shapes")), "lasso elastic-net svm lda-qda gam pca svd nmf autoencoder"],
   [dynamic(() => import("./pictures/groups")), "k-means hierarchical dbscan hdbscan gmm tsne umap isolation-forest lof"],
   [dynamic(() => import("./pictures/ensembles")), "voting bagging blending hill-climbing stacking autogluon gaussian-process"],
+  [dynamic(() => import("./pictures/time")), "lag-features exponential-smoothing arima prophet ranking matrix-factorisation graph-networks reinforcement-learning"],
 ];
 const files = Object.fromEntries(areas.flatMap(([file, slugs]) => slugs.split(" ").map((s) => [s, file])));
 

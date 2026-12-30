@@ -39,7 +39,7 @@ export function ForecastLab({ lab, lang }: { lab: ForecastConfig; lang: Lang }) 
   const past = all.slice(0, 84), future = all.slice(84), guess = useMemo(() => forecast(all.slice(0, 84), 28, lab.method, lab.values[at]), [all, lab, at]);
   const { range, ticks } = scale([...all, ...guess]);
   return (
-    <LabFrame lang={lang} intro={t.series} tries={lab.tries}
+    <LabFrame lang={lang} intro={t.series} tries={lab.tries} now={{ facts: { value: lab.values[at], turn, miss: rmse(guess, future) } }}
       picture={<LineChart lang={lang} x={all.map((_, i) => i + 1)} marker={84} percent={false} range={range} ticks={ticks} xLabel={t.day} yLabel={t.sold} series={[{ name: t.real, color: ZERO, values: all }, { name: t.guess, color: ONE, values: all.map((_, i) => (i < 84 ? NaN : guess[i - 84])) }]} />}
       controls={<>
         <div className="grid grid-cols-2 gap-x-5 gap-y-4 text-sm text-soft">
@@ -65,7 +65,7 @@ export function FactorLab({ lab, lang }: { lab: TextLab; lang: Lang }) {
   const guess = useMemo(() => factorise(FULL.map((r, u) => r.map((v, i) => (EMPTY.has(u * 6 + i) || HIDDEN.has(u * 6 + i) ? null : v))), size, epochs, 3), [size, epochs]);
   const error = (keep: (c: number) => boolean) => { const cells = FULL.flat().map((v, c) => [v, guess[Math.floor(c / 6)][c % 6], c]).filter((x) => keep(x[2])); return fixed(rmse(cells.map((c) => c[0]), cells.map((c) => c[1])), 2, lang); };
   return (
-    <LabFrame lang={lang} intro={t.table} tries={lab.tries}
+    <LabFrame lang={lang} intro={t.table} tries={lab.tries} now={{ facts: { size, epochs } }}
       picture={<>
         <table className="w-full table-fixed border-separate border-spacing-1 text-center tabular-nums">
           <thead><tr><td />{FILMS.map((_, i) => <th key={i} scope="col" className="text-xs font-normal text-muted"><span className="sr-only">{t.film} </span>{"ABCDEF"[i]}</th>)}</tr></thead>
@@ -92,7 +92,7 @@ export function RankLab({ lab, lang }: { lab: TextLab; lang: Lang }) {
   const [order, setOrder] = useState(START);
   const hits = order.map((i) => WANTED.has(i)), s = rankScores(hits, 3), values = [s.ap, s.ndcg, s.first, rankScores(hits.slice(0, 5), 3).recall];
   return (
-    <LabFrame lang={lang} intro={t.rank} tries={lab.tries}
+    <LabFrame lang={lang} intro={t.rank} tries={lab.tries} now={{ facts: { first: s.first, ndcg: s.ndcg } }}
       picture={<ol className="space-y-1.5">{order.map((item, i) => (
         <li key={item} className={`flex h-12 items-center gap-4 rounded-lg pl-4 pr-1 ${WANTED.has(item) ? "bg-group-a text-page" : "bg-well text-soft"}`}>
           <span className="w-5 tabular-nums">{i + 1}</span><span className="flex-1">{t.item} {"ABCDEFGHIJ"[item]}{WANTED.has(item) && `, ${t.wanted}`}</span>
@@ -114,7 +114,7 @@ export function FlowLab({ lab, lang }: { lab: TextLab; lang: Lang }) {
   const label = now.map((s) => (s.some((v) => v > 0) ? s.indexOf(Math.max(...s)) : -1));
   const open = nodes.map((_, i) => i).filter((i) => known[i] === null && label[i] >= 0);
   return (
-    <LabFrame lang={lang} intro={t.flow} tries={lab.tries}
+    <LabFrame lang={lang} intro={t.flow} tries={lab.tries} now={{ facts: { round, share, left: known.filter((k) => k === null).length - open.length } }}
       picture={<>
         <svg viewBox="-12 -12 1024 724" role="img" aria-label={t.graph} className="w-full rounded-lg bg-well">
           {links.map(([a, b], i) => <line key={i} x1={nodes[a][0] * 1000} y1={nodes[a][1] * 700} x2={nodes[b][0] * 1000} y2={nodes[b][1] * 700} stroke="var(--color-muted)" strokeOpacity="0.4" strokeWidth="1.5" />)}
@@ -143,7 +143,7 @@ export function MazeLab({ lab, lang }: { lab: TextLab; lang: Lang }) {
   const long = useMemo(() => { const all = qLearn(600, explore / 100, seed).totals; return Array.from({ length: 30 }, (_, i) => all.slice(i * 20, i * 20 + 20).reduce((a, b) => a + b, 0) / 20); }, [explore, seed]);
   const { range, ticks } = scale(long), centre = (s: number) => [(s % 8) * 10 + 5, Math.floor(s / 8) * 10 + 5];
   return (
-    <LabFrame lang={lang} intro={t.maze} tries={lab.tries}
+    <LabFrame lang={lang} intro={t.maze} tries={lab.tries} now={{ facts: { games: GAMES[at], explore, reached } }}
       picture={<>
         <svg viewBox="0 0 80 80" role="img" aria-label={t.alt} className="w-full rounded-lg bg-well">
           {MAZE.flatMap((row, r) => [...row].map((kind, c) => {
