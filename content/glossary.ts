@@ -22,6 +22,8 @@ export const glossary = {
   tree: w("tree", "pohon", "A list of yes or no questions, one after the other, that ends in a guess.", "Daftar pertanyaan ya atau tidak, satu demi satu, yang berakhir dengan tebakan."),
   leaf: w("leaf", "daun", "The end of a tree: a box of rows that all get the same guess.", "Ujung sebuah pohon: kotak berisi baris yang semuanya mendapat tebakan sama."),
   round: w("round", "putaran", "One turn of learning, in which one more small helper is added.", "Satu giliran belajar, yaitu saat satu penolong kecil ditambahkan."),
+  group: w("group", "kelompok", "Rows that are close to each other. Nobody gave them a name before.", "Baris yang saling berdekatan. Sebelumnya tidak ada yang memberi mereka nama."),
+  neighbour: w("neighbour", "tetangga", "A row whose numbers are very close to yours.", "Baris yang angkanya sangat dekat dengan milikmu."),
   part: w("building block", "bagian penyusun", "A simple shape or list that is added up with others to rebuild a row.", "Bentuk atau daftar sederhana yang dijumlahkan dengan yang lain untuk membangun ulang sebuah baris."),
   code: w("code", "kode", "A few numbers that stand for something much bigger.", "Beberapa angka yang mewakili sesuatu yang jauh lebih besar."),
   k: w("k", "k", "The number of neighbours you ask.", "Jumlah tetangga yang kamu tanya."),

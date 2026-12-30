@@ -46,6 +46,15 @@ MISSIONS = {
     "svd": [("slide", "Numbers kept per picture", -3)],
     "nmf": [("slide", "Numbers kept per picture", 2)],
     "autoencoder": [("slide", "Numbers kept per picture", -2)],
+    "k-means": [("press", "Next round")] * 4,
+    "hierarchical": [("pick", "Points", "Stretched groups"), ("pick", "How distance between groups is measured", "Nearest pair"), ("slide", "Stop at this many groups", 3)],
+    "dbscan": [("slide", "Reach (eps)", 4)],
+    "hdbscan": [("slide", "Smallest group", -3)],
+    "gmm": [("pick", "Shape of each group", "Only circles")],
+    "tsne": [("slide", "perplexity", -3)],
+    "umap": [("slide", "Strings for each row (n_neighbors)", -3)],
+    "isolation-forest": [("slide", "Trees", 3)],
+    "lof": [("slide", "Neighbours", -1)],
 }
 UNTESTED = {"umap", "tabnet", "tabpfn", "autogluon", "roberta", "deberta", "sentence-embeddings", "llm", "swin", "yolo", "whisper", "reinforcement-learning"}  # no recorded experiment
 os.makedirs(OUT, exist_ok=True)
@@ -194,7 +203,7 @@ async def main():
                     for _ in range(abs(value)):
                         await page.keyboard.press("ArrowRight" if value > 0 else "ArrowLeft")
                 elif kind == "pick":
-                    await page.locator("#try").get_by_label(label).select_option(label=value)
+                    await page.locator("#try").get_by_role("combobox", name=label).select_option(label=value)
                 elif kind == "tick":
                     await page.get_by_label(label).set_checked(value is not False)
                 else:
