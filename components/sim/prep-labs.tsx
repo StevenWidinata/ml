@@ -180,7 +180,7 @@ export function DigitLab({ lab, lang }: LabProps) {
   const picture = useMemo(() => changed(start, c), [start, c]);
   const votes = useMemo(() => lookalikes(picture, digits.filter((_, i) => i !== first)), [picture, first]);
   return (
-    <LabFrame lang={lang} intro={t("A real handwritten digit from the UCI set. Change it, and see which of 159 other digits it now looks like.", "Angka tulisan tangan asli dari kumpulan UCI. Ubah, dan lihat angka mana dari 159 lainnya yang sekarang mirip dengannya.")} tries={lab.tries}
+    <LabFrame lang={lang} intro={t("A real handwritten digit from the UCI set. Change it, and see which of 159 other digits it now looks like.", "Angka tulisan tangan asli dari kumpulan UCI. Ubah, dan lihat angka mana dari 159 lainnya yang sekarang mirip dengannya.")} tries={lab.tries} now={{ facts: { digit, looks: votes[0][0] } }}
       picture={<div className="grid grid-cols-2 gap-4 text-sm text-soft"><div><p className="mb-2">{t("Before", "Sebelum")}</p><Plane values={start} side={8} label={t(`The digit ${digit}`, `Angka ${digit}`)} /></div><div><p className="mb-2">{t("After", "Sesudah")}</p><Plane values={picture} side={8} label={t(`The changed digit, looks like ${votes[0][0]}`, `Angka yang diubah, mirip ${votes[0][0]}`)} /></div></div>}
       controls={<><div className={grid}>
         <Pick label={t("Digit", "Angka")} value={digit} options={Array.from({ length: 10 }, (_, i) => ({ value: i, label: String(i) }))} onChange={setDigit} />
@@ -203,7 +203,7 @@ export function SoundLab({ lab, lang }: LabProps) {
     return out as number[];
   }, [kind, n, noise, log]);
   return (
-    <LabFrame lang={lang} intro={t("One second of made-up sound, drawn live. Time runs right, pitch from 0 to 800 Hz upwards.", "Satu detik suara buatan, digambar langsung. Waktu ke kanan, nada dari 0 sampai 800 Hz ke atas.")} tries={lab.tries}
+    <LabFrame lang={lang} intro={t("One second of made-up sound, drawn live. Time runs right, pitch from 0 to 800 Hz upwards.", "Satu detik suara buatan, digambar langsung. Waktu ke kanan, nada dari 0 sampai 800 Hz ke atas.")} tries={lab.tries} now={{ facts: { kind, window: n } }}
       picture={<Plane values={picture} side={160} label={t(`Spectrogram with a window of ${n} values`, `Spektrogram dengan jendela ${n} nilai`)} />}
       controls={<><div className={grid}>
         <div className="col-span-2 grid"><Pick label={t("Sound", "Suara")} value={kind} options={[{ value: "tones", label: t("Two close tones, 400 and 440 Hz", "Dua nada berdekatan, 400 dan 440 Hz") }, { value: "clicks", label: t("Two clicks, 40 ms apart", "Dua klik, berjarak 40 ms") }, { value: "call", label: t("A rising call", "Suara yang menaik") }]} onChange={setKind} /></div>

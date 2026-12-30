@@ -34,7 +34,7 @@ export function WordsLab({ lab, lang }: { lab: TextLab; lang: Lang }) {
   const table = useMemo(() => tfidf([review, ...OTHERS], by), [review, by]);
   const visible = (p: string) => p.replaceAll(" ", "␣");
   return (
-    <LabFrame lang={lang} intro={t.intro} tries={lab.tries}
+    <LabFrame lang={lang} intro={t.intro} tries={lab.tries} now={{ facts: { by } }}
       picture={<div className="text-sm text-soft">
         <label className="block">{t.yours}<textarea value={review} maxLength={300} rows={3} onChange={(e) => setReview(e.target.value)} className="control mt-1 w-full p-3 text-base leading-6" /></label>
         <div className="mt-4 grid"><Pick label={t.by} value={by} options={[{ value: "words", label: t.words }, { value: "characters", label: t.characters }]} onChange={setBy} /></div>
@@ -53,7 +53,7 @@ export function MaskLab({ lab, lang }: { lab: TextLab; lang: Lang }) {
   const [at, setAt] = useState(3);
   const { words, guesses: all } = guesses.texts[text];
   return (
-    <LabFrame lang={lang} intro={t.mask(`${Math.round(guesses.hits * 100)}%`)} tries={lab.tries}
+    <LabFrame lang={lang} intro={t.mask(`${Math.round(guesses.hits * 100)}%`)} tries={lab.tries} now={{ facts: { at, sure: +all[at][0][1] } }}
       picture={<div className="text-sm text-soft">
         <div className="grid"><Pick label={t.sentence} value={text} options={guesses.texts.map((s, i) => ({ value: i, label: s.words.join(" ") }))} onChange={(v) => { setText(v); setAt(3); }} /></div>
         <p className="mb-2 mt-6">{t.hide}</p>

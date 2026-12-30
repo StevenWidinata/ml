@@ -41,7 +41,7 @@ export function FilterLab({ lab, lang }: { lab: TextLab; lang: Lang }) {
   const pooled = useMemo(() => Array.from({ length: 64 }, (_, i) => { const r = Math.floor(i / 8) * 2, c = (i % 8) * 2; return Math.max(0, after[r * 16 + c], after[r * 16 + c + 1], after[r * 16 + 16 + c], after[r * 16 + 17 + c]); }), [after]);
   const preset = FILTERS.findIndex((f) => f.k.every((v, i) => v === kernel[i]));
   return (
-    <LabFrame lang={lang} intro={t.cnn} tries={lab.tries}
+    <LabFrame lang={lang} intro={t.cnn} tries={lab.tries} now={{ facts: { shape, preset } }}
       picture={<div className="grid grid-cols-2 gap-4 text-sm text-soft">
         <div><p className="mb-2">{t.before}</p><Plane values={picture} side={16} label={pictures[shape].label} /></div>
         <div><p className="mb-2">{t.after}</p><Plane values={after} side={16} signed label={t.after} /></div>
@@ -72,7 +72,7 @@ export function BoxLab({ lab, lang }: { lab: TextLab; lang: Lang }) {
   for (const i of kept) { const o = [...free].find((k) => overlap(OBJECTS[k], PROPOSED[i]) >= 0.5); if (o !== undefined) { free.delete(o); hits++; } }
   const facts: [string, string][] = [[t.kept, String(kept.length)], [t.found, `${hits} / 3`], [t.wrong, String(kept.length - hits)]];
   return (
-    <LabFrame lang={lang} intro={t.box} tries={lab.tries}
+    <LabFrame lang={lang} intro={t.box} tries={lab.tries} now={{ facts: { hits, wrong: kept.length - hits } }}
       picture={<svg viewBox="0 0 100 64" role="img" aria-label={t.alt} className="w-full rounded-lg bg-well">
         {OBJECTS.map((o, i) => <g key={i}><ellipse cx={o.x + o.w / 2} cy={o.y + o.h * 0.66} rx={o.w / 2} ry={o.h * 0.34} fill="#d8cbb0" /><circle cx={o.x + o.w / 2} cy={o.y + o.h * 0.22} r={o.h * 0.22} fill="#c2b28f" /><rect x={o.x} y={o.y} width={o.w} height={o.h} fill="none" stroke="#6e7b91" strokeWidth="0.4" strokeDasharray="1.4 1" /></g>)}
         {kept.map((i) => { const b = PROPOSED[i]; return <g key={i}><rect x={b.x} y={b.y} width={b.w} height={b.h} fill="none" stroke="#5b1f57" strokeWidth="0.7" /><text x={b.x + 0.8} y={b.y - 0.9} fontSize="3.4" fill="#2b2a33">{fixed(b.score, 2, lang)}</text></g>; })}

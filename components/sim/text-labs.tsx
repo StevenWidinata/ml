@@ -13,7 +13,7 @@ const field = "control mt-1 w-full p-3 text-base leading-7";
 function StepLab({ lab, lang, steps, first, intro, link }: LabProps & { steps: StepKey[]; first: { en: string; id: string }; intro: string; link: string }) {
   const t = say(lang), [text, setText] = useState(first[lang]), [on, setOn] = useState<StepKey[]>(steps.filter((s) => s !== "stopwords" && s !== "endings")), runs = clean(text, on), after = runs.at(-1)?.after ?? text;
   return (
-    <LabFrame lang={lang} intro={intro} tries={lab.tries}
+    <LabFrame lang={lang} intro={intro} tries={lab.tries} now={{ facts: Object.fromEntries(steps.map((k) => [k, on.includes(k)])) }}
       picture={<><label className="block text-sm text-soft">{t("Your text", "Teksmu")}<textarea value={text} rows={4} maxLength={600} spellCheck={false} onChange={(e) => setText(e.target.value)} className={field} /></label>
         <p aria-live="polite" className="mt-5 min-h-16 text-lg leading-8 [overflow-wrap:anywhere]"><Marked before={text} after={after} /></p>
         <p className="mt-4 text-sm"><Link href="/lab/cleaning" className="link inline-flex min-h-12 items-center">{link}</Link></p></>}
@@ -27,7 +27,7 @@ export function CleaningLab(props: LabProps) {
 }
 export function SlangLab(props: LabProps) {
   const t = say(props.lang);
-  return <StepLab {...props} steps={["repeats", "slang", "typos"]} first={{ en: "Battrey is gr8, the scren is not. thx! My frend Hansel in Solo aggrees", id: "Kualtias bgs bgt, pengirman cepat. thx! Teman gw Hansel di Solo stuju" }} link={t("Open the full cleaning desk", "Buka meja pembersihan lengkap")}
+  return <StepLab {...props} steps={["repeats", "slang", "typos"]} first={{ en: "Battrey is gr8, the scren is not. thx! My frend Hansel in Batang aggrees", id: "Kualtias bgs bgt, pengirman cepat. thx! Teman gw Hansel di Batang stuju" }} link={t("Open the full cleaning desk", "Buka meja pembersihan lengkap")}
     intro={t("A short list of slang and 100 known words, in English and Indonesian. A word one letter away from a known one is replaced.", "Daftar slang pendek dan 100 kata yang dikenal, dalam bahasa Inggris dan Indonesia. Kata yang berjarak satu huruf dari kata yang dikenal akan diganti.")} />;
 }
 
@@ -39,7 +39,7 @@ export function CutLab({ lab, lang }: LabProps) {
   const t = say(lang), words = LONG[lang].split(" "), [room, setRoom] = useState(30), [how, setHow] = useState<Keep>("head"), [share, setShare] = useState(25), [at, setAt] = useState(0);
   const pieces = keepWords(words.length, room, how, share / 100), shown = how === "windows" ? [pieces[Math.min(at, pieces.length - 1)]] : pieces, inside = (i: number) => shown.some(([a, b]) => i >= a && i < b);
   return (
-    <LabFrame lang={lang} intro={t("A review with a complaint at the start and a verdict at the end. The model has room for fewer words than that. Dark words are what it reads.", "Ulasan dengan keluhan di awal dan kesimpulan di akhir. Ruang model lebih kecil dari itu. Kata yang gelap adalah yang dibacanya.")} tries={lab.tries}
+    <LabFrame lang={lang} intro={t("A review with a complaint at the start and a verdict at the end. The model has room for fewer words than that. Dark words are what it reads.", "Ulasan dengan keluhan di awal dan kesimpulan di akhir. Ruang model lebih kecil dari itu. Kata yang gelap adalah yang dibacanya.")} tries={lab.tries} now={{ facts: { how, room } }}
       picture={<p className="text-lg leading-8">{words.map((w, i) => <span key={i} className={inside(i) ? "text-ink" : "text-muted"}>{w} </span>)}</p>}
       controls={<><div className={grid}>
         <div className="col-span-2 grid"><Pick label={t("Keep", "Simpan")} value={how} options={[{ value: "head", label: t("The start", "Bagian awal") }, { value: "tail", label: t("The end", "Bagian akhir") }, { value: "ends", label: t("Start and end", "Awal dan akhir") }, { value: "windows", label: t("Everything, in overlapping windows", "Semuanya, dalam jendela bertumpuk") }]} onChange={setHow} /></div>

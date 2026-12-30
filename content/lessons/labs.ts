@@ -12,7 +12,7 @@ export type MapLab = Base & { type: "map"; kind: Kind; key: string; fixed?: Para
 export type CurveLab = Base & { type: "curve"; kind: CurveKind; truth?: Truth; noise?: number; mix?: boolean };
 export type ClusterLab = Base & { type: "cluster"; kind: ClusterKind; scene: Scene };
 export type PictureLab = { type: "picture"; method: "pca" | "svd" | "nmf" | "autoencoder" | "tsne"; tries: Localized[] };
-export type TextLab = { type: "robot" | "web" | "order" | "words" | "mask" | "filter" | "boxes" | "factors" | "rank" | "flow" | "maze" | "missing" | "outlier" | "copies" | "ruler" | "encoding" | "target" | "people" | "clock" | "luck" | "alarm" | "digit" | "sound" | "folds" | "strangers" | "time" | "tries" | "files" | "leak" | "board" | "cleaning" | "slang" | "cut"; tries: Localized[] };
+export type TextLab = { type: "mini" | "robot" | "web" | "order" | "words" | "mask" | "filter" | "boxes" | "factors" | "rank" | "flow" | "maze" | "missing" | "outlier" | "copies" | "ruler" | "encoding" | "target" | "people" | "clock" | "luck" | "alarm" | "digit" | "sound" | "folds" | "strangers" | "time" | "tries" | "files" | "leak" | "board" | "cleaning" | "slang" | "cut"; tries: Localized[] };
 export type ForecastLab = { type: "forecast"; method: Method; label: Localized; values: number[]; start: number; tries: Localized[] };
 export type Lab = MapLab | CurveLab | ClusterLab | PictureLab | TextLab | ForecastLab;
 
@@ -78,6 +78,9 @@ export const labs: Record<string, Lab> = {
   lightgbm: { type: "map", kind: "boosting", key: "leaves", label: l("num_leaves", "num_leaves"), values: [2, 3, 4, 6, 8, 12, 16, 31], start: 4, choices: [minLeaf, rates], fixed: { trees: 50, rate: 0.1 }, tries: [
     l("Set num_leaves to 31, the default. Is it too much for 160 rows?", "Atur num_leaves ke 31, nilai default. Apakah terlalu banyak untuk 160 baris?"),
     l("Which control rescues it best: fewer leaves or bigger leaves?", "Kontrol mana yang paling menolong: daun lebih sedikit atau lebih besar?")] },
+  "word-vectors": { type: "mini", tries: [
+    l("Read 20 sentences. Which words has it hardly met yet?", "Baca 20 kalimat. Kata mana yang hampir belum ditemuinya?"),
+    l("Read 320. Does it also know that a train is not a taxi?", "Baca 320. Apakah ia juga tahu bahwa kereta bukan taksi?")] },
   autogluon: { type: "robot", tries: [
     l("Give it 5 seconds, then 60. How much better does the mix get?", "Beri 5 detik, lalu 60. Seberapa banyak campurannya membaik?"),
     l("Leave the leaky column in. Which number warns you, and when do you get to see it?", "Biarkan kolom bocornya. Angka mana yang memperingatkanmu, dan kapan kamu melihatnya?")] },

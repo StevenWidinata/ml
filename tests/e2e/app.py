@@ -70,6 +70,14 @@ MISSIONS = {
     "matrix-factorisation": [("slide", "Numbers per person and film", 1)],
     "graph-networks": [("slide", "Rounds", 3)],
     "reinforcement-learning": [("slide", "Games played", 2)],
+    "text-cleanup": [("tick", "Remove stop words")],
+    "tfidf": [("pick", "Cut the text into", "Three-letter pieces")],
+    "typos-and-slang": [("tick", "Repair typing mistakes", False)],
+    "truncation": [("pick", "Keep", "Start and end")],
+    "word-vectors": [("slide", "Sentences it has read", 3)],
+    "cnn": [("pick", "Filter", "Level edges")],
+    "augmentation": [("pick", "Digit", "6"), ("tick", "Turn upside down")],
+    "spectrograms": [("slide", "Window", 1)],
 }
 UNTESTED = {"umap", "tabnet", "tabpfn", "autogluon", "roberta", "deberta", "sentence-embeddings", "llm", "swin", "yolo", "whisper", "reinforcement-learning"}  # no recorded experiment
 os.makedirs(OUT, exist_ok=True)
