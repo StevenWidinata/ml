@@ -27,6 +27,16 @@ MISSIONS = {
     "catboost": [("pick", "Whose answers count", "Only the rows before you")],
     "extra-trees": [("pick", "Pattern", "Rings"), ("slide", "Trees", 3)],
     "adaboost": [("slide", "Rounds", 5)],
+    "missing-values": [("pick", "What you do", "Median, and mark the gap")],
+    "outliers": [("pick", "What you do with flagged values", "Divide by ten")],
+    "duplicates": [("slide", "Copies per 100 rows", 2)],
+    "scaling": [("tick", "Add one customer who earns 400,000"), ("pick", "Ruler", "Lowest to highest: 0 to 1")],
+    "encoding": [("pick", "Encoding", "One-hot")],
+    "target-encoding": [("tick", "Compute each row's average from the other folds")],
+    "group-statistics": [("slide", "How different the patients are", 6), ("tick", "Subtract each patient's own median")],
+    "dates": [("pick", "The hour as", "Three circles: 24, 12 and 8 hours")],
+    "feature-selection": [("slide", "Random columns to choose from", 2)],
+    "class-imbalance": [("slide", "Alarm from a probability of", -5)],
 }
 UNTESTED = {"umap", "tabnet", "tabpfn", "autogluon", "roberta", "deberta", "sentence-embeddings", "llm", "swin", "yolo", "whisper", "reinforcement-learning"}  # no recorded experiment
 os.makedirs(OUT, exist_ok=True)
