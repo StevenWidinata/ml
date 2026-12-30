@@ -1,6 +1,7 @@
 import { lessons } from "@/content/lessons";
 import type { Lesson } from "@/content/lessons/types";
 import { cases, realData } from "@/content/practice/cases";
+import { simple } from "@/content/simple";
 import { steps } from "@/content/roadmap/steps";
 import { text, type Lang, type Localized } from "@/lib/i18n";
 import { lessonId, taskId, type Area, type Stop, type Track } from "@/lib/map";
@@ -80,7 +81,7 @@ const plan: Record<string, Plan> = {
 
 const lessonBySlug = new Map(lessons.map((x) => [x.slug, x]));
 
-/** Reading at 200 words a minute, one minute per question, and three minutes in the simulator. */
+/** Reading at 200 words a minute, one minute per question, and three minutes in the simulator. Lessons with an easy part count only that part. */
 function minutes(lesson: Lesson, lang: Lang) {
   let words = 0;
   const count = (value: unknown) => {
@@ -88,8 +89,9 @@ function minutes(lesson: Lesson, lang: Lang) {
     if (lang in value) words += String((value as Localized)[lang]).split(/\s+/).length;
     else Object.values(value).forEach(count);
   };
-  count({ ...lesson, quiz: [], sources: {} });
-  return Math.round(words / 200 + lesson.quiz.length + 3);
+  const easy = simple[lesson.slug];
+  count(easy ?? { ...lesson, quiz: [], sources: {} });
+  return Math.round(words / 200 + (easy?.check ?? lesson.quiz).length + 3);
 }
 
 /** A quiz asks about every lesson on its path, using the lessons' own questions. */
@@ -109,7 +111,7 @@ export function buildMap(lang: Lang): Area[] {
     const p = plan[step.slug];
     const stop = (ref: string): Stop => {
       const lesson = lessonBySlug.get(ref);
-      if (lesson) return { id: lessonId(ref), ids: [lessonId(ref)], kind: "lesson", area: step.slug, title: lesson.name, about: lesson.headline[lang], href: `/learn/${ref}`, minutes: minutes(lesson, lang) };
+      if (lesson) return { id: lessonId(ref), ids: [lessonId(ref)], kind: "lesson", area: step.slug, title: lesson.name, about: (simple[ref]?.question ?? lesson.headline)[lang], href: `/learn/${ref}`, minutes: minutes(lesson, lang) };
       const base = { id: `stop:${ref}`, ids: [`stop:${ref}`], area: step.slug, href: ref };
       const page = pages[ref];
       if (page) return { ...base, kind: page.kind, title: page.title[lang], about: page.about[lang] };
@@ -130,4 +132,12 @@ export function buildMap(lang: Lang): Area[] {
       trails: p.trails.map((x) => ({ name: x.name[lang], stops: x.stops.map(stop) })),
     };
   });
+}
+
+/** The stop that follows a lesson on its own path or side trail. */
+export function stopAfter(id: string, lang: Lang): Stop | undefined {
+  for (const area of buildMap(lang)) for (const stops of [...(area.tracks?.map((t) => [...t.stops, ...area.path]) ?? [area.path]), ...area.trails.map((t) => t.stops)]) {
+    const i = stops.findIndex((s) => s.id === id);
+    if (i >= 0) return stops[i + 1];
+  }
 }

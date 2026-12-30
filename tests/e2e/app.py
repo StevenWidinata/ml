@@ -135,6 +135,7 @@ async def main():
             await k.fill("9")
             await page.wait_for_timeout(200)
             await page.screenshot(path=f"{OUT}/lab-unscaled.png")
+            await page.locator("#deeper > summary").click()
             await page.get_by_label("Income decides almost every neighbour").check()
             await expect(page.get_by_text("Right.")).to_be_visible()
             await page.get_by_role("button", name="Mark lesson as done").click()
@@ -142,6 +143,58 @@ async def main():
             await page.evaluate("scrollTo(0,0)")
             await page.screenshot(path=f"{OUT}/lesson.png", full_page=True)
             assert not page.problems, page.problems
+
+        async def easy():
+            """The five lessons with the easy first part: pictures, missions, questions and the way back to the map."""
+            async def slide(page, label, key, times):
+                await page.get_by_role("slider", name=label).focus()
+                for _ in range(times):
+                    await page.keyboard.press(key)
+            async def one(slug, solve, following):
+                page = await tab(f"/learn/{slug}")
+                seen = {}
+                for i in (0, 1, 2, 3, 4, 3, 1):  # down, then back up
+                    await page.evaluate("i => { const r = document.querySelectorAll('[data-step]')[i].getBoundingClientRect(); scrollBy({ top: r.top + r.height / 2 - innerHeight * 0.68, behavior: 'instant' }) }", i)
+                    await expect(page.locator("[data-step][data-on]")).to_have_attribute("data-step", str(i))
+                    await page.wait_for_timeout(700)
+                    picture = await page.locator("#see svg").first.inner_html()
+                    assert seen.setdefault(i, picture) == picture, f"{slug}: step {i} looks different on the way back"
+                assert len(set(seen.values())) == 5, f"{slug}: the picture does not change at every step"
+                await expect(page.get_by_text("Mission done")).to_have_count(0)
+                await solve(page)
+                await expect(page.get_by_text("Mission done")).to_be_visible()
+                word = page.locator("#see .term, #try .term").first
+                await word.click()
+                await expect(page.locator(".meaning:popover-open")).to_have_count(1)
+                await page.keyboard.press("Escape")
+                await expect(page.locator(".meaning:popover-open")).to_have_count(0)
+                check = page.locator("#check")
+                for i in range(3):
+                    await expect(check.get_by_text(f"Question {i + 1} of 3")).to_be_visible()
+                    for option in await check.get_by_role("group").get_by_role("button").all():
+                        await option.click()
+                        if await check.get_by_text("Right.").count():
+                            break
+                        await expect(check.get_by_text("Not yet. Try another answer.")).to_be_visible()
+                    await check.get_by_role("button", name=re.compile("Next question|Finish")).click()
+                await expect(check.get_by_text("right on the first try")).to_be_visible()
+                await expect(page.get_by_role("button", name="Lesson done")).to_be_visible()
+                await expect(page.get_by_role("link", name=f"Next: {following}")).to_be_visible()
+                assert not page.problems, (slug, page.problems)
+                await page.context.close()
+            async def linear(page): await slide(page, "Highest power of x", "ArrowRight", 4)
+            async def ridge(page): await slide(page, "Penalty (alpha)", "ArrowRight", 3)
+            async def logistic(page):
+                await page.get_by_label("Pattern").select_option(label="Rings")
+                await page.wait_for_timeout(900)
+                await expect(page.get_by_text("Mission done")).to_have_count(0)
+                await page.get_by_label("Columns given to it").select_option(label="Plus squares")
+            async def knn(page): await slide(page, "Neighbours (k)", "ArrowLeft", 8)
+            async def bayes(page):
+                await page.get_by_label("Pattern").select_option(label="Two groups")
+                await slide(page, "Noise", "ArrowLeft", 9)
+            await asyncio.gather(one("linear-regression", linear, "Logistic regression"), one("ridge", ridge, "K-nearest neighbours"), one("logistic-regression", logistic, "Ridge"))
+            await asyncio.gather(one("knn", knn, "Naive Bayes"), one("naive-bayes", bayes, "Customer churn"))
 
         async def labs():
             page = await tab("/learn/lightgbm")
@@ -421,7 +474,7 @@ async def main():
             assert not page.problems, page.problems
 
         async def phone():
-            for path in ("/playbook", "/playbook/checklist", "/playbook/metrics", "/playbook/notebooks", "/lab/ensembling", "/practice/churn/timed", "/", "/roadmap", "/roadmap?area=features", "/quiz/validation", "/learn", "/learn/knn", "/learn/random-forest", "/learn/linear-regression", "/learn/k-means", "/learn/pca", "/learn/tfidf", "/learn/cnn", "/learn/lag-features", "/learn/graph-networks", "/learn/leakage", "/learn/time-splits", "/learn/scaling", "/learn/encoding", "/learn/text-cleanup", "/learn/leaderboard", "/lab", "/lab/cleaning", "/practice/your-data", "/practice/tremor", "/practice", "/practice/loan", "/practice/segments", "/practice/reviews", "/practice/images", "/practice/network", "/practice/data/cancer"):
+            for path in ("/playbook", "/playbook/checklist", "/playbook/metrics", "/playbook/notebooks", "/lab/ensembling", "/practice/churn/timed", "/", "/roadmap", "/roadmap?area=features", "/quiz/validation", "/learn", "/learn/knn", "/learn/ridge", "/learn/naive-bayes", "/learn/logistic-regression", "/learn/random-forest", "/learn/linear-regression", "/learn/k-means", "/learn/pca", "/learn/tfidf", "/learn/cnn", "/learn/lag-features", "/learn/graph-networks", "/learn/leakage", "/learn/time-splits", "/learn/scaling", "/learn/encoding", "/learn/text-cleanup", "/learn/leaderboard", "/lab", "/lab/cleaning", "/practice/your-data", "/practice/tremor", "/practice", "/practice/loan", "/practice/segments", "/practice/reviews", "/practice/images", "/practice/network", "/practice/data/cancer"):
                 page = await tab(path, viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
                 wide = await page.evaluate("[...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('pre, .overflow-x-auto, .sr-only, [class*=sr-only]')).slice(0,3).map(e => e.outerHTML.slice(0,120))")
                 assert not wide, (path, wide)
@@ -432,6 +485,8 @@ async def main():
         async def indonesian():
             page = await tab("/learn/knn")
             await page.get_by_role("button", name="Indonesia").click()
+            await expect(page.locator("html")).to_have_attribute("lang", "id", timeout=15_000)
+            await page.locator("#deeper > summary").click()
             await expect(page.get_by_role("heading", name="Tiga eksperimen")).to_be_visible(timeout=15_000)
             left = await page.evaluate("(() => { const m = document.querySelector('main').cloneNode(true); m.querySelectorAll('a, pre, code').forEach(e => e.remove()); return m.textContent })()")
             assert not re.search(r"\b(the|which|your|with)\b", left, re.I), "English left on the Indonesian page"
@@ -444,6 +499,7 @@ async def main():
             "quiz": lambda: quiz(),
             "winners": lambda: winners(),
             "lesson": lambda: lesson(),
+            "easy lessons": lambda: easy(),
             "every lesson": lambda: labs(),
             "practice": lambda: practice(),
             "experiment lab": lambda: lab(),

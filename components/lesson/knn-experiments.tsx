@@ -70,7 +70,7 @@ export function KnnExperiments({ lang }: { lang: Lang }) {
   const model: Record<string, string> = { Average: t.average };
   const numbers = (head: string[], rows: string[][]) => (
     <details className="mt-3 text-sm">
-      <summary className="cursor-pointer py-2 text-muted hover:text-ink">{text[lang].showTable}</summary>
+      <summary className="min-h-12 cursor-pointer py-3 font-medium text-press underline-offset-4 hover:underline">{text[lang].showTable}</summary>
       <div className="overflow-x-auto">
         <table className="w-full text-left tabular-nums text-soft">
           <thead className="text-muted"><tr>{head.map((h) => (h ? <th key={h} className="py-1 pr-4 font-normal">{h}</th> : <td key={h} />))}</tr></thead>

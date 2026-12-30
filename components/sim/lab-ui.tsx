@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { MissionCard, type Now } from "@/components/lesson/mission";
 import type { Lang, Localized } from "@/lib/i18n";
 
 export const ONE = "#5b1f57";
@@ -41,7 +42,7 @@ export function Pick<T extends string | number>({ label, value, options, onChang
     </label>
   );
 }
-export function LabFrame({ lang, intro, tries, picture, controls }: { lang: Lang; intro: string; tries: Localized[]; picture: ReactNode; controls: ReactNode }) {
+export function LabFrame({ lang, intro, tries, picture, controls, now = {} }: { lang: Lang; intro: string; tries: Localized[]; picture: ReactNode; controls: ReactNode; /** For the mission, in lessons that have one. */ now?: Now }) {
   const t = labText[lang];
   return (
     <section aria-labelledby="lab" className="rounded-2xl bg-card p-5 md:p-8">
@@ -49,7 +50,7 @@ export function LabFrame({ lang, intro, tries, picture, controls }: { lang: Lang
       <p className="mt-2 max-w-[65ch] leading-7 text-soft">{intro}</p>
       <div className="mt-6 grid gap-8 lg:grid-cols-2">
         <div className="min-w-0">{picture}</div>
-        <div className="min-w-0">{controls}</div>
+        <div className="min-w-0"><MissionCard now={now} lang={lang} />{controls}</div>
       </div>
       <h3 className="mt-8 font-medium">{t.tryTitle}</h3>
       <ol className="mt-2 list-decimal space-y-1 pl-5 leading-7 text-soft marker:text-muted">

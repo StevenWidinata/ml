@@ -2,6 +2,7 @@
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { LineChart } from "@/components/charts/line-chart";
+import { ChartHelp } from "@/components/lesson/mission";
 import type { MapLab as Config } from "@/content/lessons/labs";
 import { decimal, fixed, type Lang } from "@/lib/i18n";
 import { makeRows, type Shape } from "@/lib/sim/knn";
@@ -78,7 +79,7 @@ export function MapLab({ lab, lang }: { lab: Config; lang: Lang }) {
   const best = scores ? scores.reduce((b, s, i) => (s.cv > scores[b].cv ? i : b), 0) : 0;
   return (
     <LabFrame
-      lang={lang} intro={t.map} tries={lab.tries}
+      lang={lang} intro={t.map} tries={lab.tries} now={{ shape, ...(scores && !stale && { best: at === best, ...scores[Math.min(at, scores.length - 1)] }) }}
       picture={
         <>
           <canvas ref={canvas} role="img" aria-label={t.alt} className="aspect-square w-full rounded-lg" />
@@ -104,6 +105,7 @@ export function MapLab({ lab, lang }: { lab: Config; lang: Lang }) {
           ) : scores.length > 2 ? (
             <div className={stale ? "opacity-50" : undefined} aria-busy={stale}>
               <h3 className="mb-2 mt-6 font-medium">{t.chart}</h3>
+              <ChartHelp lang={lang} />
               <LineChart lang={lang} x={lab.values} even marker={lab.values[at]} series={[{ name: t.cv, color: ONE, values: scores.map((s) => s.cv) }, { name: t.train, color: ZERO, values: scores.map((s) => s.train), dashed: true }]} xLabel={lab.label[lang]} yLabel={t.accuracy} range={[0.4, 1]} ticks={[0.4, 0.6, 0.8, 1]} />
               <p className="mt-1 text-sm tabular-nums text-soft">{t.best(decimal(lab.values[best], lang), pct(scores[best].cv))}</p>
             </div>

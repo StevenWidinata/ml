@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 
 /* Scenery is pale and natural on purpose. Strong blue, orange, green and red have jobs elsewhere: see docs/design.md. */
-const c = { sky: "#e6edea", hill: "#d3dfbe", grass: "#bccd9c", leaf: "#88a56c", leafDark: "#6d8b55", wood: "#b58b60", woodDark: "#8c6844", stone: "#d2cabb", stoneDark: "#a89f8f", water: "#c3dade", waterDark: "#9fc3ca", cream: "#fbf1da", sun: "#efd185", roof: "#a97b6a", ink: "#5a5663" };
+export const tones = { sky: "#e6edea", hill: "#d3dfbe", grass: "#bccd9c", leaf: "#88a56c", leafDark: "#6d8b55", wood: "#b58b60", woodDark: "#8c6844", stone: "#d2cabb", stoneDark: "#a89f8f", water: "#c3dade", waterDark: "#9fc3ca", cream: "#fbf1da", sun: "#efd185", roof: "#a97b6a", ink: "#5a5663" };
+const c = tones;
 
 const Flower = ({ x, y, h, tone = c.sun }: { x: number; y: number; h: number; tone?: string }) => (
   <g>

@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { LineChart } from "@/components/charts/line-chart";
+import { ChartHelp } from "@/components/lesson/mission";
 import type { CurveLab as Config } from "@/content/lessons/labs";
 import { decimal, fixed, type Lang } from "@/lib/i18n";
 import { curveError, fitCurve, makePoints, type Truth } from "@/lib/sim/curves";
@@ -35,7 +36,7 @@ export function CurveLab({ lab, lang }: { lab: Config; lang: Lang }) {
   const cap = 0.6;
   return (
     <LabFrame
-      lang={lang} intro={t.curve} tries={lab.tries}
+      lang={lang} intro={t.curve} tries={lab.tries} now={{ shape: truth, best: !!scores && !stale && at === best }}
       picture={
         <>
           <svg viewBox="0 0 400 300" role="img" aria-label={`${t.truth}, ${t.fit}`} className="w-full rounded-lg bg-well">
@@ -72,6 +73,7 @@ export function CurveLab({ lab, lang }: { lab: Config; lang: Lang }) {
           {scores ? (
             <div className={stale ? "opacity-50" : undefined} aria-busy={stale}>
               <h3 className="mb-2 mt-6 font-medium">{t.chart}</h3>
+              <ChartHelp lang={lang} />
               <LineChart lang={lang} x={lab.values} even percent={false} marker={lab.values[at]} series={[{ name: t.cv, color: ONE, values: scores.map((s) => Math.min(cap, s.cv)) }, { name: t.train, color: ZERO, values: scores.map((s) => Math.min(cap, s.train)), dashed: true }]} xLabel={lab.label[lang]} yLabel={t.error} range={[0, cap]} ticks={[0, 0.2, 0.4, 0.6]} />
               <p className="mt-1 text-sm tabular-nums text-soft">{t.best(decimal(lab.values[best], lang), fixed(scores[best].cv, 3, lang))}</p>
             </div>

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { KnnExperiments } from "@/components/lesson/knn-experiments";
 import { CopyCode, MarkDone, Quiz } from "@/components/lesson/parts";
 import { Results } from "@/components/lesson/results";
+import { SimpleLesson } from "@/components/lesson/simple-lesson";
 import { ClusterLab } from "@/components/sim/cluster-lab";
 import { CurveLab } from "@/components/sim/curve-lab";
 import { BoxLab, FilterLab } from "@/components/sim/image-labs";
@@ -17,6 +18,7 @@ import { CleaningLab, CutLab, SlangLab } from "@/components/sim/text-labs";
 import { MaskLab, WordsLab } from "@/components/sim/word-labs";
 import { findLesson } from "@/content/lessons";
 import { labs, type TextLab } from "@/content/lessons/labs";
+import { simple } from "@/content/simple";
 import usage from "@/content/winners/usage.json";
 import { requireSession } from "@/lib/auth/require-session";
 import { text } from "@/lib/i18n";
@@ -45,12 +47,24 @@ export default async function LessonPage({ params }: Props) {
       {lesson.sources[key].title}
     </a>
   );
-  return (
-    <article className="mx-auto max-w-6xl space-y-20 px-5 pb-28 pt-10 md:space-y-28 md:px-8 lg:pt-16">
+  const easy = simple[lesson.slug];
+  const Title = easy ? "h2" : "h1";
+  const simulator = (
+    <>
+      {lesson.slug === "knn" && <KnnLab lang={lang} />}
+      {lab?.type === "map" && <MapLab lab={lab} lang={lang} />}
+      {lab?.type === "cluster" && <ClusterLab lab={lab} lang={lang} />}
+      {lab?.type === "picture" && <PictureLab lab={lab} lang={lang} />}
+      {lab?.type === "forecast" && <ForecastLab lab={lab} lang={lang} />}
+      {lab && lab.type in special && (() => { const Special = special[lab.type as TextLab["type"]]; return <Special lab={lab as TextLab} lang={lang} />; })()}
+      {lab?.type === "curve" && <CurveLab lab={lab} lang={lang} />}
+    </>
+  );
+  const top = (
       <header className="grid gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16">
         <div>
           <p className="text-lg font-semibold text-soft">{lesson.name}</p>
-          <h1 className="mt-3 text-4xl font-medium leading-[1.08] md:text-6xl">{lesson.headline[lang]}</h1>
+          <Title className={`mt-3 font-medium leading-[1.08] ${easy ? "text-3xl md:text-4xl" : "text-4xl md:text-6xl"}`}>{lesson.headline[lang]}</Title>
           {lesson.idea.map((p) => (
             <p key={p.en} className="mt-6 max-w-[62ch] text-lg leading-8 text-soft">{p[lang]}</p>
           ))}
@@ -69,15 +83,9 @@ export default async function LessonPage({ params }: Props) {
           </ul>
         </aside>
       </header>
-
-      {lesson.slug === "knn" && <KnnLab lang={lang} />}
-      {lab?.type === "map" && <MapLab lab={lab} lang={lang} />}
-      {lab?.type === "cluster" && <ClusterLab lab={lab} lang={lang} />}
-      {lab?.type === "picture" && <PictureLab lab={lab} lang={lang} />}
-      {lab?.type === "forecast" && <ForecastLab lab={lab} lang={lang} />}
-      {lab && lab.type in special && (() => { const Special = special[lab.type as TextLab["type"]]; return <Special lab={lab as TextLab} lang={lang} />; })()}
-      {lab?.type === "curve" && <CurveLab lab={lab} lang={lang} />}
-
+  );
+  const rest = (
+    <>
       <section className="grid gap-10 md:grid-cols-2 md:gap-16">
         {([["useWhen", lesson.useWhen], ["avoidWhen", lesson.avoidWhen]] as const).map(([key, list]) => (
           <div key={key}>
@@ -133,10 +141,12 @@ export default async function LessonPage({ params }: Props) {
       <section>
         <h2 className={`${h2} mb-8`}>{t.quiz}</h2>
         <Quiz quiz={lesson.quiz} lang={lang} />
+        {!easy && (
         <div className="mt-10 flex flex-wrap items-center gap-4">
           <MarkDone slug={lesson.slug} lang={lang} />
           <Link href="/roadmap" className="btn-soft">{t.map.back}</Link>
         </div>
+        )}
       </section>
 
       <footer className="border-t border-hair pt-6 text-sm leading-7 text-muted">
@@ -144,6 +154,14 @@ export default async function LessonPage({ params }: Props) {
         <ul>{Object.keys(lesson.sources).map((key) => <li key={key}>{source(key)}</li>)}</ul>
         <p className="mt-2">{t.checked} <time dateTime={lesson.checked}>{lesson.checked}</time></p>
       </footer>
+    </>
+  );
+  if (easy) return <SimpleLesson lesson={lesson} easy={easy} lang={lang} simulator={simulator}><div className="space-y-20 md:space-y-28">{top}{rest}</div></SimpleLesson>;
+  return (
+    <article className="mx-auto max-w-6xl space-y-20 px-5 pb-28 pt-10 md:space-y-28 md:px-8 lg:pt-16">
+      {top}
+      {simulator}
+      {rest}
     </article>
   );
 }

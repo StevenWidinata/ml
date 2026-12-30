@@ -2,6 +2,7 @@
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { LineChart } from "@/components/charts/line-chart";
+import { ChartHelp, MissionCard } from "@/components/lesson/mission";
 import { fixed, type Lang } from "@/lib/i18n";
 import { curve, makeRows, neighbours, vote, type Metric, type Row, type Shape, type Weights } from "@/lib/sim/knn";
 
@@ -183,6 +184,7 @@ export function KnnLab({ lang }: { lang: Lang }) {
         </div>
 
         <div className="min-w-0">
+          <MissionCard now={{ shape, cv: scores.cv[k - 1], train: scores.train[k - 1] }} lang={lang} />
           <div className="grid grid-cols-2 gap-x-5 gap-y-4 text-sm text-soft">
             {/* An output inside a label would steal it from the slider. */}
             <div className="col-span-2">
@@ -215,6 +217,7 @@ export function KnnLab({ lang }: { lang: Lang }) {
             </label>
           </div>
           <h3 className="mb-2 mt-6 font-medium">{t.chart}</h3>
+          <ChartHelp lang={lang} />
           <LineChart
  lang={lang}
             x={scores.cv.map((_, i) => i + 1)}
@@ -232,7 +235,7 @@ export function KnnLab({ lang }: { lang: Lang }) {
         {t.tries.map((line) => <li key={line}>{line}</li>)}
       </ol>
       <details className="mt-5">
-        <summary className="font-medium text-press hover:underline underline-offset-4 cursor-pointer py-2">{t.rows}</summary>
+        <summary className="font-medium text-press hover:underline underline-offset-4 min-h-12 cursor-pointer py-3">{t.rows}</summary>
         <table className="mt-2 w-full max-w-md text-left text-sm tabular-nums">
           <thead className="text-muted"><tr><th className="py-1.5 font-normal">{t.age}</th><th className="font-normal">{t.income}</th><th className="font-normal">{t.label}</th></tr></thead>
           <tbody>
