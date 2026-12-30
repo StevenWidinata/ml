@@ -113,7 +113,7 @@ export default async function LessonPage({ params }: Props) {
             {lesson.settings.map((s) => (
               <tr key={s.name} className="border-t border-hair align-top max-md:block max-md:py-4">
                 <th scope="row" className="py-3 pr-6 font-medium max-md:block max-md:py-0"><code className="font-mono text-[0.95em]">{s.name}</code></th>
-                <td className="py-3 pr-6 font-semibold text-ink max-md:block max-md:py-0"><code className="font-mono text-[0.95em] md:whitespace-nowrap">{s.start}</code></td>
+                <td className="py-3 pr-6 font-semibold text-ink [overflow-wrap:anywhere] max-md:block max-md:py-0"><code className="font-mono text-[0.95em] md:whitespace-nowrap">{s.start}</code></td>
                 <td className="max-w-[56ch] py-3 text-soft max-md:block max-md:py-0">{s.effect[lang]}</td>
               </tr>
             ))}

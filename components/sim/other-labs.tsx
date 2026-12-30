@@ -94,9 +94,9 @@ export function RankLab({ lab, lang }: { lab: TextLab; lang: Lang }) {
   return (
     <LabFrame lang={lang} intro={t.rank} tries={lab.tries} now={{ facts: { first: s.first, ndcg: s.ndcg } }}
       picture={<ol className="space-y-1.5">{order.map((item, i) => (
-        <li key={item} className={`flex h-12 items-center gap-4 rounded-lg pl-4 pr-1 ${WANTED.has(item) ? "bg-group-a text-page" : "bg-well text-soft"}`}>
+        <li key={item} className={`flex min-h-15 items-center gap-4 rounded-lg pl-4 pr-1 ${WANTED.has(item) ? "bg-group-a text-page" : "bg-well text-soft"}`}>
           <span className="w-5 tabular-nums">{i + 1}</span><span className="flex-1">{t.item} {"ABCDEFGHIJ"[item]}{WANTED.has(item) && `, ${t.wanted}`}</span>
-          {i > 0 && <button type="button" aria-label={`${t.up} ${t.item} ${"ABCDEFGHIJ"[item]}`} onClick={() => setOrder(order.with(i, order[i - 1]).with(i - 1, item))} className="h-9 cursor-pointer rounded-lg border-2 border-press bg-card px-3 text-sm font-semibold text-press hover:bg-press-tint">{t.up}</button>}
+          {i > 0 && <button type="button" aria-label={`${t.up} ${t.item} ${"ABCDEFGHIJ"[item]}`} onClick={() => setOrder(order.with(i, order[i - 1]).with(i - 1, item))} className="h-12 cursor-pointer rounded-lg border-2 border-press bg-card px-3 text-sm font-semibold text-press hover:bg-press-tint">{t.up}</button>}
         </li>
       ))}</ol>}
       controls={<><Facts rows={t.scores.map((n, i) => [n, fixed(values[i], 3, lang)])} /><button type="button" onClick={() => setOrder(START)} className={`${quiet} mt-6`}>{t.reset}</button></>}

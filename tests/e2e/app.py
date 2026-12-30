@@ -257,8 +257,12 @@ async def main():
                 for i in (0, 1, 2, 3, 4, 3, 1):  # down, then back up
                     await page.evaluate("i => { const r = document.querySelectorAll('[data-step]')[i].getBoundingClientRect(); scrollBy({ top: r.top + r.height / 2 - innerHeight * 0.68, behavior: 'instant' }) }", i)
                     await expect(page.locator("[data-step][data-on]")).to_have_attribute("data-step", str(i))
-                    await page.wait_for_timeout(700)
-                    picture = (await page.locator("#see svg").first.inner_html()).replace("<!-- -->", "")  # marks React leaves in text from the server
+                    last, picture = None, ""
+                    await page.wait_for_timeout(500)
+                    while picture != last:  # wait until the picture has come to rest, also on a busy computer
+                        last = picture
+                        await page.wait_for_timeout(200)
+                        picture = (await page.locator("#see svg").first.inner_html()).replace("<!-- -->", "")  # marks React leaves in text from the server
                     assert seen.setdefault(i, picture) == picture, f"{slug}: step {i} looks different on the way back"
                 assert len(set(seen.values())) == 5, f"{slug}: the picture does not change at every step"
                 await expect(page.get_by_text("Mission done")).to_have_count(0)
