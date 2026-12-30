@@ -12,6 +12,8 @@ export type RoadmapStep = {
   cases?: string[];
   /** Links to the experiment lab. */
   lab?: true;
+  /** Other pages of this site. */
+  pages?: string[];
   evidence?: { text: Localized; title: string; url: string };
 };
 
@@ -168,6 +170,7 @@ export const steps: RoadmapStep[] = [
       { en: "Add models one by one, keeping only those that raise the fold score", id: "Tambah model satu per satu, simpan hanya yang menaikkan skor fold" },
     ],
     lessons: ["bagging", "blending", "hill-climbing", "stacking", "voting", "autogluon"],
+    pages: ["/lab/ensembling", "/playbook/notebooks"],
     evidence: {
       text: { en: "Hill climbing and stacking are both credited with first places in Kaggle Playground competitions.", id: "Hill climbing dan stacking sama-sama disebut dalam solusi juara pertama kompetisi Playground Kaggle." },
       ...PLAYBOOK,
@@ -183,7 +186,12 @@ export const steps: RoadmapStep[] = [
       { en: "Middle: one change per run, every run in the log", id: "Tengah: satu perubahan per run, semua tercatat" },
       { en: "Final: submit your best local score and your safest blend", id: "Akhir: kirim skor lokal terbaik dan blend teraman" },
       { en: "After: read the winners and write what you missed", id: "Sesudahnya: baca solusi pemenang dan tulis apa yang terlewat" },
+      { en: "Finish a two-hour timed run on any practice case", id: "Selesaikan latihan dua jam di kasus latihan mana pun" },
+      { en: "Finish a one-week timed run and end in the top quarter", id: "Selesaikan latihan satu minggu dan masuk seperempat teratas" },
+      { en: "Join a real competition and follow the checklist from the first day", id: "Ikut kompetisi sungguhan dan jalankan checklist sejak hari pertama" },
     ],
+    cases: ["churn", "prices", "loan", "fraud", "segments", "reviews", "sales", "images", "sounds", "shop", "network", "tremor"],
+    pages: ["/playbook", "/playbook/checklist"],
     evidence: {
       text: { en: "More than half of the 2025 winning teams were one person, and over half were first-time winners on their platform.", id: "Lebih dari separuh tim pemenang 2025 hanya satu orang, dan lebih dari separuh baru pertama kali menang di platformnya." },
       ...ML_CONTESTS,

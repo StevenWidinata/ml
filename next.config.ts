@@ -5,7 +5,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Read from disk at request time, so the build has to be told to ship them.
-  outputFileTracingIncludes: { "/api/practice/**": ["./data/cases/**/*"], "/practice/**": ["./data/cases/*/*.py"] },
+  outputFileTracingIncludes: { "/api/practice/**": ["./data/cases/**/*"], "/practice/**": ["./data/cases/*/*.py"], "/api/notebooks/**": ["./data/notebooks/*.py"], "/playbook/notebooks": ["./data/notebooks/*.py"] },
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },

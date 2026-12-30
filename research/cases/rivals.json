@@ -1,0 +1,1018 @@
+{
+ "segments": [
+  {
+   "did": {
+    "en": "K-means with 3 groups",
+    "id": "K-means dengan 3 kelompok"
+   },
+   "public": 0.7342,
+   "private": 0.704
+  },
+  {
+   "did": {
+    "en": "K-means with 4 groups",
+    "id": "K-means dengan 4 kelompok"
+   },
+   "public": 0.907,
+   "private": 0.8992
+  },
+  {
+   "did": {
+    "en": "K-means with 7 groups",
+    "id": "K-means dengan 7 kelompok"
+   },
+   "public": 0.7087,
+   "private": 0.693
+  },
+  {
+   "did": {
+    "en": "K-means on columns stretched to 0 and 1",
+    "id": "K-means pada kolom yang direntang ke 0 dan 1"
+   },
+   "public": 0.2438,
+   "private": 0.2803
+  },
+  {
+   "did": {
+    "en": "K-means after PCA to two columns",
+    "id": "K-means setelah PCA ke dua kolom"
+   },
+   "public": 0.7772,
+   "private": 0.771
+  },
+  {
+   "did": {
+    "en": "Hierarchical clustering",
+    "id": "Hierarchical clustering"
+   },
+   "public": 0.9886,
+   "private": 0.9821
+  },
+  {
+   "did": {
+    "en": "DBSCAN",
+    "id": "DBSCAN"
+   },
+   "public": 0.5345,
+   "private": 0.5331
+  },
+  {
+   "did": {
+    "en": "Gaussian mixture with 4 groups",
+    "id": "Gaussian mixture dengan 4 kelompok"
+   },
+   "public": 0.9083,
+   "private": 0.914
+  },
+  {
+   "did": {
+    "en": "Split customers by basket size",
+    "id": "Membagi pelanggan menurut besar belanja"
+   },
+   "public": 0.3326,
+   "private": 0.3332
+  }
+ ],
+ "churn": [
+  {
+   "did": {
+    "en": "K-nearest neighbours, 25 neighbours",
+    "id": "K-nearest neighbours, 25 tetangga"
+   },
+   "public": 0.7575,
+   "private": 0.7199
+  },
+  {
+   "did": {
+    "en": "One decision tree, 6 levels",
+    "id": "Satu decision tree, 6 tingkat"
+   },
+   "public": 0.6899,
+   "private": 0.7209
+  },
+  {
+   "did": {
+    "en": "Random forest, 150 trees",
+    "id": "Random forest, 150 pohon"
+   },
+   "public": 0.7812,
+   "private": 0.7615
+  },
+  {
+   "did": {
+    "en": "Extra trees, 150 trees",
+    "id": "Extra trees, 150 pohon"
+   },
+   "public": 0.772,
+   "private": 0.765
+  },
+  {
+   "did": {
+    "en": "LightGBM with default settings",
+    "id": "LightGBM dengan setelan bawaan"
+   },
+   "public": 0.7397,
+   "private": 0.7503
+  },
+  {
+   "did": {
+    "en": "LightGBM, 1,500 trees and no early stopping",
+    "id": "LightGBM, 1.500 pohon tanpa early stopping"
+   },
+   "public": 0.7148,
+   "private": 0.7248
+  },
+  {
+   "did": {
+    "en": "LightGBM, 200 small trees",
+    "id": "LightGBM, 200 pohon kecil"
+   },
+   "public": 0.7817,
+   "private": 0.7802
+  },
+  {
+   "did": {
+    "en": "Small neural network",
+    "id": "Jaringan saraf kecil"
+   },
+   "public": 0.7697,
+   "private": 0.7292
+  },
+  {
+   "did": {
+    "en": "Naive Bayes",
+    "id": "Naive Bayes"
+   },
+   "public": 0.67,
+   "private": 0.6341
+  },
+  {
+   "did": {
+    "en": "Average of random forest and LightGBM",
+    "id": "Rata-rata random forest dan LightGBM"
+   },
+   "public": 0.7896,
+   "private": 0.777
+  }
+ ],
+ "tremor": [
+  {
+   "did": {
+    "en": "K-nearest neighbours, 25 neighbours",
+    "id": "K-nearest neighbours, 25 tetangga"
+   },
+   "public": 0.6735,
+   "private": 0.6286
+  },
+  {
+   "did": {
+    "en": "One decision tree, 6 levels",
+    "id": "Satu decision tree, 6 tingkat"
+   },
+   "public": 0.6574,
+   "private": 0.6185
+  },
+  {
+   "did": {
+    "en": "Random forest, 150 trees",
+    "id": "Random forest, 150 pohon"
+   },
+   "public": 0.5127,
+   "private": 0.4865
+  },
+  {
+   "did": {
+    "en": "LightGBM with default settings",
+    "id": "LightGBM dengan setelan bawaan"
+   },
+   "public": 0.56,
+   "private": 0.5659
+  },
+  {
+   "did": {
+    "en": "LightGBM, 200 small trees",
+    "id": "LightGBM, 200 pohon kecil"
+   },
+   "public": 0.5071,
+   "private": 0.4772
+  },
+  {
+   "did": {
+    "en": "Small neural network",
+    "id": "Jaringan saraf kecil"
+   },
+   "public": 0.4997,
+   "private": 0.5017
+  },
+  {
+   "did": {
+    "en": "Average of random forest and LightGBM",
+    "id": "Rata-rata random forest dan LightGBM"
+   },
+   "public": 0.5062,
+   "private": 0.476
+  },
+  {
+   "did": {
+    "en": "K-nearest neighbours, 25 neighbours, readings minus the patient's median",
+    "id": "K-nearest neighbours, 25 tetangga, nilai dikurangi median pasien"
+   },
+   "public": 0.6996,
+   "private": 0.5659
+  },
+  {
+   "did": {
+    "en": "Random forest, 150 trees, readings minus the patient's median",
+    "id": "Random forest, 150 pohon, nilai dikurangi median pasien"
+   },
+   "public": 0.4468,
+   "private": 0.3835
+  },
+  {
+   "did": {
+    "en": "Extra trees, 150 trees, readings minus the patient's median",
+    "id": "Extra trees, 150 pohon, nilai dikurangi median pasien"
+   },
+   "public": 0.4601,
+   "private": 0.4158
+  },
+  {
+   "did": {
+    "en": "LightGBM with default settings, readings minus the patient's median",
+    "id": "LightGBM dengan setelan bawaan, nilai dikurangi median pasien"
+   },
+   "public": 0.4499,
+   "private": 0.4005
+  },
+  {
+   "did": {
+    "en": "LightGBM, 200 small trees, readings minus the patient's median",
+    "id": "LightGBM, 200 pohon kecil, nilai dikurangi median pasien"
+   },
+   "public": 0.4334,
+   "private": 0.3761
+  },
+  {
+   "did": {
+    "en": "Small neural network, readings minus the patient's median",
+    "id": "Jaringan saraf kecil, nilai dikurangi median pasien"
+   },
+   "public": 0.4491,
+   "private": 0.4004
+  },
+  {
+   "did": {
+    "en": "Average of random forest and LightGBM, readings minus the patient's median",
+    "id": "Rata-rata random forest dan LightGBM, nilai dikurangi median pasien"
+   },
+   "public": 0.4369,
+   "private": 0.3764
+  }
+ ],
+ "loan": [
+  {
+   "did": {
+    "en": "Random forest, 150 trees, kept the leaking column",
+    "id": "Random forest, 150 pohon, kolom bocor tetap dipakai"
+   },
+   "public": 0.6855,
+   "private": 0.6691
+  },
+  {
+   "did": {
+    "en": "LightGBM with default settings, kept the leaking column",
+    "id": "LightGBM dengan setelan bawaan, kolom bocor tetap dipakai"
+   },
+   "public": 0.6666,
+   "private": 0.6568
+  },
+  {
+   "did": {
+    "en": "LightGBM, 200 small trees, kept the leaking column",
+    "id": "LightGBM, 200 pohon kecil, kolom bocor tetap dipakai"
+   },
+   "public": 0.7173,
+   "private": 0.7073
+  },
+  {
+   "did": {
+    "en": "K-nearest neighbours, 25 neighbours",
+    "id": "K-nearest neighbours, 25 tetangga"
+   },
+   "public": 0.743,
+   "private": 0.7344
+  },
+  {
+   "did": {
+    "en": "One decision tree, 6 levels",
+    "id": "Satu decision tree, 6 tingkat"
+   },
+   "public": 0.7556,
+   "private": 0.7408
+  },
+  {
+   "did": {
+    "en": "Random forest, 150 trees",
+    "id": "Random forest, 150 pohon"
+   },
+   "public": 0.7878,
+   "private": 0.7788
+  },
+  {
+   "did": {
+    "en": "Extra trees, 150 trees",
+    "id": "Extra trees, 150 pohon"
+   },
+   "public": 0.7768,
+   "private": 0.7668
+  },
+  {
+   "did": {
+    "en": "LightGBM with default settings",
+    "id": "LightGBM dengan setelan bawaan"
+   },
+   "public": 0.7907,
+   "private": 0.7674
+  },
+  {
+   "did": {
+    "en": "LightGBM, 1,500 trees and no early stopping",
+    "id": "LightGBM, 1.500 pohon tanpa early stopping"
+   },
+   "public": 0.7557,
+   "private": 0.7332
+  },
+  {
+   "did": {
+    "en": "LightGBM, 200 small trees",
+    "id": "LightGBM, 200 pohon kecil"
+   },
+   "public": 0.8045,
+   "private": 0.7854
+  },
+  {
+   "did": {
+    "en": "Small neural network",
+    "id": "Jaringan saraf kecil"
+   },
+   "public": 0.7709,
+   "private": 0.7647
+  },
+  {
+   "did": {
+    "en": "Naive Bayes",
+    "id": "Naive Bayes"
+   },
+   "public": 0.7519,
+   "private": 0.7512
+  },
+  {
+   "did": {
+    "en": "Average of random forest and LightGBM",
+    "id": "Rata-rata random forest dan LightGBM"
+   },
+   "public": 0.8002,
+   "private": 0.7856
+  }
+ ],
+ "prices": [
+  {
+   "did": {
+    "en": "Random forest, 150 trees, on raw prices",
+    "id": "Random forest, 150 pohon, pada harga mentah"
+   },
+   "public": 0.2702,
+   "private": 0.2716
+  },
+  {
+   "did": {
+    "en": "LightGBM with default settings, on raw prices",
+    "id": "LightGBM dengan setelan bawaan, pada harga mentah"
+   },
+   "public": 0.1669,
+   "private": 0.163
+  },
+  {
+   "did": {
+    "en": "K-nearest neighbours, 25 neighbours, on log prices",
+    "id": "K-nearest neighbours, 25 tetangga, pada log harga"
+   },
+   "public": 0.3654,
+   "private": 0.3676
+  },
+  {
+   "did": {
+    "en": "One decision tree, 6 levels, on log prices",
+    "id": "Satu decision tree, 6 tingkat, pada log harga"
+   },
+   "public": 0.346,
+   "private": 0.3412
+  },
+  {
+   "did": {
+    "en": "Random forest, 150 trees, on log prices",
+    "id": "Random forest, 150 pohon, pada log harga"
+   },
+   "public": 0.2531,
+   "private": 0.2555
+  },
+  {
+   "did": {
+    "en": "Extra trees, 150 trees, on log prices",
+    "id": "Extra trees, 150 pohon, pada log harga"
+   },
+   "public": 0.2571,
+   "private": 0.2578
+  },
+  {
+   "did": {
+    "en": "LightGBM with default settings, on log prices",
+    "id": "LightGBM dengan setelan bawaan, pada log harga"
+   },
+   "public": 0.1575,
+   "private": 0.1576
+  },
+  {
+   "did": {
+    "en": "LightGBM, 1,500 trees and no early stopping, on log prices",
+    "id": "LightGBM, 1.500 pohon tanpa early stopping, pada log harga"
+   },
+   "public": 0.1645,
+   "private": 0.16
+  },
+  {
+   "did": {
+    "en": "LightGBM, 200 small trees, on log prices",
+    "id": "LightGBM, 200 pohon kecil, pada log harga"
+   },
+   "public": 0.1819,
+   "private": 0.1901
+  },
+  {
+   "did": {
+    "en": "Small neural network, on log prices",
+    "id": "Jaringan saraf kecil, pada log harga"
+   },
+   "public": 0.5885,
+   "private": 0.5433
+  },
+  {
+   "did": {
+    "en": "Average of random forest and LightGBM, on log prices",
+    "id": "Rata-rata random forest dan LightGBM, pada log harga"
+   },
+   "public": 0.2115,
+   "private": 0.2166
+  }
+ ],
+ "reviews": [
+  {
+   "did": {
+    "en": "Word counts and Naive Bayes",
+    "id": "Hitungan kata dan Naive Bayes"
+   },
+   "public": 0.9261,
+   "private": 0.929
+  },
+  {
+   "did": {
+    "en": "Yes or no per word, Naive Bayes",
+    "id": "Ada atau tidaknya kata, Naive Bayes"
+   },
+   "public": 0.9391,
+   "private": 0.9362
+  },
+  {
+   "did": {
+    "en": "Single words, logistic regression",
+    "id": "Kata tunggal, regresi logistik"
+   },
+   "public": 0.9455,
+   "private": 0.9419
+  },
+  {
+   "did": {
+    "en": "Word pairs, linear SVM",
+    "id": "Pasangan kata, SVM linear"
+   },
+   "public": 0.9603,
+   "private": 0.9591
+  },
+  {
+   "did": {
+    "en": "Read only the first 15 words",
+    "id": "Hanya membaca 15 kata pertama"
+   },
+   "public": 0.9075,
+   "private": 0.8995
+  },
+  {
+   "did": {
+    "en": "Read only the last 15 words",
+    "id": "Hanya membaca 15 kata terakhir"
+   },
+   "public": 0.9403,
+   "private": 0.9373
+  },
+  {
+   "did": {
+    "en": "Letter triples, logistic regression",
+    "id": "Tiga huruf berurutan, regresi logistik"
+   },
+   "public": 0.9421,
+   "private": 0.938
+  },
+  {
+   "did": {
+    "en": "Removed English stop words",
+    "id": "Membuang stop word bahasa Inggris"
+   },
+   "public": 0.949,
+   "private": 0.9444
+  },
+  {
+   "did": {
+    "en": "60 topics and LightGBM",
+    "id": "60 topik dan LightGBM"
+   },
+   "public": 0.9106,
+   "private": 0.9038
+  },
+  {
+   "did": {
+    "en": "Word counts and a random forest",
+    "id": "Hitungan kata dan random forest"
+   },
+   "public": 0.953,
+   "private": 0.9458
+  },
+  {
+   "did": {
+    "en": "Average of the word and letter models",
+    "id": "Rata-rata model kata dan model huruf"
+   },
+   "public": 0.9553,
+   "private": 0.9529
+  }
+ ],
+ "network": [
+  {
+   "did": {
+    "en": "Naive Bayes on the words",
+    "id": "Naive Bayes pada kata"
+   },
+   "public": 0.5019,
+   "private": 0.49
+  },
+  {
+   "did": {
+    "en": "K-nearest neighbours on the words",
+    "id": "K-nearest neighbours pada kata"
+   },
+   "public": 0.4887,
+   "private": 0.4948
+  },
+  {
+   "did": {
+    "en": "Random forest on the words",
+    "id": "Random forest pada kata"
+   },
+   "public": 0.5075,
+   "private": 0.5092
+  },
+  {
+   "did": {
+    "en": "Logistic regression on the linked papers' words",
+    "id": "Regresi logistik pada kata makalah yang terhubung"
+   },
+   "public": 0.6842,
+   "private": 0.6911
+  },
+  {
+   "did": {
+    "en": "Random forest on own and linked words",
+    "id": "Random forest pada kata sendiri dan kata tautan"
+   },
+   "public": 0.7237,
+   "private": 0.7215
+  },
+  {
+   "did": {
+    "en": "SVM on own and linked words",
+    "id": "SVM pada kata sendiri dan kata tautan"
+   },
+   "public": 0.7293,
+   "private": 0.7422
+  },
+  {
+   "did": {
+    "en": "Majority of the direct neighbours",
+    "id": "Mayoritas tetangga langsung"
+   },
+   "public": 0.6617,
+   "private": 0.6848
+  },
+  {
+   "did": {
+    "en": "Labels spread three steps",
+    "id": "Label menyebar tiga langkah"
+   },
+   "public": 0.8741,
+   "private": 0.8771
+  }
+ ],
+ "sales": [
+  {
+   "did": {
+    "en": "Average of all history",
+    "id": "Rata-rata seluruh riwayat"
+   },
+   "public": 0.4981,
+   "private": 0.4802
+  },
+  {
+   "did": {
+    "en": "Average of the last 28 days",
+    "id": "Rata-rata 28 hari terakhir"
+   },
+   "public": 0.4344,
+   "private": 0.43
+  },
+  {
+   "did": {
+    "en": "Same weekday, last four weeks",
+    "id": "Hari yang sama, empat minggu terakhir"
+   },
+   "public": 0.3947,
+   "private": 0.4055
+  },
+  {
+   "did": {
+    "en": "Same weekday and promotion, last 26 weeks",
+    "id": "Hari dan promo yang sama, 26 minggu terakhir"
+   },
+   "public": 0.4247,
+   "private": 0.4112
+  },
+  {
+   "did": {
+    "en": "Copied the same day last year",
+    "id": "Menyalin hari yang sama tahun lalu"
+   },
+   "public": 0.5652,
+   "private": 0.6086
+  },
+  {
+   "did": {
+    "en": "Ridge on the calendar, raw sales",
+    "id": "Ridge pada kalender, penjualan mentah"
+   },
+   "public": 0.8838,
+   "private": 0.923
+  },
+  {
+   "did": {
+    "en": "Ridge on the calendar, log sales",
+    "id": "Ridge pada kalender, log penjualan"
+   },
+   "public": 0.434,
+   "private": 0.4383
+  },
+  {
+   "did": {
+    "en": "Ridge on the last 120 days only",
+    "id": "Ridge hanya pada 120 hari terakhir"
+   },
+   "public": 0.2952,
+   "private": 0.3153
+  },
+  {
+   "did": {
+    "en": "Average of last weeks and ridge",
+    "id": "Rata-rata minggu lalu dan ridge"
+   },
+   "public": 0.3322,
+   "private": 0.3367
+  }
+ ],
+ "shop": [
+  {
+   "did": {
+    "en": "Best sellers of the last week",
+    "id": "Terlaris minggu terakhir"
+   },
+   "public": 0.0713,
+   "private": 0.0688
+  },
+  {
+   "did": {
+    "en": "What the customer bought most",
+    "id": "Yang paling sering dibeli pelanggan"
+   },
+   "public": 0.1357,
+   "private": 0.1297
+  },
+  {
+   "did": {
+    "en": "What the customer bought last",
+    "id": "Yang terakhir dibeli pelanggan"
+   },
+   "public": 0.1253,
+   "private": 0.1259
+  },
+  {
+   "did": {
+    "en": "Best sellers in the customer's favourite category",
+    "id": "Terlaris di kategori favorit pelanggan"
+   },
+   "public": 0.1578,
+   "private": 0.1522
+  },
+  {
+   "did": {
+    "en": "New items in the favourite category",
+    "id": "Barang baru di kategori favorit"
+   },
+   "public": 0.0401,
+   "private": 0.0375
+  },
+  {
+   "did": {
+    "en": "Category shares times last month's sales",
+    "id": "Porsi kategori dikali penjualan sebulan terakhir"
+   },
+   "public": 0.1652,
+   "private": 0.1656
+  },
+  {
+   "did": {
+    "en": "Items often bought by the same people",
+    "id": "Barang yang sering dibeli orang yang sama"
+   },
+   "public": 0.0848,
+   "private": 0.0875
+  },
+  {
+   "did": {
+    "en": "Matrix factorisation, 15 factors",
+    "id": "Matrix factorisation, 15 faktor"
+   },
+   "public": 0.1416,
+   "private": 0.1438
+  }
+ ],
+ "fraud": [
+  {
+   "did": {
+    "en": "Random forest, 150 trees",
+    "id": "Random forest, 150 pohon"
+   },
+   "public": 0.1526,
+   "private": 0.0809
+  },
+  {
+   "did": {
+    "en": "Extra trees, 150 trees",
+    "id": "Extra trees, 150 pohon"
+   },
+   "public": 0.0981,
+   "private": 0.0633
+  },
+  {
+   "did": {
+    "en": "LightGBM, 200 small trees",
+    "id": "LightGBM, 200 pohon kecil"
+   },
+   "public": 0.1905,
+   "private": 0.0822
+  },
+  {
+   "did": {
+    "en": "K-nearest neighbours, 25 neighbours, with the time since the last payment",
+    "id": "K-nearest neighbours, 25 tetangga, dengan jarak dari pembayaran terakhir"
+   },
+   "public": 0.0654,
+   "private": 0.0479
+  },
+  {
+   "did": {
+    "en": "Random forest, 150 trees, with the time since the last payment",
+    "id": "Random forest, 150 pohon, dengan jarak dari pembayaran terakhir"
+   },
+   "public": 0.6881,
+   "private": 0.6075
+  },
+  {
+   "did": {
+    "en": "Extra trees, 150 trees, with the time since the last payment",
+    "id": "Extra trees, 150 pohon, dengan jarak dari pembayaran terakhir"
+   },
+   "public": 0.5065,
+   "private": 0.4192
+  },
+  {
+   "did": {
+    "en": "LightGBM with default settings, with the time since the last payment",
+    "id": "LightGBM dengan setelan bawaan, dengan jarak dari pembayaran terakhir"
+   },
+   "public": 0.6223,
+   "private": 0.5593
+  },
+  {
+   "did": {
+    "en": "LightGBM, 1,500 trees and no early stopping, with the time since the last payment",
+    "id": "LightGBM, 1.500 pohon tanpa early stopping, dengan jarak dari pembayaran terakhir"
+   },
+   "public": 0.5658,
+   "private": 0.5316
+  },
+  {
+   "did": {
+    "en": "LightGBM, 200 small trees, with the time since the last payment",
+    "id": "LightGBM, 200 pohon kecil, dengan jarak dari pembayaran terakhir"
+   },
+   "public": 0.6786,
+   "private": 0.5805
+  },
+  {
+   "did": {
+    "en": "Small neural network, with the time since the last payment",
+    "id": "Jaringan saraf kecil, dengan jarak dari pembayaran terakhir"
+   },
+   "public": 0.0146,
+   "private": 0.0094
+  },
+  {
+   "did": {
+    "en": "Average of random forest and LightGBM, with the time since the last payment",
+    "id": "Rata-rata random forest dan LightGBM, dengan jarak dari pembayaran terakhir"
+   },
+   "public": 0.7047,
+   "private": 0.6068
+  }
+ ],
+ "images": [
+  {
+   "did": {
+    "en": "Logistic regression on the raw pixels",
+    "id": "Regresi logistik pada piksel mentah"
+   },
+   "public": 0.234,
+   "private": 0.2078
+  },
+  {
+   "did": {
+    "en": "K-nearest neighbours on the raw pixels",
+    "id": "K-nearest neighbours pada piksel mentah"
+   },
+   "public": 0.4106,
+   "private": 0.3971
+  },
+  {
+   "did": {
+    "en": "Random forest on the raw pixels",
+    "id": "Random forest pada piksel mentah"
+   },
+   "public": 0.4723,
+   "private": 0.4738
+  },
+  {
+   "did": {
+    "en": "Extra trees on the raw pixels",
+    "id": "Extra trees pada piksel mentah"
+   },
+   "public": 0.483,
+   "private": 0.4641
+  },
+  {
+   "did": {
+    "en": "SVM on the raw pixels",
+    "id": "SVM pada piksel mentah"
+   },
+   "public": 0.4872,
+   "private": 0.4767
+  },
+  {
+   "did": {
+    "en": "Small neural network on the raw pixels",
+    "id": "Jaringan saraf kecil pada piksel mentah"
+   },
+   "public": 0.4745,
+   "private": 0.4631
+  },
+  {
+   "did": {
+    "en": "SVM, brightness evened out",
+    "id": "SVM, kecerahan disamakan"
+   },
+   "public": 0.5511,
+   "private": 0.5272
+  },
+  {
+   "did": {
+    "en": "SVM trained on four rotations",
+    "id": "SVM dilatih pada empat putaran"
+   },
+   "public": 0.6213,
+   "private": 0.6388
+  },
+  {
+   "did": {
+    "en": "Extra trees trained on four rotations",
+    "id": "Extra trees dilatih pada empat putaran"
+   },
+   "public": 0.534,
+   "private": 0.5641
+  },
+  {
+   "did": {
+    "en": "SVM on the frequencies of each picture",
+    "id": "SVM pada frekuensi tiap gambar"
+   },
+   "public": 0.683,
+   "private": 0.6932
+  }
+ ],
+ "sounds": [
+  {
+   "did": {
+    "en": "Logistic regression on a summary of the pitches",
+    "id": "Regresi logistik pada ringkasan nada"
+   },
+   "public": 0.5475,
+   "private": 0.5925
+  },
+  {
+   "did": {
+    "en": "K-nearest neighbours on a summary of the pitches",
+    "id": "K-nearest neighbours pada ringkasan nada"
+   },
+   "public": 0.4787,
+   "private": 0.4971
+  },
+  {
+   "did": {
+    "en": "Random forest on a summary of the pitches",
+    "id": "Random forest pada ringkasan nada"
+   },
+   "public": 0.494,
+   "private": 0.5565
+  },
+  {
+   "did": {
+    "en": "Extra trees on a summary of the pitches",
+    "id": "Extra trees pada ringkasan nada"
+   },
+   "public": 0.5236,
+   "private": 0.5564
+  },
+  {
+   "did": {
+    "en": "SVM on a summary of the pitches",
+    "id": "SVM pada ringkasan nada"
+   },
+   "public": 0.6587,
+   "private": 0.6434
+  },
+  {
+   "did": {
+    "en": "Small neural network on a summary of the pitches",
+    "id": "Jaringan saraf kecil pada ringkasan nada"
+   },
+   "public": 0.5691,
+   "private": 0.592
+  },
+  {
+   "did": {
+    "en": "SVM, hum removed",
+    "id": "SVM, dengung dibuang"
+   },
+   "public": 0.5585,
+   "private": 0.6133
+  },
+  {
+   "did": {
+    "en": "Extra trees, hum removed",
+    "id": "Extra trees, dengung dibuang"
+   },
+   "public": 0.4425,
+   "private": 0.4232
+  },
+  {
+   "did": {
+    "en": "Logistic regression, hum removed",
+    "id": "Regresi logistik, dengung dibuang"
+   },
+   "public": 0.5182,
+   "private": 0.591
+  },
+  {
+   "did": {
+    "en": "Guessed from loudness alone",
+    "id": "Menebak dari kerasnya suara saja"
+   },
+   "public": 0.1649,
+   "private": 0.1891
+  }
+ ]
+}

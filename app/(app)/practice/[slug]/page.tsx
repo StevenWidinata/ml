@@ -20,10 +20,12 @@ import { metrics } from "@/lib/score";
 type Props = { params: Promise<{ slug: string }> };
 const copy = {
   en: {
+    timed: "Do it against the clock", timedText: "Two hours, a day or a week, a limited number of submissions, and a leaderboard of real models to beat.",
     metric: "Scored by", split: "How to split", files: "Files", rows: "First rows", look: "Look before you model", charts: "Explore the data", starter: "A first submission", starterText: "Save it next to the files and run it. It prints a local score and writes submission.csv.", scored: (a: string, b: string) => `This file scores ${a} on the public rows and ${b} on the private ones.`,
     solution: "Worked solution", spoiler: "Open it after your own attempt. Every step was run and scored, and nothing was left out because it failed.", open: "Show the worked solution", step: "Step", local: "Local score", public: "Public", private: "Private", none: "none", chart: (name: string) => `${name} against the hidden private score`, full: "The complete script", next: "If your next competition looks like this", similar: "Past competitions like this one", first: "First-place solution", lessons: "Lessons to read first",
   },
   id: {
+    timed: "Kerjakan dengan batas waktu", timedText: "Dua jam, sehari, atau seminggu, jumlah submission terbatas, dan papan peringkat berisi model sungguhan untuk dikalahkan.",
     metric: "Dinilai dengan", split: "Cara membagi", files: "File", rows: "Baris pertama", look: "Lihat dulu sebelum membuat model", charts: "Jelajahi datanya", starter: "Submission pertama", starterText: "Simpan di samping file data lalu jalankan. Ia mencetak skor lokal dan menulis submission.csv.", scored: (a: string, b: string) => `File ini mendapat ${a} di baris publik dan ${b} di baris privat.`,
     solution: "Solusi lengkap", spoiler: "Buka setelah kamu mencoba sendiri. Tiap langkah dijalankan dan dinilai, dan langkah yang gagal tetap ditampilkan.", open: "Tampilkan solusi lengkap", step: "Langkah", local: "Skor lokal", public: "Publik", private: "Privat", none: "tidak ada", chart: (name: string) => `${name} dibanding skor privat yang tersembunyi`, full: "Skrip lengkapnya", next: "Kalau kompetisi berikutnya mirip ini", similar: "Kompetisi lama yang mirip", first: "Solusi juara 1", lessons: "Materi untuk dibaca dulu",
   },
@@ -104,10 +106,14 @@ export default async function CasePage({ params }: Props) {
           {Code(baseline)}
           <p className="mt-3 text-sm text-muted">{scored("baseline")}</p>
         </div>
-        <Submit slug={c.slug} metric={metric.label} higher={metric.higher} lang={lang} />
+        <div>
+          <Submit slug={c.slug} metric={metric.label} higher={metric.higher} lang={lang} />
+          <h3 className="mt-12 text-xl font-medium"><Link href={`/practice/${c.slug}/timed`} className={`text-lamp ${link}`}>{t.timed}</Link></h3>
+          <p className="mt-2 max-w-[62ch] leading-7 text-soft">{t.timedText}</p>
+        </div>
       </section>
 
-      <section>
+      <section id="solution" className="scroll-mt-24">
         <h2 className={h2}>{t.solution}</h2>
         <p className="mt-3 max-w-[62ch] leading-7 text-soft">{t.spoiler}</p>
         <details className="mt-5">

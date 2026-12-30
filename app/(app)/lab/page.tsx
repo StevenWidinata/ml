@@ -31,6 +31,7 @@ export default async function LabPage() {
       <h1 className="text-5xl font-medium leading-none md:text-6xl">{text[lang].lab}</h1>
       <p className="mt-6 max-w-[66ch] leading-7 text-soft">{t.intro}</p>
       <p className="mb-12 mt-4 max-w-[66ch] leading-7 text-soft"><Link href="/lab/cleaning" className="text-lamp underline-offset-4 hover:underline">{t.clean}</Link>. {t.cleanText}</p>
+      <p className="-mt-8 mb-12 max-w-[66ch] leading-7 text-soft"><Link href="/lab/ensembling" className="text-lamp underline-offset-4 hover:underline">{text[lang].ensembling}</Link>. {text[lang].ensemblingDetail}.</p>
       <ExperimentLab lang={lang} />
       <section className="mt-20 md:mt-28">
         <h2 className="mb-6 text-3xl font-medium">{t.start}</h2>

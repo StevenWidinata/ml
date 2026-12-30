@@ -144,13 +144,19 @@ async def main():
                 mine = open(f"{OUT}/practice/{case}-solution/submission.csv", encoding="utf8").read()
                 r = await (await page.request.post(f"{BASE}/api/practice/{case}/score", data=mine, headers={"Content-Type": "text/csv"})).json()
                 want = json.load(open("research/cases/scripts.json"))[case]["solution"]
-                assert all(abs(r[k] - want[k]) < 1e-4 for k in want), (case, r, want)
+                assert "private" not in r and abs(r["public"] - want["public"]) < 1e-4, (case, r, want)
+                opened = await (await page.request.post(f"{BASE}/api/practice/{case}/reveal", data={"sealed": [r["sealed"]]})).json()
+                assert abs(opened["mine"][0] - want["private"]) < 1e-4, (case, opened["mine"], want)
             for path in ("/api/practice/segments/files/train.csv", "/api/practice/churn/files/answers.json", "/api/practice/..%2F..%2Fcontent/files/train.csv", "/api/practice/nope/files/train.csv"):
                 assert (await page.request.get(BASE + path)).status == 404, path
             assert (await page.request.post(f"{BASE}/api/practice/churn/score", data="x" * 3_100_000, headers={"Content-Type": "text/csv"})).status == 413
             stranger = await b.new_context()
             assert (await stranger.request.get(BASE + "/api/practice/churn/files/train.csv")).status == 401
             assert (await stranger.request.post(BASE + "/api/practice/churn/score", data=good)).status == 401
+            assert (await stranger.request.post(BASE + "/api/practice/churn/reveal", data={"sealed": []})).status == 401
+            assert (await stranger.request.get(BASE + "/api/notebooks/tabular.ipynb")).status == 401
+            for bad in ({"sealed": ["x"]}, {"sealed": "x"}, {"sealed": ["x"] * 100}, {}):
+                assert (await page.request.post(BASE + "/api/practice/churn/reveal", data=bad)).status in (400, 413, 422), bad
             await expect(page.get_by_text("hidden", exact=True)).to_be_visible()
             await page.get_by_role("button", name="End the practice").click()
             await expect(page.get_by_role("cell", name="0.5000")).to_have_count(2)
@@ -263,6 +269,112 @@ async def main():
             assert await page2.locator("#lab").locator("..").inner_text() != before
             assert not page.problems + page2.problems, page.problems + page2.problems
 
+        async def timed():
+            page = await tab("/practice/churn/timed")
+            await page.screenshot(path=f"{OUT}/timed-start.png", full_page=True)
+            await page.get_by_role("button", name="Start the clock").click()
+            await expect(page.get_by_role("timer")).to_contain_text("1 h 59 min")
+            await expect(page.get_by_text("Team 1", exact=True)).to_be_visible()
+            html = await page.content()
+            assert "K-nearest neighbours, 25" not in html, "the board tells what a team did before the end"
+            upload = page.locator("input[type=file]")
+            async def send(name, body):
+                await upload.set_input_files({"name": name, "mimeType": "text/csv", "buffer": body.encode()})
+                await expect(page.get_by_role("cell", name=name, exact=True)).to_be_visible()
+            sample = await (await page.request.get(BASE + "/api/practice/churn/files/sample_submission.csv")).text()
+            await send("constant.csv", sample)
+            await send("solution.csv", open(f"{OUT}/practice/churn-solution/submission.csv", encoding="utf8").read())
+            await expect(page.get_by_text("2 of 5 submissions used")).to_be_visible()
+            await page.get_by_label("Final pick: constant.csv").check()
+            await page.reload(wait_until="networkidle")
+            await expect(page.get_by_label("Final pick: constant.csv")).to_be_checked()
+            await page.screenshot(path=f"{OUT}/timed-run.png", full_page=True)
+            for i in range(3):
+                await send(f"again-{i}.csv", sample)
+            await expect(upload).to_be_disabled()
+            # Move the start two hours back: the run must end by itself.
+            await page.evaluate("() => { const k = 'ml:timed:churn', s = JSON.parse(localStorage[k]); s.run.start -= 7200000; localStorage[k] = JSON.stringify(s) }")
+            await page.reload(wait_until="networkidle")
+            await expect(page.get_by_text("Time is up")).to_be_visible()
+            await page.get_by_role("button", name="Open the private board").click()
+            await expect(page.get_by_role("heading", name=re.compile(r"You finished \d+ of \d+"))).to_be_visible()
+            await expect(page.get_by_text("Your best private file was solution.csv")).to_be_visible()
+            await expect(page.get_by_role("cell", name="Naive Bayes", exact=True)).to_be_visible()
+            await page.screenshot(path=f"{OUT}/timed-end.png", full_page=True)
+            await page.get_by_role("button", name="Start another run").click()
+            await expect(page.get_by_text("Earlier runs")).to_be_visible()
+            await page.evaluate("() => { localStorage['ml:timed:churn'] = '{\"run\":{\"start\":\"x\"},\"past\":[]}' }")
+            await page.reload(wait_until="networkidle")
+            await expect(page.get_by_role("button", name="Start the clock")).to_be_visible()
+            await page.get_by_role("button", name="Start the clock").click()
+            await page.get_by_role("button", name="End now").click()
+            await page.get_by_role("button", name="Yes, end the run").click()
+            await expect(page.get_by_text("You sent no file")).to_be_visible()
+            assert not page.problems, page.problems
+
+        async def playbook():
+            page = await tab("/playbook")
+            await expect(page.get_by_role("link", name="LightGBM")).to_be_visible()
+            await page.screenshot(path=f"{OUT}/playbook.png", full_page=True)
+            await page.get_by_label("What do you have?").select_option("text")
+            await page.get_by_label("Do you have a GPU?").select_option("yes")
+            await expect(page.get_by_role("link", name="Text with a transformer")).to_be_visible()
+            await page.get_by_label("What do you have?").select_option("shop")
+            await expect(page.get_by_text("outside tables, text")).to_be_visible()
+            assert not page.problems, page.problems
+            page = await tab("/playbook/checklist")
+            await page.get_by_label("You start on").fill("2027-01-01")
+            await page.get_by_label("The competition ends on").fill("2026-12-01")
+            await expect(page.get_by_text("The end must be after the start")).to_be_visible()
+            await page.get_by_label("The competition ends on").fill("2027-03-02")
+            await expect(page.get_by_text("60 days")).to_be_visible()
+            box = page.locator("main input[type=checkbox]").first
+            await box.check()
+            await page.reload(wait_until="networkidle")
+            await expect(box).to_be_checked()
+            await page.screenshot(path=f"{OUT}/checklist.png", full_page=True)
+            await page.get_by_role("button", name="Start a new competition").click()
+            await page.get_by_role("button", name="Yes, untick all").click()
+            await expect(box).not_to_be_checked()
+            assert not page.problems, page.problems
+            page = await tab("/playbook/metrics")
+            await page.get_by_role("slider", name="Your guess").fill("10")
+            await page.get_by_role("combobox", name="Metric").select_option("mae")
+            await expect(page.get_by_text("Lowest possible, at 6.0")).to_be_visible()
+            auc = page.locator("dt", has_text="ROC AUC").locator("xpath=following-sibling::dd")
+            before = await auc.inner_text()
+            await page.get_by_role("slider", name="Confidence").fill("3")
+            assert await auc.inner_text() == before, "stretching must not change the order"
+            await page.screenshot(path=f"{OUT}/metrics.png", full_page=True)
+            assert not page.problems, page.problems
+            page = await tab("/playbook/notebooks")
+            for name in ("tabular", "text", "transformer", "images", "forecast", "ensemble"):
+                r = await page.request.get(f"{BASE}/api/notebooks/{name}.ipynb")
+                book = await r.json()
+                assert r.status == 200 and book["nbformat"] == 4, name
+                json.dump(book, open(f"{OUT}/{name}.ipynb", "w", encoding="utf8"))
+            for bad in ("nope.ipynb", "tabular.py", "..%2F..%2Fpackage.json", "tabular"):
+                assert (await page.request.get(f"{BASE}/api/notebooks/{bad}")).status == 404, bad
+            await page.get_by_text("Read the code here").first.click()
+            await page.screenshot(path=f"{OUT}/notebooks.png")
+            assert not page.problems, page.problems
+
+        async def ensembling():
+            page = await tab("/lab/ensembling")
+            await page.get_by_role("button", name="Add the best next model").click()
+            await expect(page.get_by_text("0 / 5")).to_be_visible()  # one copy of the best model is no better than itself
+            await page.get_by_role("button", name="Climb to the top").click()
+            await expect(page.get_by_text("Nothing lowers the error any more")).to_be_visible()
+            await page.get_by_role("button", name="Open the test rows").click()
+            await expect(page.get_by_text("Blend, on the test rows")).to_be_visible()
+            await page.screenshot(path=f"{OUT}/ensembling.png", full_page=True)
+            for name in ("loan", "diabetes"):
+                await page.get_by_label("Dataset").select_option(name)
+                await page.get_by_role("button", name="Climb to the top").click()
+                await page.get_by_role("button", name="Open the test rows").click()
+                await page.screenshot(path=f"{OUT}/ensembling-{name}.png")
+            assert not page.problems, page.problems
+
         async def menu():
             page = await tab("/learn", viewport={"width": 360, "height": 740}, has_touch=True, is_mobile=True)
             await page.get_by_role("button", name="Menu").click()
@@ -273,7 +385,7 @@ async def main():
             assert not page.problems, page.problems
 
         async def phone():
-            for path in ("/roadmap", "/learn", "/learn/knn", "/learn/random-forest", "/learn/linear-regression", "/learn/k-means", "/learn/pca", "/learn/tfidf", "/learn/cnn", "/learn/lag-features", "/learn/graph-networks", "/learn/leakage", "/learn/time-splits", "/learn/scaling", "/learn/encoding", "/learn/text-cleanup", "/learn/leaderboard", "/lab", "/lab/cleaning", "/practice/your-data", "/practice/tremor", "/practice", "/practice/loan", "/practice/segments", "/practice/reviews", "/practice/images", "/practice/network", "/practice/data/cancer"):
+            for path in ("/playbook", "/playbook/checklist", "/playbook/metrics", "/playbook/notebooks", "/lab/ensembling", "/practice/churn/timed", "/roadmap", "/learn", "/learn/knn", "/learn/random-forest", "/learn/linear-regression", "/learn/k-means", "/learn/pca", "/learn/tfidf", "/learn/cnn", "/learn/lag-features", "/learn/graph-networks", "/learn/leakage", "/learn/time-splits", "/learn/scaling", "/learn/encoding", "/learn/text-cleanup", "/learn/leaderboard", "/lab", "/lab/cleaning", "/practice/your-data", "/practice/tremor", "/practice", "/practice/loan", "/practice/segments", "/practice/reviews", "/practice/images", "/practice/network", "/practice/data/cancer"):
                 page = await tab(path, viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
                 wide = await page.evaluate("[...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('pre, .overflow-x-auto, .sr-only, [class*=sr-only]')).slice(0,3).map(e => e.outerHTML.slice(0,120))")
                 assert not wide, (path, wide)
@@ -301,6 +413,9 @@ async def main():
             "cleaning desk": lambda: cleaning(),
             "your own data": lambda: own_data(),
             "validation labs": lambda: validation(),
+            "timed run": lambda: timed(),
+            "playbook": lambda: playbook(),
+            "ensembling lab": lambda: ensembling(),
             "menu": lambda: menu(),
             "phone width": lambda: phone(),
             "indonesian": lambda: indonesian(),

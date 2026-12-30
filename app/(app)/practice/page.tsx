@@ -9,8 +9,8 @@ import { metrics } from "@/lib/score";
 export const metadata: Metadata = { title: "Practice" };
 
 const copy = {
-  en: { intro: "Small competitions with a hidden test set. Look at the charts, build a model on your computer, send your file and see where you land. The data was made up for this site.", made: "Competitions", real: "Real tables to explore", realText: "Classic public tables, charted the same way. Good for testing code quickly.", goal: "Target", lower: "lower is better", higher: "higher is better", own: "Your own data", ownTitle: "Open a CSV file", ownText: "Charts, a way to split it, models to start with and a script to run. The file never leaves your computer." },
-  id: { intro: "Kompetisi kecil dengan test set tersembunyi. Lihat grafiknya, buat model di komputermu, kirim file, dan lihat posisimu. Datanya dibuat khusus untuk situs ini.", made: "Kompetisi", real: "Tabel nyata untuk dijelajahi", realText: "Tabel publik klasik dengan grafik yang sama. Cocok untuk menguji kode dengan cepat.", goal: "Sasaran", lower: "makin rendah makin baik", higher: "makin tinggi makin baik", own: "Datamu sendiri", ownTitle: "Buka file CSV", ownText: "Grafik, cara membaginya, model untuk memulai, dan skrip yang bisa dijalankan. Filenya tidak pernah meninggalkan komputermu." },
+  en: { intro: "Small competitions with a hidden test set. Look at the charts, build a model on your computer, send your file and see where you land. The data was made up for this site.", timed: "Timed run", made: "Competitions", real: "Real tables to explore", realText: "Classic public tables, charted the same way. Good for testing code quickly.", goal: "Target", lower: "lower is better", higher: "higher is better", own: "Your own data", ownTitle: "Open a CSV file", ownText: "Charts, a way to split it, models to start with and a script to run. The file never leaves your computer." },
+  id: { intro: "Kompetisi kecil dengan test set tersembunyi. Lihat grafiknya, buat model di komputermu, kirim file, dan lihat posisimu. Datanya dibuat khusus untuk situs ini.", timed: "Dengan batas waktu", made: "Kompetisi", real: "Tabel nyata untuk dijelajahi", realText: "Tabel publik klasik dengan grafik yang sama. Cocok untuk menguji kode dengan cepat.", goal: "Sasaran", lower: "makin rendah makin baik", higher: "makin tinggi makin baik", own: "Datamu sendiri", ownTitle: "Buka file CSV", ownText: "Grafik, cara membaginya, model untuk memulai, dan skrip yang bisa dijalankan. Filenya tidak pernah meninggalkan komputermu." },
 };
 
 export default async function PracticePage() {
@@ -32,7 +32,7 @@ export default async function PracticePage() {
               <h3 className="text-xl font-medium leading-7">
                 <Link href={`/practice/${c.slug}`} className="text-lamp decoration-1 underline-offset-4 after:absolute after:inset-0 group-hover:underline">{c.name[lang]}</Link>
               </h3>
-              <p className="max-w-[60ch] leading-7 text-soft">{c.story[lang]}</p>
+              <div><p className="max-w-[60ch] leading-7 text-soft">{c.story[lang]}</p><Link href={`/practice/${c.slug}/timed`} className="relative z-10 mt-1 inline-flex min-h-11 items-center text-sm text-soft underline underline-offset-4 hover:text-paper">{t.timed}<span className="sr-only">: {c.name[lang]}</span></Link></div>
               <p className="text-sm leading-6 text-muted md:text-right">{m.label}<span className="block">{t.goal} <span className="tabular-nums text-paper">{goal.toFixed(3)}</span>, {m.higher ? t.higher : t.lower}</span></p>
             </li>
           );

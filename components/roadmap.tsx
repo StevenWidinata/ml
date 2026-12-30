@@ -67,7 +67,7 @@ export function Roadmap({ lang, names }: { lang: Lang; names: Record<string, str
                   </li>
                 ))}
               </ul>
-              {([[t.lessons, step.lessons?.map((slug) => `/learn/${slug}`)], [t.practice, [...(step.cases?.map((slug) => `/practice/${slug}`) ?? []), ...(step.lab ? ["/lab"] : [])]]] as const).map(([label, list]) => !!list?.length && (
+              {([[t.lessons, step.lessons?.map((slug) => `/learn/${slug}`)], [t.practice, [...(step.cases?.map((slug) => `/practice/${slug}`) ?? []), ...(step.lab ? ["/lab"] : []), ...(step.pages ?? [])]]] as const).map(([label, list]) => !!list?.length && (
                 <p key={label} className="mt-3 leading-8 text-muted">
                   {label}: {list.map((href, i) => <span key={href}>{i > 0 && ", "}<Link href={href} className="font-medium text-lamp underline decoration-1 underline-offset-4 hover:decoration-2">{names[href]}</Link></span>)}
                 </p>

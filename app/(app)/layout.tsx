@@ -4,6 +4,7 @@ import { LanguageSwitch } from "@/components/language-switch";
 import { Menu } from "@/components/menu";
 import { Search, type SearchItem } from "@/components/search";
 import { lessons } from "@/content/lessons";
+import { metricGroups } from "@/content/playbook/metrics";
 import { cases, realData } from "@/content/practice/cases";
 import { habits } from "@/content/winners/habits";
 import { steps } from "@/content/roadmap/steps";
@@ -22,6 +23,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     ...steps.map((s) => ({ title: s.title[lang], detail: s.learn[lang], href: `/roadmap#${s.slug}` })),
     ...habits.map((h) => ({ title: h.title[lang], detail: h.next[lang], href: `/winners#${h.slug}` })),
   ];
+  items.push({ title: t.playbook, detail: t.playbookDetail, href: "/playbook" }, { title: t.checklist, detail: t.checklistDetail, href: "/playbook/checklist" }, { title: t.metricGuide, detail: t.metricGuideDetail, href: "/playbook/metrics" }, { title: t.notebooks, detail: t.notebooksDetail, href: "/playbook/notebooks" }, { title: t.ensembling, detail: t.ensemblingDetail, href: "/lab/ensembling" });
+  items.push(...metricGroups.flatMap((g) => g.metrics.map((m) => ({ title: m.name, detail: m.asks[lang], href: `/playbook/metrics#${m.slug}` }))));
   items.push({ title: t.lab, detail: t.labDetail, href: "/lab" }, { title: t.cleaning, detail: t.cleaningDetail, href: "/lab/cleaning" }, { title: t.ownData, detail: t.ownDataDetail, href: "/practice/your-data" });
   const account = (
     <>
@@ -41,7 +44,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <Link href="/" className="flex h-11 items-center rounded-lg px-2 text-xl font-semibold">
             ml
           </Link>
-          <Menu label={t.menu} items={[["/roadmap", t.roadmap], ["/learn", t.lessons], ["/practice", t.practice], ["/lab", t.lab], ["/winners", t.winners]].map(([href, label]) => ({ href, label }))} />
+          <Menu label={t.menu} items={[["/roadmap", t.roadmap], ["/learn", t.lessons], ["/practice", t.practice], ["/lab", t.lab], ["/playbook", t.playbook], ["/winners", t.winners]].map(([href, label]) => ({ href, label }))} />
           <Search items={items} labels={{ search: t.search, hint: t.searchHint, none: t.noResults, close: t.close }} />
           <div className="ml-2 hidden items-center md:flex">{account}</div>
         </div>

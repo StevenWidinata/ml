@@ -14,7 +14,7 @@ function subscribe(listener: () => void) {
 }
 
 /** JSON kept in this browser. `fallback` must be a constant, and `valid` guards against edited or old data. */
-export function useStored<T>(key: string, fallback: T, valid: (value: unknown) => value is T): [T, (value: T) => void] {
+export function useStored<T>(key: string, fallback: T, valid: (value: unknown) => value is T): [T, (value: T | ((now: T) => T)) => void] {
   const read = useCallback(() => {
     const known = cache.get(key);
     let raw: string | null;
@@ -33,13 +33,15 @@ export function useStored<T>(key: string, fallback: T, valid: (value: unknown) =
     return value;
   }, [key, fallback, valid]);
   const value = useSyncExternalStore(subscribe, read, () => fallback);
-  const write = useCallback((next: T) => {
+  // A function gets the newest value, for changes that finish later, such as an upload.
+  const write = useCallback((given: T | ((now: T) => T)) => {
+    const next = given instanceof Function ? given(read()) : given;
     const raw = JSON.stringify(next);
     cache.set(key, { raw, value: next });
     try {
       localStorage.setItem(key, raw);
     } catch {}
     listeners.forEach((listener) => listener());
-  }, [key]);
+  }, [key, read]);
   return [value, write];
 }
