@@ -78,6 +78,24 @@ export const labs: Record<string, Lab> = {
   lightgbm: { type: "map", kind: "boosting", key: "leaves", label: l("num_leaves", "num_leaves"), values: [2, 3, 4, 6, 8, 12, 16, 31], start: 4, choices: [minLeaf, rates], fixed: { trees: 50, rate: 0.1 }, tries: [
     l("Set num_leaves to 31, the default. Is it too much for 160 rows?", "Atur num_leaves ke 31, nilai default. Apakah terlalu banyak untuk 160 baris?"),
     l("Which control rescues it best: fewer leaves or bigger leaves?", "Kontrol mana yang paling menolong: daun lebih sedikit atau lebih besar?")] },
+  resnet: { type: "mini", tries: [
+    l("Add layers without short cuts. From how many on does it stop learning?", "Tambah lapisan tanpa jalan pintas. Mulai berapa ia berhenti belajar?"),
+    l("Do short cuts help a network with only 2 layers?", "Apakah jalan pintas membantu jaringan dengan 2 lapisan saja?")] },
+  efficientnet: { type: "mini", tries: [
+    l("Double the channels, both ways. How much do the weights grow?", "Gandakan channelnya, dengan kedua cara. Seberapa banyak bobotnya bertambah?"),
+    l("With the work split, which part costs more: looking around or mixing?", "Kalau dibagi, bagian mana yang lebih mahal: melihat sekitar atau mencampur?")] },
+  vit: { type: "mini", tries: [
+    l("Give both readers 8 pictures. Why is one already good?", "Beri kedua pembaca 8 gambar. Mengapa yang satu sudah bagus?"),
+    l("Does the gap close with 2,048 pictures?", "Apakah jaraknya tertutup dengan 2.048 gambar?")] },
+  swin: { type: "mini", tries: [
+    l("Use 2 by 2 windows. How many layers until all know it, and at what price?", "Pakai jendela 2 kali 2. Berapa lapisan sampai semua tahu, dan berapa harganya?"),
+    l("Never shift the windows. How far does the news get?", "Jangan pernah geser jendelanya. Sejauh mana kabarnya sampai?")] },
+  unet: { type: "mini", tries: [
+    l("Without bridges: which shrinking gives the best overlap, and why not the most?", "Tanpa jembatan: pengecilan mana yang tumpang tindihnya terbaik, dan mengapa bukan yang terbesar?"),
+    l("Shrink 16 times without bridges. Where did the leaf go?", "Perkecil 16 kali tanpa jembatan. Ke mana daunnya?")] },
+  whisper: { type: "mini", tries: [
+    l("Let nobody speak. What does it write with its knowledge of language?", "Buat tidak ada yang bicara. Apa yang ditulisnya dengan pengetahuan bahasanya?"),
+    l("Turn the noise up. When does even language stop helping?", "Naikkan noise-nya. Kapan pengetahuan bahasa pun tidak menolong lagi?")] },
   rnn: { type: "mini", tries: [
     l("Without a gate: after how many words does it only guess?", "Tanpa gate: setelah berapa kata ia hanya menebak?"),
     l("With a gate, how much of the clue is left after 20 words? Why is that enough?", "Dengan gate, berapa sisa petunjuk setelah 20 kata? Mengapa itu cukup?")] },

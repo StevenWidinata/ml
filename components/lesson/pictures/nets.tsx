@@ -57,7 +57,7 @@ function Choir({ step, lang }: Props) {
   const c = step === 0 ? solo : choir, x = (a: number) => 200 + a * 178, y = (a: number) => 138 - a * 76, at = (i: number) => x(c.grid[i]);
   return (
     <>
-      <path d={line(c.grid.map(hill), at, y)} fill="none" stroke={EDGE} strokeWidth="8" opacity="0.45" />{c.X.map((a, i) => <circle key={i} cx={x(a)} cy={y(c.Y[i])} r="4.5" fill="#fff" stroke={SOFT} strokeWidth="2" />)}
+      <path d={line(c.grid.map(hill), at, y)} fill="none" stroke={EDGE} strokeWidth="8" opacity="0.45" />{c.X.map((a, i) => <circle key={i} cx={x(a).toFixed(1)} cy={y(c.Y[i]).toFixed(1)} r="4.5" fill="#fff" stroke={SOFT} strokeWidth="2" />)}
       {step > 2 && c.lines.map((l, i) => <path key={i} d={line(l, at, y)} fill="none" stroke={B} strokeWidth="2" opacity={step === 4 ? 0.3 : 0.9} />)}{step !== 3 && <path d={line(c.together, at, y)} fill="none" stroke={A} strokeWidth="4.5" />}
       <Say>{step === 0 ? say(lang, `one alone: off by ${fixed(solo.all, 2, lang)}`, `sendirian: meleset ${fixed(solo.all, 2, lang)}`) : step === 3 ? say(lang, "eight slightly different curves", "delapan kurva yang sedikit beda") : say(lang, `the average: off by ${fixed(choir.all, 2, lang)}`, `rata-ratanya: meleset ${fixed(choir.all, 2, lang)}`)}</Say>
     </>

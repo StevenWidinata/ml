@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import images from "@/content/cases/images.json";
 import type { TextLab } from "@/content/lessons/labs";
 import { fixed, type Lang } from "@/lib/i18n";
-import { filter, overlap, suppress, type Box } from "@/lib/sim/signals";
+import { filter, overlap, suppress, OBJECTS, PROPOSED } from "@/lib/sim/signals";
 import { LabFrame, Pick, Slider } from "./lab-ui";
 
 const FILTERS: { en: string; id: string; k: number[] }[] = [
@@ -61,8 +61,6 @@ export function FilterLab({ lab, lang }: { lab: TextLab; lang: Lang }) {
   );
 }
 
-const OBJECTS: Box[] = [{ x: 6, y: 14, w: 26, h: 34, score: 1 }, { x: 44, y: 22, w: 22, h: 30, score: 1 }, { x: 57, y: 27, w: 24, h: 30, score: 1 }];
-const PROPOSED: Box[] = [{ x: 7, y: 13, w: 26, h: 35, score: 0.94 }, { x: 10, y: 17, w: 25, h: 33, score: 0.81 }, { x: 3, y: 11, w: 27, h: 32, score: 0.66 }, { x: 44, y: 21, w: 22, h: 31, score: 0.9 }, { x: 47, y: 24, w: 21, h: 30, score: 0.72 }, { x: 58, y: 27, w: 23, h: 31, score: 0.78 }, { x: 60, y: 30, w: 24, h: 28, score: 0.55 }, { x: 80, y: 5, w: 13, h: 14, score: 0.41 }, { x: 30, y: 48, w: 15, h: 9, score: 0.28 }];
 export function BoxLab({ lab, lang }: { lab: TextLab; lang: Lang }) {
   const t = copy[lang];
   const [sure, setSure] = useState(0.25);

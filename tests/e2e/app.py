@@ -91,6 +91,13 @@ MISSIONS = {
     "modernbert": [("pick", "Room in the network", "8,192 pieces"), ("tick", "Look mostly nearby")],
     "sentence-embeddings": [("tick", "Search by meaning")],
     "llm": [("slide", "Strips (rank)", 2)],
+    "resnet": [("tick", "Short cuts around the layers")],
+    "efficientnet": [("tick", "Split the work"), ("slide", "Channels", 1), ("slide", "Layers", 2)],
+    "vit": [("slide", "Pictures it has seen", 2)],
+    "swin": [("tick", "Shift the windows every second layer"), ("slide", "Layers", 2)],
+    "yolo": [("slide", "Smallest confidence that counts", 5), ("slide", "Overlap that makes two boxes the same", -9)],
+    "unet": [("tick", "Bridges for the fine picture")],
+    "whisper": [("tick", "Let it use what it knows about language")],
 }
 UNTESTED = {"umap", "tabnet", "tabpfn", "autogluon", "roberta", "deberta", "sentence-embeddings", "llm", "swin", "yolo", "whisper", "reinforcement-learning"}  # no recorded experiment
 os.makedirs(OUT, exist_ok=True)
