@@ -5,31 +5,15 @@ import { KnnExperiments } from "@/components/lesson/knn-experiments";
 import { CopyCode, MarkDone, Quiz } from "@/components/lesson/parts";
 import { Results } from "@/components/lesson/results";
 import { SimpleLesson } from "@/components/lesson/simple-lesson";
-import { ClusterLab } from "@/components/sim/cluster-lab";
-import { CurveLab } from "@/components/sim/curve-lab";
-import { BoxLab, FilterLab } from "@/components/sim/image-labs";
-import { BoardLab, FilesLab, FoldLab, LeakLab, StrangerLab, TimeLab, TriesLab } from "@/components/sim/fold-labs";
-import { KnnLab } from "@/components/sim/knn-lab";
-import { MapLab } from "@/components/sim/map-lab";
-import { FactorLab, FlowLab, ForecastLab, MazeLab, RankLab } from "@/components/sim/other-labs";
-import { OrderLab } from "@/components/sim/order-lab";
-import { PictureLab } from "@/components/sim/picture-lab";
-import { AlarmLab, ClockLab, CopiesLab, DigitLab, EncodingLab, LuckLab, MissingLab, OutlierLab, PeopleLab, RulerLab, SoundLab, TargetLab } from "@/components/sim/prep-labs";
-import { CleaningLab, CutLab, SlangLab } from "@/components/sim/text-labs";
-import { MiniLab } from "@/components/sim/mini-lab";
-import { RobotLab } from "@/components/sim/robot-lab";
-import { WebLab } from "@/components/sim/web-lab";
-import { MaskLab, WordsLab } from "@/components/sim/word-labs";
+import { Lab } from "@/components/sim/lab";
 import { findLesson } from "@/content/lessons";
-import { labs, type TextLab } from "@/content/lessons/labs";
+import { labs } from "@/content/lessons/labs";
 import { simple } from "@/content/simple";
 import usage from "@/content/winners/usage.json";
 import { requireSession } from "@/lib/auth/require-session";
 import { text } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n/server";
 
-const special = { mini: MiniLab, robot: RobotLab, web: WebLab, order: OrderLab, words: WordsLab, mask: MaskLab, filter: FilterLab, boxes: BoxLab, factors: FactorLab, rank: RankLab, flow: FlowLab, maze: MazeLab,
-  missing: MissingLab, outlier: OutlierLab, copies: CopiesLab, ruler: RulerLab, encoding: EncodingLab, target: TargetLab, people: PeopleLab, clock: ClockLab, luck: LuckLab, alarm: AlarmLab, digit: DigitLab, sound: SoundLab, folds: FoldLab, strangers: StrangerLab, time: TimeLab, tries: TriesLab, files: FilesLab, leak: LeakLab, board: BoardLab, cleaning: CleaningLab, slang: SlangLab, cut: CutLab };
 type Props = { params: Promise<{ slug: string }> };
 const usageKey: Record<string, string> = { "linear-regression": "linear", "logistic-regression": "logistic", "decision-tree": "tree", "missing-values": "imputation", "class-imbalance": "smote", "adversarial-validation": "adversarial" };
 
@@ -43,7 +27,6 @@ export default async function LessonPage({ params }: Props) {
   if (!lesson) notFound();
   const lang = await getLang();
   const t = text[lang];
-  const lab = labs[lesson.slug];
   const used = (usage.methods as Record<string, { all: number; tabular: number }>)[usageKey[lesson.slug] ?? lesson.slug];
   const h2 = "text-3xl font-medium";
   const source = (key: string) => (
@@ -53,17 +36,7 @@ export default async function LessonPage({ params }: Props) {
   );
   const easy = simple[lesson.slug];
   const Title = easy ? "h2" : "h1";
-  const simulator = (
-    <>
-      {lesson.slug === "knn" && <KnnLab lang={lang} />}
-      {lab?.type === "map" && <MapLab lab={lab} lang={lang} />}
-      {lab?.type === "cluster" && <ClusterLab lab={lab} lang={lang} />}
-      {lab?.type === "picture" && <PictureLab lab={lab} lang={lang} />}
-      {lab?.type === "forecast" && <ForecastLab lab={lab} lang={lang} />}
-      {lab && lab.type in special && (() => { const Special = special[lab.type as TextLab["type"]]; return <Special lab={lab as TextLab} lang={lang} slug={lesson.slug} />; })()}
-      {lab?.type === "curve" && <CurveLab lab={lab} lang={lang} />}
-    </>
-  );
+  const simulator = <Lab slug={lesson.slug} lab={labs[lesson.slug]} lang={lang} />;
   const top = (
       <header className="grid gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16">
         <div>

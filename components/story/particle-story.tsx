@@ -57,38 +57,39 @@ export function ParticleStory({ slides, actions }: { slides: Slide[]; actions: {
   useEffect(() => {
     let stopped = false;
     let cleanup = () => {};
-    void import("three").then((THREE) => {
+    // Named parts only, so the bundler can leave the rest of three.js out.
+    void import("three").then(({ BufferAttribute, BufferGeometry, PerspectiveCamera, Points, Scene, ShaderMaterial, Vector3, WebGLRenderer }) => {
       if (stopped) return;
       const box = holder.current!;
       // React clears refs before the last frame may run, so keep the element.
       const trackBox = track.current!;
-      let renderer: InstanceType<typeof THREE.WebGLRenderer>;
+      let renderer: InstanceType<typeof WebGLRenderer>;
       try {
-        renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, powerPreference: "low-power" });
+        renderer = new WebGLRenderer({ alpha: true, antialias: false, powerPreference: "low-power" });
       } catch {
         return; // Without WebGL the text still tells the whole story.
       }
       box.prepend(renderer.domElement);
-      const labels = [...words.current!.children].map((el) => ({ el: el as HTMLElement, slide: +(el as HTMLElement).dataset.slide!, at: new THREE.Vector3(...((el as HTMLElement).dataset.at!.split(",").map(Number) as [number, number, number])) }));
-      const spot = new THREE.Vector3();
+      const labels = [...words.current!.children].map((el) => ({ el: el as HTMLElement, slide: +(el as HTMLElement).dataset.slide!, at: new Vector3(...((el as HTMLElement).dataset.at!.split(",").map(Number) as [number, number, number])) }));
+      const spot = new Vector3();
       const calm = matchMedia("(prefers-reduced-motion: reduce)");
       const small = innerWidth < 768;
       const { positions, traits } = buildShapes(small ? 3600 : 9000);
-      const geometry = new THREE.BufferGeometry();
-      positions.forEach((p, i) => geometry.setAttribute(i ? `p${i}` : "position", new THREE.BufferAttribute(p, 3)));
-      geometry.setAttribute("trait", new THREE.BufferAttribute(traits, 4));
-      const material = new THREE.ShaderMaterial({
+      const geometry = new BufferGeometry();
+      positions.forEach((p, i) => geometry.setAttribute(i ? `p${i}` : "position", new BufferAttribute(p, 3)));
+      geometry.setAttribute("trait", new BufferAttribute(traits, 4));
+      const material = new ShaderMaterial({
         vertexShader: vertex,
         fragmentShader: fragment,
         uniforms: { uStage: { value: 0 }, uSize: { value: 1 } },
         transparent: true,
         depthWrite: false,
       });
-      const cloud = new THREE.Points(geometry, material);
+      const cloud = new Points(geometry, material);
       cloud.frustumCulled = false;
-      const scene = new THREE.Scene();
+      const scene = new Scene();
       scene.add(cloud);
-      const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 50);
+      const camera = new PerspectiveCamera(38, 1, 0.1, 50);
       const pointer = { x: 0, y: 0 };
       let stage = 0;
       let turn = { x: 0, y: 0 };

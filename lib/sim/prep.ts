@@ -15,18 +15,27 @@ export const median = (v: number[]) => { const s = [...v].sort((a, b) => a - b),
 
 /** Average label of the nearest rows, closer ones counting more. An exact copy decides alone. */
 export function nearest(X: number[][], y: number[], rows: number[], q: number[], k: number) {
-  const best: [number, number][] = [];
+  // The k best so far, nearest first. This runs hundreds of thousands of times per lab, so each row is slid into place instead of sorting.
+  const far: number[] = [], label: number[] = [];
+  let count = 0;
   for (const i of rows) {
+    const x = X[i];
     let d = 0;
-    for (let j = 0; j < q.length; j++) d += (X[i][j] - q[j]) ** 2;
-    if (best.length < k || d < best[best.length - 1][0]) { best.push([d, y[i]]); best.sort((a, b) => a[0] - b[0]); if (best.length > k) best.pop(); }
+    for (let j = 0; j < q.length; j++) { const gap = x[j] - q[j]; d += gap * gap; }
+    if (count === k && d >= far[k - 1]) continue;
+    let at = count < k ? count++ : k - 1;
+    for (; at > 0 && far[at - 1] > d; at--) { far[at] = far[at - 1]; label[at] = label[at - 1]; }
+    far[at] = d; label[at] = y[i];
   }
   let w = 0, s = 0;
-  for (const [d, v] of best) { const c = 1 / (Math.sqrt(d) + 1e-6); w += c; s += c * v; }
+  for (let i = 0; i < count; i++) { const c = 1 / (Math.sqrt(far[i]) + 1e-6); w += c; s += c * label[i]; }
   return s / w;
 }
 /** Out-of-fold predictions of that model. fold[i] is the fold of row i. */
-const outOfFold = (X: number[][], y: number[], fold: number[], k: number) => X.map((q, i) => nearest(X, y, fold.flatMap((f, j) => (f === fold[i] ? [] : [j])), q, k));
+const outOfFold = (X: number[][], y: number[], fold: number[], k: number) => {
+  const others = new Map([...new Set(fold)].map((f) => [f, everyone(fold.length).filter((j) => fold[j] !== f)]));
+  return X.map((q, i) => nearest(X, y, others.get(fold[i])!, q, k));
+};
 const everyone = (n: number) => Array.from({ length: n }, (_, i) => i);
 
 export type Fill = "drop" | "zero" | "median" | "mark";

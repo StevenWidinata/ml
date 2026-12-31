@@ -88,12 +88,15 @@ export function KnnLab({ lang }: { lang: Lang }) {
   const xScale = scaled ? 1 : RAW_SCALE;
   const rows = useMemo(() => makeRows(shape, noise, seed), [shape, noise, seed]);
   // Sorting is the slow part and does not depend on k, so dragging k stays smooth.
+  // Only the canvas needs it, so the server and the first render skip it.
+  const drawn = size > 0;
   const cells = useMemo(() => {
+    if (!drawn) return [];
     const centre = (i: number) => ((i + 0.5) / GRID) * 2 - 1;
     return Array.from({ length: GRID * GRID }, (_, i) =>
       neighbours(rows, centre(i % GRID), -centre(Math.floor(i / GRID)), { metric, xScale }).slice(0, MAX_K),
     );
-  }, [rows, metric, xScale]);
+  }, [drawn, rows, metric, xScale]);
   // The curve is the slow part, so it follows a moment after the slider.
   const later = useDeferredValue(useMemo(() => ({ rows, weights, metric, xScale }), [rows, weights, metric, xScale]));
   const scores = useMemo(() => curve(later.rows, later, MAX_K), [later]);
