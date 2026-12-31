@@ -87,7 +87,7 @@ export function LampLogin({ lang }: { lang: Lang }) {
     if (event.button !== 0) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     const at = toLamp(event);
-    const { x, y } = chain.current!.end;
+    const { x, y } = chain.current!.grip;
     grab.current = { dx: x - at.x, dy: y - at.y, startX: event.clientX, startY: event.clientY, moved: false };
   }
   function onCordMove(event: PointerEvent<HTMLButtonElement>) {

@@ -47,6 +47,11 @@ export class PullChain {
     return this.nodes[LINKS];
   }
 
+  /** Where a hand takes hold: at the hanging length, or a pull that starts while the chain bounces up falls short of the click. */
+  get grip(): Point {
+    return { x: this.end.x, y: ANCHOR.y + LENGTH };
+  }
+
   hold(at: Point) {
     this.tugTime = -1;
     this.hand = { ...at };
@@ -54,6 +59,8 @@ export class PullChain {
   }
 
   release() {
+    // A pull quicker than one frame was never looked at, so look once before letting go.
+    if (this.hand) this.step();
     this.hand = null;
     this.wake();
   }
