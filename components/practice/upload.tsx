@@ -21,7 +21,10 @@ export type Scored = { file: string; public: number; sealed: string; at: number 
 export async function reveal(slug: string, sealed: string[]): Promise<{ mine: number[]; rivals: { private: number; did: Record<Lang, string> }[] } | { code: string }> {
   try {
     const response = await fetch(`/api/practice/${slug}/reveal`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sealed }) });
-    return await response.json();
+    const result = await response.json();
+    // Anything unexpected must stay an error: a broken result would be saved over the run.
+    if (!response.ok) return { code: typeof result?.code === "string" ? result.code : "failed" };
+    return Array.isArray(result?.mine) && result.mine.length === sealed.length && Array.isArray(result.rivals) ? result : { code: "failed" };
   } catch {
     return { code: "failed" };
   }

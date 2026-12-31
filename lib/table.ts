@@ -66,8 +66,10 @@ export function describe(name: string, cells: string[]): Info {
   const share = (rule: RegExp) => filled.reduce((n, v) => n + +rule.test(v), 0) / (filled.length || 1);
   const words = filled.slice(0, 2000).reduce((n, v) => n + v.split(/\s+/).length, 0) / (Math.min(2000, filled.length) || 1);
   const unique = new Set(filled).size;
-  const kind: Kind = filled.length && share(NUMBER) > 0.98 ? "number" : filled.length && share(DATE) > 0.95 ? "date" : words > 5 && unique > filled.length / 2 ? "text" : "category";
-  const values = cells.map((v) => { if (isEmpty(v)) return null; const s = v.trim(); return kind === "number" ? (NUMBER.test(s) ? Number(s) : null) : kind === "date" ? readDate(s) : s; });
+  // Placeholders such as 99/99/9999 look like dates but are not days, so they do not count.
+  const dates = filled.reduce((n, v) => n + +(DATE.test(v) && readDate(v) !== null), 0);
+  const kind: Kind = filled.length && share(NUMBER) > 0.98 ? "number" : filled.length && dates / filled.length > 0.95 ? "date" : words > 5 && unique > filled.length / 2 ? "text" : "category";
+  const values = cells.map((v) => { if (isEmpty(v)) return null; const s = v.trim(); return kind === "number" ? (NUMBER.test(s) && Number.isFinite(Number(s)) ? Number(s) : null) : kind === "date" ? readDate(s) : s; });
   return { name, kind, values, unique, empty: values.reduce<number>((n, v) => n + +(v === null), 0) / (cells.length || 1), repeat: filled.length / (unique || 1), words, oddEmpty: [...new Set(cells.filter((v) => isEmpty(v) && !PANDAS.has(v)).map((v) => v))].slice(0, 6) };
 }
 export const describeAll = (t: Table) => t.header.map((name, i) => describe(name, t.rows.map((r) => r[i])));

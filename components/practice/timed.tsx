@@ -98,7 +98,8 @@ export function Timed({ slug, metric, higher, rivals, lang }: { slug: string; me
     const result = await reveal(slug, list.map((e) => e.sealed));
     setBusy(false); setAsking(false);
     if ("code" in result) return setProblem(problemText(lang, result.code));
-    change(() => ({ end: result, picks: picks.map((i) => list[i].at) }));
+    // The list as it was sent: a file scored meanwhile has no private score, and the saved run would no longer be valid.
+    change(() => ({ list, end: result, picks: picks.map((i) => list[i].at) }));
   }
   function again() {
     setSaved({ run: null, past: finalPlace ? [{ place: finalPlace, of: field, at: run!.start, hours: run!.hours }, ...saved.past].slice(0, 10) : saved.past });
@@ -126,7 +127,7 @@ export function Timed({ slug, metric, higher, rivals, lang }: { slug: string; me
             </div>
             <p role="alert" className="mt-3 min-h-6 text-wrong">{problem}</p>
           </div>
-          <Upload slug={slug} lang={lang} disabled={over || list.length >= run.limit} onScored={(e) => change((r) => ({ list: [...r.list, e] }))} />
+          <Upload slug={slug} lang={lang} disabled={over || list.length >= run.limit} onScored={(e) => change((r) => (r.end ? {} : { list: [...r.list, e] }))} />
         </section>
       )}
 

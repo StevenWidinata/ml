@@ -612,6 +612,14 @@ async def main():
             await page.evaluate("() => { const k = 'ml:timed:churn', s = JSON.parse(localStorage[k]); s.run.start -= 7200000; localStorage[k] = JSON.stringify(s) }")
             await page.reload(wait_until="networkidle")
             await expect(page.get_by_text("Time is up")).to_be_visible()
+            # Signed out at the worst moment: the page says so, and the run is still there after signing in again.
+            await page.context.clear_cookies()
+            await page.get_by_role("button", name="Open the private board").click()
+            await expect(page.get_by_text("You are signed out")).to_be_visible()
+            await page.context.add_cookies(cookies)
+            page.problems[:] = [x for x in page.problems if "401" not in x]
+            await page.reload(wait_until="networkidle")
+            await expect(page.get_by_text("5 of 5 submissions used")).to_be_visible()
             await page.get_by_role("button", name="Open the private board").click()
             await expect(page.get_by_role("heading", name=re.compile(r"You finished \d+ of \d+"))).to_be_visible()
             await expect(page.get_by_text("Your best private file was solution.csv")).to_be_visible()

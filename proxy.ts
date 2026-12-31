@@ -7,7 +7,8 @@ export function proxy(request: NextRequest) {
 
   if (!signedIn && pathname !== "/login") {
     if (pathname.startsWith("/api/")) {
-      return NextResponse.json({ error: "Sign in first" }, { status: 401 });
+      // The same shape as the routes send, so the page can say that the session ended.
+      return NextResponse.json({ code: "session" }, { status: 401 });
     }
     return NextResponse.redirect(new URL("/login", request.url));
   }

@@ -24,6 +24,15 @@ group("reading files", () => {
     expect(readDate("3/25/2024")).toBe(Date.UTC(2024, 2, 25));
     expect(readDate("2024-13-05")).toBeNull();
   });
+  it("survives dates that are no days and numbers without end", () => {
+    for (const odd of ["99/99/9999", "2024-13-45"]) {
+      const cols = describeAll(parse(`when,x,target\n${Array.from({ length: 40 }, (_, i) => `${odd},${i === 3 ? "1e999" : i * 1.5},${i % 2}`).join("\n")}`)), goal = readGoal(cols[2]);
+      expect(cols[0].kind).toBe("category");
+      expect(toColumn(cols[0], goal).bins).toEqual([odd]);
+      expect(cols[1].values[3]).toBeNull();
+      expect(toColumn(cols[1], goal).bins.join()).not.toMatch(/NaN|Infinity/);
+    }
+  });
   it("charts a column like research/cases/profile.py", () => {
     const { cols, goal, test } = open("tremor");
     for (const want of tremor.columns.filter((c) => ["heart_rate", "device", "shake_hz"].includes(c.name))) {

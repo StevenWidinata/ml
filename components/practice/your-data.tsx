@@ -129,8 +129,8 @@ export function YourData({ lang }: { lang: Lang }) {
   return (
     <>
       <div className="grid gap-6 border-y border-hair py-7 md:grid-cols-2 md:gap-10">
-        <label className="font-medium">{t.train}<input type="file" accept=".csv,.tsv,.txt,text/csv" onChange={choose("train")} disabled={busy} className={input} /></label>
-        <div><label className={data ? "font-medium" : "font-medium text-muted"}>{t.test}<input key={data?.opened ?? 0} type="file" accept=".csv,.tsv,.txt,text/csv" onChange={choose("test")} disabled={!data || busy} aria-describedby="test-note" className={input} /></label><p id="test-note" className="mt-2 text-sm text-muted">{t.testNote}</p></div>
+        <label className="font-medium">{t.train}<input type="file" accept=".csv,.tsv,.txt,text/csv" onClick={(e) => { e.currentTarget.value = ""; }} onChange={choose("train")} disabled={busy} className={input} /></label>
+        <div><label className={data ? "font-medium" : "font-medium text-muted"}>{t.test}<input key={data?.opened ?? 0} type="file" accept=".csv,.tsv,.txt,text/csv" onClick={(e) => { e.currentTarget.value = ""; }} onChange={choose("test")} disabled={!data || busy} aria-describedby="test-note" className={input} /></label><p id="test-note" className="mt-2 text-sm text-muted">{t.testNote}</p></div>
       </div>
       <div className="mt-4 flex min-h-12 flex-wrap items-center gap-4">
         {!data && <button type="button" onClick={example} disabled={busy} className="btn-soft">{t.example}</button>}

@@ -104,7 +104,7 @@ function TableDesk({ lang }: { lang: Lang }) {
         <div className="min-w-0">
           <label className="block text-sm text-soft">{t.tableInput}<textarea value={text.length > 60_000 ? `${text.slice(0, 60_000)}…` : text} readOnly={text.length > 60_000} rows={7} wrap="off" spellCheck={false} onChange={(e) => { setText(e.target.value); setName("messy.csv"); }} className={`${area} overflow-x-auto font-mono text-sm leading-6`} /></label>
           <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-            <label className="min-w-0 text-sm text-soft">{t.open}<input type="file" accept=".csv,.tsv,.txt,text/csv" onChange={open} className="mt-1 block max-w-full cursor-pointer text-sm text-soft file:mr-3 file:h-12 file:cursor-pointer file:rounded-xl file:border-0 file:bg-press file:px-4 file:font-semibold file:text-white" /></label>
+            <label className="min-w-0 text-sm text-soft">{t.open}<input type="file" accept=".csv,.tsv,.txt,text/csv" onClick={(e) => { e.currentTarget.value = ""; }} onChange={open} className="mt-1 block max-w-full cursor-pointer text-sm text-soft file:mr-3 file:h-12 file:cursor-pointer file:rounded-xl file:border-0 file:bg-press file:px-4 file:font-semibold file:text-white" /></label>
             {text !== messyTable && <button type="button" onClick={() => { setText(messyTable); setName("messy.csv"); setProblem(""); }} className={quiet}>{t.example}</button>}
           </div>
           {problem && <p role="alert" className="mt-3 text-wrong">{problem}</p>}
