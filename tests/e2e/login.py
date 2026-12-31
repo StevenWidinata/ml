@@ -99,6 +99,26 @@ async def lockout(b):
     await expect(page.locator("#login-message")).to_contain_text("Too many tries")
 
 
+async def no_answer(b):
+    """The firewall's refusal and a lost connection need different advice. Neither judged the password, so it stays."""
+    page = await open_login(b, "10.0.0.8", viewport={"width": 320, "height": 700})
+    async def answer(kind):
+        async def handle(route):
+            if route.request.method != "POST": await route.continue_()
+            elif kind == "limit": await route.fulfill(status=429, content_type="text/plain", body="Too Many Requests")
+            else: await route.abort()
+        await page.unroute("**/login")
+        await page.route("**/login", handle)
+        await submit(page, "tester", "throwaway-pass")
+    await answer("limit")
+    await expect(page.locator("#login-message")).to_contain_text("Wait a minute")
+    await expect(page.get_by_label("Password", exact=True)).to_have_value("throwaway-pass")
+    await page.screenshot(path=f"{OUT}/refused.png")
+    assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    await answer("offline")
+    await expect(page.locator("#login-message")).to_contain_text("Could not reach the server")
+
+
 async def keyboard_and_cord(b):
     page = await open_login(b, "10.0.0.5", lit=False)
     await page.wait_for_timeout(300)
@@ -143,6 +163,7 @@ async def main():
             "wrong password": wrong_login(b, "10.0.0.2", "tester", "not-the-password", True),
             "wrong username": wrong_login(b, "10.0.0.3", "someone", "throwaway-pass"),
             "lockout": lockout(b),
+            "refused or offline": no_answer(b),
             "keyboard and cord": keyboard_and_cord(b),
             "reduced motion": reduced_motion(b),
             "phone": phone(b),

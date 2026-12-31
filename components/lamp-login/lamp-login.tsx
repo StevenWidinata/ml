@@ -10,7 +10,7 @@ import { LampScene } from "./lamp-scene";
 import { PullChain } from "./pull-chain";
 import { drawLine, fling } from "./trampoline";
 
-type Problem = { kind: "empty" | "rejected" | "failed" } | { kind: "locked"; until: number };
+type Problem = { kind: "empty" | "rejected" | "failed" | "refused" } | { kind: "locked"; until: number };
 
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -136,8 +136,9 @@ export function LampLogin({ lang }: { lang: Lang }) {
         setNow(Date.now());
         refuse({ kind: "locked", until: Date.now() + result.seconds * 1000 });
       } else refuse({ kind: "rejected" });
-    } catch {
-      setProblem({ kind: "failed" });
+    } catch (error) {
+      // The browser throws a TypeError when nothing answered. Anything else is an answer, such as the 429 of the Vercel Firewall.
+      setProblem({ kind: error instanceof TypeError ? "failed" : "refused" });
     } finally {
       setBusy(false);
     }
